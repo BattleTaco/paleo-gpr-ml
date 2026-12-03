@@ -96,6 +96,39 @@ python -m src.vision.segment_specimens   --data-dir data/raw/specimen_photos/gbi
 python -m src.vision.embed_specimens     --data-dir data/raw/specimen_photos/gbif_pilot
 ```
 
+## Pilot download and filter audit (later the same day)
+
+The full pilot finished: 3697 photos, frozen and hashed in experiment 04 before any probe. Only 6
+museums delivered (YPM, MNHNL, NHMUK, USNM, FMNH, LACM), because the small museums returned no
+usable images and the big six absorbed their share. The 50% museum cap also slipped once
+(Merostomata, YPM 63%) because the cap counts against the 250 target and that class came up
+short. Both are logged in experiment 04 section 10. The NHMUK register-page skip worked: the
+filter found 2 ledger pages in the whole pilot, against 7 of 60 in the test run.
+
+The filter keeps 3481 photos and drops 216, 193 of them NHMUK.
+
+To check the filter I planned to label 300 photos by hand. I couldn't do that with confidence,
+so the audit used three AI annotators and a 2 of 3 vote instead, logged as an amendment before
+any of them ran:
+
+- Qwen3-VL-8B-Instruct, run locally, choosing from written definitions.
+- Zero-shot prompt probes: Meta Perception Encoder + SigLIP v1. My usual ensemble also has
+  SigLIP 2, but SigLIP 2 is the filter, so it only runs as a check.
+- Claude Sonnet, same definitions, in six blind batches.
+
+All three saw anonymised copies with no class, museum or filter output. Result: precision 0.996
+(281 of 282 kept photos are specimens), recall 0.993, gate passed, with or without SigLIP 2 in
+the ensemble. Qwen and Sonnet agree with each other best (kappa 0.70). The probe ensemble is the
+weakest annotator (0.83 agreement with the consensus), mostly on where "specimen" ends and
+"specimen with label" begins, which does not matter for the gate.
+
+What the audit cannot tell me: whether a human expert would agree, and how the filter handles
+ledger pages, because the sample had none. It did answer the NHMUK question. 15 of the 16
+label-only photos are NHMUK, so the NHMUK drops are real label photos, not lost specimens.
+
+Tools: `src/vision/audit_photo_type.py` (blind labelling page and the gate score) and
+`src/vision/annotate_consensus.py` (blind copies, the three annotators, the vote).
+
 ## Next
 
 1. Finish the full pilot download (15 x 250) and look at per-class and per-museum counts.
