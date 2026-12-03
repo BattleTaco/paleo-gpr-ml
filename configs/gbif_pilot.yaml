@@ -1,0 +1,36 @@
+# GBIF fossil specimen photo pilot (CC0 only).
+# Used by: python -m src.data.download_gbif_specimens --config configs/gbif_pilot.yaml
+#
+# Macrofossil classes only. Microfossil classes (forams, ostracods) are left out on purpose:
+# they are microscope images, a different imaging problem from specimen photos.
+
+seed: 42
+out_dir: data/raw/specimen_photos/gbif_pilot
+per_class: 250            # specimens per class, one photo per specimen
+max_institution_share: 0.5  # no single museum may supply more than this share of a class
+max_side_px: 1600         # downscale big museum images, keeps the pilot a few GB
+jpeg_quality: 92
+workers: 8                # parallel image downloads, kept low to be polite to museum servers
+
+query:
+  basisOfRecord: FOSSIL_SPECIMEN
+  mediaType: StillImage
+  license: CC0_1_0
+
+# GBIF classKey -> label used as the class folder name
+classes:
+  137: Bivalvia
+  216: Insecta
+  225: Gastropoda
+  359: Mammalia
+  210: Rhynchonellata     # articulate brachiopods
+  136: Cephalopoda
+  220: Magnoliopsida      # flowering plants, mostly leaves
+  221: Echinoidea
+  215: Crinoidea
+  9273948: Trilobita
+  7228684: Polypodiopsida # ferns
+  121: Elasmobranchii     # sharks and rays, mostly teeth
+  206: Anthozoa           # corals
+  351: Merostomata        # horseshoe crabs, eurypterids
+  229: Malacostraca       # crabs, shrimp, lobsters
