@@ -60,7 +60,7 @@
 >    Leaning towards sweeping bone eps across the host value.
 > 2. Decide what to do with 400 MHz on 10 cm targets: bigger targets, or report it as the tuning regime.
 > 3. Replace the limb-picking hyperbola fit (cross-correlation picks or a migration velocity scan).
-> 4. Fix the Sicily citation everywhere: first author is V. Garilli, not Catanzariti.
+> 4. ~~Fix the Sicily citation everywhere: first author is V. Garilli, not Catanzariti.~~ Done 2026-12-03.
 > 5. Re-run `check_gprmax_fidelity.py`. If it passes, generate the full set (about 80 min at pilot
 >    geometry on CPU, about 10 h for deeper scenes with CPU and GPU together, sizes in note 15).
 

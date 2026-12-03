@@ -288,9 +288,12 @@ the decisions below.
 3. **Hyperbola readout.** Replace limb picking with something that doesn't drift with angle
    (cross-correlation against the apex pulse, or a migration-focus velocity scan, which is closer
    to what the Sicily paper did with Kirchhoff migration).
-4. **Citation fix.** The Sicily paper's first author is V. Garilli (Cretaceous Research 150,
-   105582). I've been citing it as "Catanzariti et al. 2023" in the reading notes,
-   `papers/sources.md`, and notes 03 and 08 to 10. Needs fixing everywhere.
+4. **Citation fix (done 2026-12-03).** The Sicily paper's first author is V. Garilli (Cretaceous
+   Research 150, 105582), and nobody named Catanzariti is on the author list. I'd been citing it
+   as "Catanzariti et al. 2023" in 17 files (notes, experiment_03, the reading note,
+   `papers/sources.md`, the literature matrix, two source files, a test comment, the integrity
+   skill, and the repo memory snapshot). All now say Garilli, and the reading note and
+   `sources.md` have the full citation with the DOI.
 
 ## Integrity check (research-integrity-check, run on this note's claims)
 

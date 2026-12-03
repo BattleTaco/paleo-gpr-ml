@@ -34,7 +34,7 @@ What I'm checking
 Dielectric values (from the reading notes):
     Fossilized/mineralized bone : eps ~ 7-12   (Peredo et al. 2024)
     Dry sand / sediment         : eps ~ 3-5    (Peredo et al. 2024)
-    Limestone matrix            : eps ~ 4-8    (Catanzariti et al. 2023)
+    Limestone matrix            : eps ~ 4-8    (Garilli et al. 2023)
     Air-filled void (cavity)    : eps = 1
     Water                       : eps ~ 80
 
@@ -81,7 +81,7 @@ def ricker_wavelet(center_freq_mhz: float, dt_ns: float, length_ns: float) -> np
     Parameters
     ----------
     center_freq_mhz:
-        Center frequency in MHz (e.g. 400 for Peredo's antenna, 2000 for Catanzariti).
+        Center frequency in MHz (e.g. 400 for Peredo's antenna, 2000 for Garilli).
     dt_ns:
         Sample interval in nanoseconds.
     length_ns:

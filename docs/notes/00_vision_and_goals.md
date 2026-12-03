@@ -32,7 +32,7 @@ I'm writing this here because when the work gets hard or slow, this is the why.
 
 I validated the gap (literature + web search, June 2026). It holds. Three things exist independently and **nobody has connected them**:
 
-1. **GPR can physically detect buried fossils**, but only through physics-based / manual interpretation (FDTD modeling, attribute analysis, Kirchhoff migration). Real dinosaur-relevant cases exist: the Catanzariti 2023 theropod in Sicily, a sauropod quarry in Cretaceous Texas, sirenian bones in Tuscany. One of the GPR-fossil papers (Bargiano, Italy) literally says GPR fossil prospecting is *"currently poorly exploited in paleontology."* None of these used ML.
+1. **GPR can physically detect buried fossils**, but only through physics-based / manual interpretation (FDTD modeling, attribute analysis, Kirchhoff migration). Real dinosaur-relevant cases exist: the Garilli 2023 theropod in Sicily, a sauropod quarry in Cretaceous Texas, sirenian bones in Tuscany. One of the GPR-fossil papers (Bargiano, Italy) literally says GPR fossil prospecting is *"currently poorly exploited in paleontology."* None of these used ML.
 
 2. **Deep learning can detect objects in GPR B-scans**, but the targets are buried threats, utility pipes, roads, archaeology, forensic burials. Never fossils.
 

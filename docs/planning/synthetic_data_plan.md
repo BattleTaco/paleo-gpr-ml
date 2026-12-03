@@ -30,7 +30,7 @@ From Peredo et al. (2024) - Vertebrate Skeleton GPR:
 - Wet sediment permittivity: ~10-25
 - The contrast ratio matters more than absolute values
 
-From Catanzariti et al. (2023) - Dinosaur Bones Sicily:
+From Garilli et al. (2023) - Dinosaur Bones Sicily:
 - Limestone matrix permittivity: ~4-8
 - The 2 GHz frequency resolves features at centimeter scale
 - Bone in limestone produces clear diffraction hyperbolas
