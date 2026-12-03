@@ -212,3 +212,6 @@ no hypothesis test. It shows how far museum-to-my-camera is from museum-to-museu
 | Date | What | Why |
 |---|---|---|
 | 2026-12-03 | Pre-registration written | Before any probe on the pilot |
+| 2026-12-03 | **Data frozen** (milestone 1). `manifest.csv` SHA-256 `1d1dc9083bfe611977301e3c618bd2ddd4acea2feb06b924d9ba9bf20ff7f221`, 3697 photos, all on disk, no duplicate GBIF ids or catalog numbers. 250 per class except Echinoidea 248 and Merostomata 199. Museums: YPM 1063, MNHNL 722, NHMUK 645, USNM 621, FMNH 471, LACM 175 | Freeze before any probe, section 3.1 |
+| 2026-12-03 | Model revisions pinned: dinov2-large `47b73ee`, siglip2-so400m-patch14-384 `e8e4872`, sam2.1-hiera-large `665f8e2`, grounding-dino-base `12bdfa3` | Section 5 |
+| 2026-12-03 | Deviation from the data plan, not from the analysis: only 6 museums delivered photos, not the 11 to 17 the quotas spread over, because the small museums returned no usable images and their share went to the big six. 4 to 6 museums per class. The 50% per-museum cap also failed for Merostomata (YPM 63%), because the cap is counted against the 250 target and the class came up short. All 6 museums meet the section 2 eligibility floor, so no analysis rule changes. I report the museum mix per class with the results | Found at freeze, before any probe |
