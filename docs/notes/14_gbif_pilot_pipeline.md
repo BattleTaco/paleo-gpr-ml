@@ -129,6 +129,35 @@ label-only photos are NHMUK, so the NHMUK drops are real label photos, not lost 
 Tools: `src/vision/audit_photo_type.py` (blind labelling page and the gate score) and
 `src/vision/annotate_consensus.py` (blind copies, the three annotators, the vote).
 
+## Specimen groups
+
+The same specimen must never land on both sides of a split, so photos get grouped: same museum
+and catalog number, plus any two photos whose DINOv2 embeddings sit at or above a cosine
+threshold. The pre-registration started the threshold at 0.95 and allowed one move after
+checking the 30 pairs just above and the 30 just below it.
+
+Same three-annotator idea as the filter audit, with one change: the prompt-probe ensemble can't
+judge "same physical object", so SIFT keypoint matching took its place. That was a mistake on my
+part. SIFT called 56 of 60 pairs the same, apparently matching the colour charts and rulers that
+one museum puts in every photo. Qwen and Sonnet agreed on 59 of 60 and carried the vote.
+
+Only 1 of the 30 pairs above 0.95 was really the same specimen, so the threshold moved to 0.97.
+At 0.97 the kept photos form 3392 groups, 30 of them with more than one photo. The biggest are
+not near-duplicates at all but exact copies: Yale photographed a slab with 22 trilobites and
+attached the same file to all 22 catalog records. 74 photos in the pilot are extra copies like
+that, 43 of them trilobites. They are all inside one group each, so they can't leak across a
+split, but they still count 22 times in an accuracy, and I have to decide what to do about that
+before the probe runs.
+
+Lesson for later: a feature matcher on museum photos needs the props masked out first, or it
+matches the colour chart.
+
+`src/vision/specimen_groups.py` does all of it; the groups are in `_groups/groups.csv`.
+
+I decided to keep one photo of each identical set and drop the other 74, logged in experiment 04
+before any probe. That leaves 3407 photos in 3392 groups. The plant classes come out smallest
+(Magnoliopsida 160, ferns 171) because the filter dropped many of their label-only shots.
+
 ## Next
 
 1. Finish the full pilot download (15 x 250) and look at per-class and per-museum counts.
