@@ -35,7 +35,7 @@ The mechanism is not speculation, the 1D forward model already demonstrated the 
 - **H1c, the gap is closable.** Training on physics-grounded synthetic bone, and/or polarity-aware augmentation (random amplitude-sign flip), recovers AP to within Δ of the matched-domain ceiling. *Falsified if* adaptation doesn't help.
 - **H1d, it survives contact with reality (the anchor).** A bone-adapted detector outperforms the void-trained baseline on a small set of **real fossil GPR B-scans digitized from the literature** (Garilli theropod, Peredo whale, Bargiano). *Falsified if* it does no better than baseline on real data, which would itself be an important, honest negative result about sim-to-real for fossils.
 
-> **Amendment A1 (2026-12-03).** The H1 above assumes fossil bone is high-eps. Rereading Peredo
+> **Amendment A1 (2026-12-03, revised the same day).** The H1 above assumes fossil bone is high-eps. Rereading Peredo
 > et al. (2024) for the fidelity check showed that's only one case. Their Ica whale bones are
 > *low*-eps (air and gypsum in the pores) and read with void-like polarity, and their + - +
 > triplet is that porous bone plus a thin Mn-oxide layer. Iron-mineralized bone (goethite,
@@ -47,11 +47,17 @@ The mechanism is not speculation, the 1D forward model already demonstrated the 
 > > contrast shrinks, so polarity, not contrast, is the cause. Physics-grounded synthetic bone
 > > plus polarity-aware adaptation closes the gap on the r < 0 side.**
 >
-> The bone target is now a permittivity sweep across the host value, with named anchors: porous
-> bone (eps 2.5, Peredo), the null (= host), fluorapatite bone (9, the old `bone` class) and
-> iron-mineralized bone (15, Dinosaur Ridge style). Every non-null anchor gets a mirror point with
-> the same |r| and opposite sign, so the old anti-bone control becomes a set of matched pairs.
-> - **H1a** is measured at the iron-mineralized anchor.
+> The bone target is now a sweep of the reflection coefficient r **relative to each host's own
+> eps** (r = ±0.30, ±0.20, ±0.10, ±0.05, 0, plus void), with named points: porous bone at
+> r = +0.20, the null at r = 0, and mineralized bone at r = -0.20. In dry sand (4) those are eps
+> 1.8, 4 and 9 (fluorapatite, the old `bone` class). In limestone (8.4) they're 3.7, 8.4 and 18.9
+> (about Peredo's hematite). Each r has a mirror point at -r, so the old anti-bone control becomes a
+> set of matched pairs. I first wrote the anchors as fixed eps values (porous 2.5, fluorapatite 9,
+> iron 15) with limestone at 6. Checking Garilli et al. (2023) the same day put their limestone at
+> eps 7.2 to 9.4 (from their velocities, no eps is given), so I moved limestone to 8.4, and at
+> that host eps 9 is almost a null. Fixed eps values don't carry across hosts, r does
+> (experiment_03 sections 3.2 and 11).
+> - **H1a** is measured at the mineralized-bone point (r = -0.20).
 > - **H1b** is tested on the mirror pairs (same 0.10 rule), plus a shape fit that separates a sharp
 >   drop at r = 0 from a gradual one.
 > - **H1c** is unchanged.
