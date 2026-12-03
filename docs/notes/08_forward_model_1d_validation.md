@@ -25,6 +25,11 @@ Standard 1D convolutional model, same one used in seismic/GPR: `trace(t) = wavel
 
 Dielectric values are straight from the reading notes: bone ~7-12 (used 9), dry sand ~3-5 (used 4), air void = 1, limestone ~4-8. See `papers/reading_notes/02_*` and `03_*`.
 
+> **Correction 2026-12-03:** the limestone ~4-8 isn't in reading note 03 or in the Sicily paper
+> (Garilli et al. 2023), which gives no permittivity at all. Their hyperbola velocities,
+> 9.77-11.20 cm/ns, imply eps of about 7.2 to 9.4. Nothing in this note's results depends on
+> limestone, but the controlled set's limestone eps 6 sits below that range. See note 15.
+
 **This is deliberately 1D.** It models reflection amplitude and polarity down a single column. It does **not** produce diffraction hyperbolas, those need 2D geometry, which is exactly what gprMax is for. So this validates the *reflection physics*, not the *spatial signature*.
 
 ## What I found
