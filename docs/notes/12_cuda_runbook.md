@@ -4,6 +4,10 @@
 **Purpose**: Everything I need to do on my personal machine to run the synthetic data step, set
 up in advance so I do not have to figure it out in the moment.
 
+> **Update 2026-12-03**: nightly is no longer needed. Stable `torch 2.14.1+cu130` runs on the 5090
+> (sm_120 kernels included): `pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130`.
+> The current env is `.venv/` in the repo root. Details in note 13.
+
 The machine has an RTX 5090, which is Blackwell (compute capability sm_120). Blackwell needs
 CUDA 12.8 or newer and a PyTorch built against cu128. Older torch wheels will not run on it.
 
