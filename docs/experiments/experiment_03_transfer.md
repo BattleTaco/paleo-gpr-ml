@@ -84,15 +84,15 @@ dielectric.** That is what lets me read the result causally.
   solve (sqrt(4) - sqrt(eps_a))/(sqrt(4) + sqrt(eps_a)) = +0.2 -> eps_a ~ 1.78. Same magnitude,
   opposite sign. Recompute per host so the control is always magnitude-matched.
 - Frequencies: 400 MHz and 800 MHz (main); 2 GHz as a cross-frequency robustness check
-  (Catanzariti regime).
+  (Garilli regime).
 - Size: per the plan, ~75 scenes/target-type x 4 types + backgrounds, with paired scene ids
   across target types so C2 is a true within-scene comparison. Final counts logged at generation.
 - **Fidelity validation (required before use):** reproduce Peredo's bone polarity triplet and a
-  Catanzariti-style hyperbola in the synthetic output; report the match. Do not use sims that
+  Garilli-style hyperbola in the synthetic output; report the match. Do not use sims that
   fail this check.
 
 ### 3.3 Real-fossil anchor (digitized, H1d)
-Small test-only set digitized from B-scan figures in Catanzariti (theropod), Peredo (whale),
+Small test-only set digitized from B-scan figures in Garilli (theropod), Peredo (whale),
 Bargiano (fossil-FDTD). Provenance, crops, and permission status logged in `papers/sources.md`.
 Treated as a semi-quantitative reality check, never as a training set or a benchmark. Limits
 (JPEG figures, no raw traces, tiny N) stated explicitly.

@@ -50,7 +50,7 @@ The figure (`forward_model_1d_polarity.png`) has three panels: bone vs cavity vs
 ## Honest limitations
 
 - **1D only.** No hyperbolas, no antenna radiation pattern, no 2D scattering. The geometric signature that my CNN/YOLO actually keys on is not tested here. gprMax is still required.
-- **Thin-bed tuning.** My first run used a 10 cm slab; at 400 MHz (wavelength ~0.37 m in dry sand) the top and bottom reflections overlapped and the per-interface polarity readout was misleading. I bumped the slab to 40 cm so the interfaces resolve. Real fossils are often *thinner* than this and will sit below tuning thickness, where the two reflections merge into one composite wiggle. That's a real resolution limit, not a bug, noted so I model it honestly later (and a reason higher-frequency antennas like Catanzariti's 2 GHz matter for smaller targets).
+- **Thin-bed tuning.** My first run used a 10 cm slab; at 400 MHz (wavelength ~0.37 m in dry sand) the top and bottom reflections overlapped and the per-interface polarity readout was misleading. I bumped the slab to 40 cm so the interfaces resolve. Real fossils are often *thinner* than this and will sit below tuning thickness, where the two reflections merge into one composite wiggle. That's a real resolution limit, not a bug, noted so I model it honestly later (and a reason higher-frequency antennas like Garilli's 2 GHz matter for smaller targets).
 - **Single permittivity per material.** Real bone permittivity varies with mineralization and moisture; real soil is heterogeneous. These are point estimates from the literature, not measured values.
 - **No noise/clutter.** Real GPR has system noise and ground clutter that I haven't added.
 
@@ -70,4 +70,4 @@ The figure (`forward_model_1d_polarity.png`) has three panels: bone vs cavity vs
 
 1. **Build `src/data/generate_gprmax_models.py`**, parameterized gprMax `.in` generator (target type, depth, host medium, frequency), reusing these dielectric values. This is the next concrete step.
 2. Sweep bone-in-limestone and bone-in-wet-sediment to see how much the contrast (and even the polarity) shifts with host medium and moisture.
-3. When gprMax B-scans exist, check whether the 2D bone hyperbola is geometrically similar to my utility hyperbolas (Catanzariti's note suggests it should be), that's the *other* half of the transfer question alongside polarity.
+3. When gprMax B-scans exist, check whether the 2D bone hyperbola is geometrically similar to my utility hyperbolas (Garilli's note suggests it should be), that's the *other* half of the transfer question alongside polarity.

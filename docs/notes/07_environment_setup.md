@@ -76,6 +76,6 @@ python -m ipykernel install --user --name paleo-gpr-ml --display-name "Python (p
 
 Once the env is verified, start the synthetic-data phase:
 1. Cheap **1D forward model** (numpy) to validate the bone polarity-triplet physics before committing FDTD compute.
-2. `src/data/generate_gprmax_models.py`, parameterized gprMax `.in` file generator grounded in the dielectric values from Peredo (2024) and Catanzariti (2023).
+2. `src/data/generate_gprmax_models.py`, parameterized gprMax `.in` file generator grounded in the dielectric values from Peredo (2024) and Garilli (2023).
 
 See `docs/planning/synthetic_data_plan.md` and `docs/planning/next_steps_todo.md`.

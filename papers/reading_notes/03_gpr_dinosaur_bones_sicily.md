@@ -1,6 +1,8 @@
 # Reading Notes: GPR Dinosaur Bones Sicily (2023)
 
-**Citation**: Catanzariti et al. (2023). GPR survey detecting theropod dinosaur bones in Cretaceous limestone cave, Sicily.
+**Citation**: Garilli, V., Corrao, M., Grippi, S., Leotta, C., Sorbello, G., Galletti, L., Cillari, A., Guzzetta, D., Pollina, F., Sander, P. M., and Buffetaut, E. (2023). Ground Penetrating Radar to detect dinosaur bones within a Cretaceous hard limestone in Sicily. *Cretaceous Research* 150, 105582. https://doi.org/10.1016/j.cretres.2023.105582
+
+(2026-12-03: I had this filed as "Catanzariti et al." for months. Nobody by that name is on the paper. Fixed everywhere, see note 15.)
 **Read**: 2026-03-23
 
 ---
