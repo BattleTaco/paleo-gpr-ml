@@ -18,6 +18,7 @@ result.
 - `10_synthetic_generator.md` the controlled gprMax generator (void, bone, anti_bone, null).
 - `11_polarity_baseline.md` the non-ML physics baseline (polarity matched filter).
 - `12_cuda_runbook.md` how to set up the RTX 5090 / Blackwell machine and run the synthetic data step.
+- `13_specimen_photo_setup.md` the env and foundation models (SAM 2, DINOv2) for the specimen photo track.
 
 The experiment specs these notes refer to live in `../experiments/`. The active to-do list is
 `../planning/next_steps_todo.md`. The runnable notebook for the synthetic step is

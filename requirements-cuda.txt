@@ -1,5 +1,9 @@
 # Requirements for the CUDA training machine (RTX 5090, Blackwell, compute capability sm_120).
 #
+# Update 2026-12-03: stable torch now supports Blackwell. I use
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130
+# instead of the nightly steps below (see docs/notes/13_specimen_photo_setup.md).
+#
 # Blackwell GPUs need CUDA 12.8 or newer and a PyTorch built against cu128. Stable wheels can
 # lag new silicon, so use the NIGHTLY cu128 build. Install in two steps so torch comes from the
 # right index and the rest does not drag in a cpu/cu124 torch:
@@ -39,6 +43,11 @@ timm>=0.9
 albumentations>=1.4
 opencv-python>=4.8
 segmentation-models-pytorch>=0.3
+
+# Specimen photos: SAM 2 and DINOv2 load through transformers
+transformers>=4.56
+accelerate>=1.0
+huggingface_hub>=0.30
 
 # Volumetric / CT segmentation direction
 monai>=1.3

@@ -1,6 +1,6 @@
 # Next Steps TODO
 
-**Last updated**: 2026-03-23
+**Last updated**: 2026-12-03
 **Context**: EDA, literature review, classification baseline, Grad-CAM analysis, and object detection baseline are all complete. The project is transitioning from "can I detect anomalies in infrastructure GPR?" (yes) to "can I detect fossil-like anomalies?" (the actual research question).
 
 ---
@@ -35,6 +35,8 @@
 - [x] **Physics baseline built (Cbase)** (2026-06-10, `docs/notes/11_polarity_baseline.md`, `src/models/polarity_matched_filter.py`, `src/models/run_polarity_baseline.py`, `tests/test_polarity_matched_filter.py`, `results/figures/polarity_baseline.png`, `results/tables/polarity_baseline.csv`). Polarity matched filter, non-ML reference for the ML detectors. Classifies void/bone/anti_bone/null correctly on clean traces; anti_bone reads void-like (early support for H1b). Holds polarity under noise to ~0.7 noise/signal. 8 tests, full suite 28/28, ruff/mypy clean. Runs on Mac, no gprMax needed. 2D version waits on synthetic B-scans.
 - [x] **Repo cleanup pass** (2026-06-10). Reorganized docs into `notes/` (journal), `experiments/`, `planning/`, `reference/`, with `docs/README.md` + `docs/notes/README.md` indexes; updated all cross-references. Removed AI tells (em dashes, "--") from everything written this work; switched the plural voice to first-person singular so it reads as sole-author. Mirrored the journal and key docs to the Obsidian vault at `Personal Research/paleo-gpr-ml/`. Tests still 28/28.
 - [x] **CUDA-machine pipeline ready** (2026-06-10). `src/data/process_gprmax_output.py` converts merged gprMax B-scans to images + YOLO labels (box from known geometry; 6 tests). `notebooks/05_synthetic_data_generation.ipynb` is a detailed, run-it-yourself notebook (GPU check, generate, run gprMax, fidelity gate, convert, visualize). `requirements-cuda.txt` installs nightly cu128 PyTorch for the RTX 5090 (Blackwell, sm_120). `docs/notes/12_cuda_runbook.md` is the setup runbook. Full suite 34/34, ruff/mypy clean. Everything left ready for the personal machine.
+
+- [x] **Specimen photo track: env + foundation models** (2026-12-03, `docs/notes/13_specimen_photo_setup.md`, `src/vision/foundation_check.py`). Repo `.venv` with stable torch 2.14.1+cu130 on the 5090 (nightly no longer needed). SAM 2 (sam2.1-hiera-large) and DINOv2-large load and run: 0.036 s per SAM mask, ~690 DINOv2 images/s, 1.6 GB VRAM. Suite 34/34. Photos not in the repo yet, they go in `data/raw/specimen_photos/` (gitignored).
 
 ### Key results so far
 - Classification is trivially easy on this dataset (99.5%). Not the interesting problem.
