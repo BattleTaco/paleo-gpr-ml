@@ -65,5 +65,8 @@ pytest>=7.4
 ruff>=0.4
 mypy>=1.5
 
-# gprMax is NOT on PyPI. Build it from source on this machine (see
-# docs/notes/12_cuda_runbook.md). GPU-accelerated FDTD also needs pycuda + the CUDA 12.8 toolkit.
+# gprMax 4 is on PyPI now with prebuilt wheels (cp311-cp313, Windows/Linux/macOS), so no source
+# build. The [opencl] extra gives GPU FDTD through the NVIDIA driver's OpenCL, no CUDA toolkit or
+# compiler needed. The CUDA backend ([cuda] extra, pycuda) needs MSVC + the CUDA toolkit to build.
+# See docs/notes/15_gprmax_on_5090.md.
+gprMax[opencl]==4.0.2

@@ -141,6 +141,21 @@ def read_merged_bscan(path: Path, component: str = "Ez") -> tuple[np.ndarray, fl
     return np.asarray(data, dtype=float), dt
 
 
+def merged_bscan_path(raw_dir: Path, stem: str) -> Path:
+    """Where the merged B-scan for *stem* lives.
+
+    gprMax 4 writes HDF5 with a ``.h5`` extension (run_gprmax_models.py merges to
+    ``<stem>_merged.h5``). gprMax 3 used ``.out``. Same layout inside, so I accept either and
+    prefer the v4 name.
+    """
+    h5 = raw_dir / f"{stem}_merged.h5"
+    return (
+        h5
+        if h5.exists() or not (raw_dir / f"{stem}_merged.out").exists()
+        else (raw_dir / f"{stem}_merged.out")
+    )
+
+
 def process_manifest(
     manifest_path: Path,
     raw_dir: Path,
@@ -160,7 +175,7 @@ def process_manifest(
     processed = []
     for row in rows:
         stem = Path(row["in_file"]).stem
-        merged = raw_dir / f"{stem}_merged.out"
+        merged = merged_bscan_path(raw_dir, stem)
         if not merged.exists():
             print(f"[skip] missing {merged.name} (run gprMax + merge first)")
             continue

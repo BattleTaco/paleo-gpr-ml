@@ -20,6 +20,8 @@ result.
 - `12_cuda_runbook.md` how to set up the RTX 5090 / Blackwell machine and run the synthetic data step.
 - `13_specimen_photo_setup.md` the env and foundation models (SAM 2, DINOv2) for the specimen photo track.
 - `14_gbif_pilot_pipeline.md` the GBIF fossil photo pilot: downloader, photo-type filter, box-prompted SAM 2.
+- `15_gprmax_on_5090.md` gprMax 4 on the 5090 (OpenCL GPU), the first simulated B-scans, and a fidelity
+  check that did not pass. Also where I found that Peredo's triplet is a low-eps bone signature.
 
 The experiment specs these notes refer to live in `../experiments/`. The active to-do list is
 `../planning/next_steps_todo.md`. The runnable notebook for the synthetic step is
