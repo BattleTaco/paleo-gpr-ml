@@ -282,6 +282,8 @@ the decisions below.
    and note 09). Options: (a) keep `bone` as the iron-mineralized high-eps case and add a
    `porous_bone` class at eps 2-3, (b) sweep bone eps across the host value so polarity becomes a
    continuous variable. I lean (b), since it turns the anti_bone control into a full sweep.
+   **Decided 2026-12-03: (b) with named points.** Written up as amendment A1 in experiment_03
+   (sections 1, 2, 3.2 and the new section 11 log) and note 09. See the section below.
 2. **400 MHz with 10 cm targets.** Either make targets bigger at 400 MHz (Peredo's whale bones are
    tens of cm), or keep 400 MHz explicitly as the tuning-regime condition and report it that way.
    I don't want it silently mixed in with the clean cells.
@@ -311,6 +313,38 @@ I'm not claiming the gate passed. I ran the checklist on what I *do* claim here.
 | 8. Logged | PASS | This note, plus experiment_03 milestones and next_steps_todo. |
 | 9. Honest about negatives | PASS | Gate failure, the 400 MHz failure, the biased fit, and my own readout bug are all stated up front. |
 | 10. Voice | PASS | Checked for em/en dashes, "--", and the ban-list words. |
+
+## Amendment A1 (2026-12-03): what I picked and the integrity check on it
+
+I went with option (b): the bone target is a permittivity sweep across the host value, with named
+anchors (porous bone 2.5, null = host, fluorapatite bone 9, iron-mineralized bone 15) and a mirror
+point with the same |r| and opposite sign for each non-null anchor, plus r = ±0.05 around the host.
+That's 11 values per host, run in dry sand and limestone over 40 paired geometry cells per host,
+so 880 B-scans and about 4 h on the CPU at pilot geometry. The full rules are in experiment_03
+section 1, and the values table is in 3.2.
+
+Running the checklist on the draft caught two things, and I fixed both before committing:
+
+- **Leakage across sweep values.** All 11 values share the same geometry cells. If I split per
+  value, a void-trained detector could be scored on bone in a geometry it had already learned as a
+  void. A1 now says the split is by geometry cell, with all 11 values of a cell on the same side.
+- **A biased pair in the H1b rule.** In my first draft the pooled mirror-pair difference included
+  void vs mirror-void. Void is the training domain, so its + side would inflate D. It's now
+  reported on its own, and the primary rule pools the porous, fluorapatite and iron pairs (3 per
+  host, 6 total).
+
+| item | verdict | evidence |
+|---|---|---|
+| 1. Pre-registered | PASS | Dated A1 entry in experiment_03 section 11 with the reason (the Peredo reread). Original text kept and marked superseded. Made before any detector training. Thresholds, metrics, seeds and CIs unchanged. |
+| 2. Controlled | PASS | Only target eps varies within a geometry cell. Mirror pairs keep \|r\| matched by construction. |
+| 3. Leak-free | PASS after fix | Split by geometry cell across all 11 values (added after this check). |
+| 4. Uncertainty | PASS | One primary H1b rule. The shape fit is secondary and its reading was fixed before any data. H1d still a sign test plus descriptive results. |
+| 5. Physics-grounded | PASS for the design, the gate is still open | Anchors come from Peredo (porous Ica bone, fluorapatite 9-10, hematite ~19, goethite 13-14). The fidelity gate must be re-run, now with the porous point at 2.5. |
+| 6. Scoped | PASS | Still a domain-shift claim. The cut to 2 hosts is stated, and wet sand and clay are an extension. |
+| 7. Reproducible | PARTIAL | Values come from a closed-form r, all in the 3.2 table. `generate_gprmax_models.py` doesn't do sweeps yet. That's the next code change, with tests. |
+| 8. Logged | PASS | experiment_03 section 11, note 09, this note, next_steps_todo. |
+| 9. Honest about negatives | PASS | The June misreading is stated plainly as the reason. |
+| 10. Voice | PASS | No em/en dashes or "--", ban list checked. |
 
 ## Things that bit me (for future-me)
 

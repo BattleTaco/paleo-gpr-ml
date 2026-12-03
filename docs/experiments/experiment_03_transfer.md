@@ -2,6 +2,8 @@
 
 **Date**: 2026-06-10
 **Status**: Pre-registration. Written BEFORE any modeling so I can't move goalposts.
+**Amended**: 2026-12-03 (A1, bone target becomes a permittivity sweep). See section 11. Still
+before any detector training run.
 **Tests**: H1a-d from `docs/notes/09_research_hypothesis.md`.
 **Rule I hold myself to**: thresholds and analysis below are fixed now. Any change made
 after seeing results must be logged here with a date and reason, and reported in the paper.
@@ -36,6 +38,31 @@ and a **polarity-confusion score** (defined in §4). "CI" = 95% bootstrap CI ove
 Every outcome, including refutation, is a reportable result. A clean "no" on H1b or H1d
 is a genuine scientific finding, not a failure. I will report it as such.
 
+> **Amendment A1 (2026-12-03), supersedes the H1a, H1b and H1d rows above.** Reason and the
+> full log entry are in section 11. Short version: Peredo's whale bones are *low*-eps (porous,
+> air and gypsum filled) and read with void-like polarity, while iron-mineralized bone is high-eps.
+> So "fossil bone" isn't one polarity. The bone target becomes a permittivity sweep across the
+> host value, with signed reflection coefficient r (r > 0 void-like, r < 0 inverted) as the
+> variable. The prediction H1 makes is that transfer drops **sharply where r changes sign**, not
+> gradually as |r| shrinks. Metrics, the 0.10 / 0.05 thresholds, seeds and CIs are unchanged.
+>
+> Named anchor points on the sweep (absolute eps, the same materials in every host):
+>
+> | anchor | eps | r in dry sand (4) | r in limestone (6) | what it stands for |
+> |---|---|---|---|---|
+> | void | 1 | +0.333 | +0.420 | air cavity, the training source domain |
+> | porous bone | 2.5 | +0.117 | +0.215 | Peredo's Ica whale bone (air/gypsum in the pores) |
+> | null | = host | 0 | 0 | no contrast, negative control |
+> | fluorapatite bone | 9 | -0.200 | -0.101 | the pre-amendment `bone` class, kept for continuity |
+> | iron-mineralized bone | 15 | -0.319 | -0.225 | goethite/hematite-filled bone, Dinosaur Ridge style (eps ~12-19) |
+>
+> | ID | Claim (amended) | Supported if | Refuted if |
+> |----|-------|--------------|------------|
+> | **H1a** | The gap exists for high-eps bone | at the iron-mineralized anchor, mAP(iron->iron ceiling) - mAP(void->iron) >= **0.10**, CI excludes 0. Same rule reported at fluorapatite bone as a secondary. | drop < 0.05 or CI includes 0 |
+> | **H1b** | Polarity is the cause, and the drop is sharp at the sign change | (primary) over the mirror pairs of porous, fluorapatite and iron bone (3 per host, 6 total; the void / mirror-void pair is reported separately because its + side is the training domain itself), the void-trained pooled difference D = mean[mAP(+\|r\|) - mAP(-\|r\|)] >= **0.10**, CI excludes 0. (shape, reported with a pre-set reading) fitting mAP = a + b+ \|r\| [r>0] + b- \|r\| [r<0] per host, "sharp" means b+ CI excludes 0 and b- CI includes 0 or b- <= 0.25 b+ | D's CI includes 0, i.e. the curve is symmetric in r (contrast, not sign). "Gradual" shape = b+ and b- CIs overlap. |
+> | **H1c** | The gap is closable | unchanged, measured on the H1a gap at the iron-mineralized anchor | unchanged |
+> | **H1d** | Real bone sorts by polarity | each digitized crop gets a side label (r > 0 or r < 0) from the Cbase filter plus the source paper's own reading, logged in `papers/sources.md` **before** any detector sees it. Porous / r > 0 crops (Peredo P4A): void-like, so polarity-aware adaptation gives no gain (one-sided sign test for adapted > baseline not significant at p < 0.1). r < 0 crops: adapted > baseline, one-sided sign test p < 0.1. | adapted > baseline on r > 0 crops (sign test p < 0.1), or adapted <= baseline on r < 0 crops. If no r < 0 real crops exist, that half is reported as untestable, not as support. |
+
 ---
 
 ## 2. Conditions (the training x test matrix)
@@ -60,6 +87,20 @@ Conditions:
 | C4 | best of C3 | **real digitized fossil B-scans** | **reality anchor (H1d)** |
 | Cbase | physics baseline (polarity-triplet matched filter, non-ML) | all synthetic + real | "why ML over interpretation?" |
 | Cnull | synthetic void | null target | sanity: confirms detector needs real contrast |
+
+> **Amendment A1 (2026-12-03).** The conditions keep their names, but "bone" and "anti-bone" now
+> mean points on the sweep (section 1 table):
+> - C0b and C3a use the **iron-mineralized anchor** as the target domain (the fluorapatite anchor
+>   is run alongside as a secondary).
+> - C1 tests the void-trained detector on **every sweep value**, which gives the full
+>   mAP vs signed-r curve.
+> - C2 is the set of **mirror pairs** (equal \|r\|, opposite sign). The old anti_bone is the
+>   mirror of fluorapatite bone, so it's still in there. The void / mirror-void pair and the
+>   ±0.05 pair are reported but not part of the H1b primary rule.
+> - C3b/C3c adapt towards the r < 0 side and are scored at the iron anchor plus the whole r < 0
+>   side.
+> - Cnull is the null point of the sweep.
+> - C4 is scored separately for r > 0 and r < 0 real crops (section 1, H1d).
 
 ---
 
@@ -90,6 +131,39 @@ dielectric.** That is what lets me read the result causally.
 - **Fidelity validation (required before use):** reproduce Peredo's bone polarity triplet and a
   Garilli-style hyperbola in the synthetic output; report the match. Do not use sims that
   fail this check.
+
+> **Amendment A1 (2026-12-03), supersedes the dielectric, size and fidelity bullets above.**
+>
+> - **Hosts:** dry sand (4) and limestone (6) for the main sweep. Wet sand and clay move to a
+>   later extension. Wet sand (15-25) puts the iron anchor almost on the null, and the mirror of
+>   void in it would need eps ~80, which a 2 mm grid can't resolve.
+> - **Sweep values per host (11):** the 5 anchors, the mirror of each non-null anchor (same \|r\|,
+>   opposite sign), and r = ±0.05 either side of the host to pin down the crossing.
+>
+>   | host | target eps, ordered by r from +0.42 to -0.42 |
+>   |---|---|
+>   | dry sand (4) | 1.00 void, 1.07 mirror-iron, 1.78 mirror-fluorapatite (old anti_bone), 2.50 porous, 3.27 (r +0.05), 4.00 null, 4.89 (r -0.05), 6.40 mirror-porous, 9.00 fluorapatite, 15.00 iron, 16.00 mirror-void |
+>   | limestone (6) | 1.00 void, 2.40 mirror-iron, 2.50 porous, 4.00 mirror-fluorapatite (old anti_bone), 4.91 (r +0.05), 6.00 null, 7.33 (r -0.05), 9.00 fluorapatite, 14.40 mirror-porous, 15.00 iron, 36.00 mirror-void |
+>
+>   Two near-duplicates (1.00 vs 1.07 in sand, 2.40 vs 2.50 in limestone) fall out of the
+>   construction. I'm keeping both, they're a free consistency check.
+> - **Size:** 40 paired geometry cells per host, every cell simulated at all 11 values, so
+>   2 x 11 x 40 = **880 B-scans**, with 80 void scenes for training (the old plan had ~75 per type).
+>   At the measured 16.1 s per B-scan (note 15, CPU, pilot geometry) that's about **4 h**. It fits
+>   inside the note 15 envelope (about 80 min for row A plus about 10 h for row B). How the 40
+>   cells split over depth, frequency, x position and radius waits on the open 400 MHz question.
+> - **Splits:** by geometry cell. All 11 sweep values of a cell go to the same split, so a test
+>   geometry is never seen in training at any eps. Without this a void-trained detector could be
+>   scored on bone in a geometry it already learned as a void.
+> - **Fidelity criterion:** the Peredo comparison now tests the **porous-bone anchor** (2.5), not
+>   the old bone class: a porous slab, with and without a 1 cm Mn-oxide layer, has to give
+>   Peredo's + - + sign sequence, and the high-eps anchors (9, 15) have to give the mirror - + -.
+>   The polarity check covers every sweep value with \|r\| >= 0.10: the correlation with void
+>   must have the sign of r, and each mirror pair's amplitude ratio must be in [0.8, 1.25]. The
+>   ±0.05 points are reported, not gated. The pilot check ran porous bone at eps 2.2 (Peredo's
+>   worked example) and got + - +. It gets re-run at 2.5 when the gate is re-run.
+> - **Still open, not decided by A1:** what to do with 400 MHz on 10 cm targets (tuning), and the
+>   hyperbola velocity readout (note 15).
 
 ### 3.3 Real-fossil anchor (digitized, H1d)
 Small test-only set digitized from B-scan figures in Garilli (theropod), Peredo (whale),
@@ -186,8 +260,9 @@ If T1 + F2 + F3 land, the paper's core claim is made. F4-F6 make it complete and
      CPU solver to ~6e-6). The fidelity check ran and **did not pass as written**: 800 MHz cells
      pass polarity and control magnitude, 400 MHz cells fail (target below tuning thickness), my
      hyperbola velocity readout is biased, and Peredo's + - + triplet turns out to be a low-eps
-     bone signature, the opposite of the `bone` class. Not amending anything here yet. Details
-     and the proposed amendment options: `docs/notes/15_gprmax_on_5090.md`.
+     bone signature, the opposite of the `bone` class. Details: `docs/notes/15_gprmax_on_5090.md`.
+   - 2026-12-03, later the same day: amendment A1 (section 11) turns bone into an eps sweep. The
+     gate has to be re-run against the amended criterion (porous point) before milestone 3.
 3. [ ] Controlled synthetic sets generated (void/bone/anti-bone/null), manifests logged.
    - 2026-12-03: 32-model pilot simulated, merged, converted, with manifest and per-B-scan
      timing log. Full set held at the milestone 2 gate on purpose. Sized plan in note 15
@@ -201,3 +276,47 @@ If T1 + F2 + F3 land, the paper's core claim is made. F4-F6 make it complete and
 
 Gate after step 6: if H1a or H1b is refuted, I pivot the paper's story honestly (the data
 decides the narrative), not abandon it. The controls guarantee I learn something either way.
+
+---
+
+## 11. Amendment log
+
+Every change after the 2026-06-10 freeze goes here, with date and reason, and gets reported in the
+paper. Amended text is added next to the original in the section it changes. The original stays
+in place.
+
+### A1, 2026-12-03: the bone target becomes a permittivity sweep
+
+**When:** before any detector training run. The only runs so far are the 32-model gprMax pilot and
+its fidelity check (note 15). No detector has seen synthetic data.
+
+**Why:** when I set up the fidelity check I reread Peredo et al. (2024) to match their + - +
+triplet exactly. The triplet turns out to come from low-eps bone: the Ica whale bones read as
+high-velocity (low eps) because their pores hold air and gypsum, and the triplet is that bone
+plus a thin Mn-oxide layer under it. The same paper says iron-mineralized bone goes the other way
+(high eps). My June spec treated fossil bone as a single high-eps class (7-12) and pinned the
+triplet on it. That was a misreading. I simulated both cases and got + - + for porous bone and
+- + - for eps 9 bone, so the physics backs this up (note 15, `gprmax_fidelity_peredo_triplet.png`).
+
+**What changed:**
+- Section 1: H1a, H1b and H1d restated for a sweep over target eps across the host value, with
+  named anchors (porous bone 2.5, null = host, fluorapatite bone 9, iron-mineralized bone 15).
+  H1b's prediction is now a sharp drop where r changes sign, tested on mirror pairs plus a shape fit.
+  H1d now predicts porous real bone reads void-like.
+- Section 2: conditions mapped onto sweep points. anti_bone is one of the mirror pairs.
+- Section 3.2: hosts cut to dry sand and limestone for the main sweep, 11 values per host, 40 paired
+  cells per host (880 B-scans, about 4 h CPU), splits by geometry cell across all sweep values,
+  and the Peredo fidelity test moved to the porous anchor.
+
+**What did not change:** the metrics (section 4), the 0.10 / 0.05 thresholds, >= 5 seeds,
+bootstrap CIs, the H1c rule, the models (section 5) and the statistical plan (section 6).
+
+**Options I looked at:** (a) keep `bone` as the high-eps class and add a separate `porous_bone`
+class, (b) sweep eps across the host. I picked (b) with named anchors. It turns the anti_bone
+control into a whole set of matched pairs, and the sharpness of the drop at r = 0 is a stronger
+test of "polarity is the cause" than one pair.
+
+**Still open after A1:** 400 MHz on 10 cm targets, and the hyperbola velocity readout (note 15).
+The cell layout inside the 40 per host waits on the 400 MHz decision.
+
+**Integrity check on A1:** run 2026-12-03, recorded in note 15 (section "Amendment A1").
