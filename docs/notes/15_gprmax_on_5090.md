@@ -363,6 +363,42 @@ per host as well as pooled. It's stated in 3.2 so a reader can disagree.
 | 9. Honest about negatives | PASS | The June misreading is stated plainly as the reason. |
 | 10. Voice | PASS | No em/en dashes or "--", ban list checked. |
 
+## A1 code step (2026-12-03): sweep generator and the Peredo re-run
+
+`generate_gprmax_models.py` now takes `target.sweep_r` in the config. With it set, every cell gets
+void plus one model per r, eps_t = eps_h ((1 - r) / (1 + r))^2, and the manifest gets an
+`r_target` column. r = 0 is written as `null`, so `process_gprmax_output.py` still treats it as
+the no-label control. The config now carries the A1 sweep, so the pilot depth and frequency grid
+(2 x 2) gives 80 models. The values match the 3.2 table to 4 decimals (that's a test). Without
+`sweep_r` the old 4 types come back. The 40 cells per host still wait on the 400 MHz decision.
+
+I re-ran the Peredo check (check 4) at the A1 values. Each eps is now in the variant name, so an
+old 2.2 result can't get picked up from the cache.
+
+| scene | strong spikes | expected | pass |
+|---|---|---|---|
+| porous bone eps 2.5 | + - + | + - + | yes |
+| porous bone eps 2.5 on Mn oxide | + - + | + - + | yes |
+| fluorapatite bone eps 9 | - + - | - + - | yes |
+| eps 9 on Mn oxide | - + - | - + - | yes |
+| iron-mineralized bone eps 15 | - + - | - + - | yes |
+| eps 15 on Mn oxide | - - + - | - + - | **no** |
+
+So the A1 porous point reproduces Peredo's sequence, and every bone slab on its own gives the
+mirror. The miss is eps 15 on the Mn layer. That one I think the expectation is wrong, not the
+simulator. A high-eps slab on Mn has two eps increases in a row (4.5 to 15 at the top, 15 to 65
+at the base), so the interfaces read - - + by themselves, and at eps 15 the slab is slow enough
+that the two minus spikes come apart. The eps 9 + Mn case passing with - + - is probably the
+thin-bed waveform hiding the same thing. But A1 says "the same slab at eps 9 and 15 has to give
+the mirror - + -" without saying whether that means on Mn too, and I'm not going to settle that
+in my own favour after seeing the result. So the summary JSON says `peredo_pass: false` under the
+strict reading, and the question goes on the gate list for Michael: do the high-eps Mn variants
+count, and if so, is - + - even the right expectation for them?
+
+The sweep version of checks 1 and 2 (every \|r\| >= 0.10 point correlates with void with the sign
+of r, and mirror-pair amplitude ratios in [0.8, 1.25]) isn't written yet. `check_gprmax_fidelity`
+skips non-pilot cells with a message instead of crashing on them. Suite is 64/64.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.

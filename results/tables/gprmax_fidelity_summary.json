@@ -1,5 +1,6 @@
 {
   "n_cells": 8,
+  "peredo_pass": false,
   "polarity_pass_all": false,
   "amp_match_pass_all": false,
   "hyperbola_pass_all": false,
@@ -13,41 +14,43 @@
     "x0_tol_m": 0.004
   },
   "peredo": {
-    "bone_low_sequence": [
+    "porous_e2p5_sequence": [
       [
         "+",
-        7.41,
+        7.42,
         0.001
       ],
       [
         "-",
-        8.16,
-        -0.002
+        8.18,
+        -0.001
       ],
       [
         "+",
-        8.9,
+        8.92,
         0.001
       ]
     ],
-    "bone_low_mn_sequence": [
+    "porous_e2p5_pass": true,
+    "porous_e2p5_mn_sequence": [
       [
         "+",
-        7.25,
+        7.26,
         0.002
       ],
       [
         "-",
-        7.98,
+        7.99,
         -0.005
       ],
       [
         "+",
         8.78,
-        0.004
+        0.005
       ]
     ],
-    "bone_high_sequence": [
+    "porous_e2p5_mn_pass": true,
+    "bone_e9_sequence": [
       [
         "-",
         7.55,
@@ -64,7 +67,8 @@
         -0.001
       ]
     ],
-    "bone_high_mn_sequence": [
+    "bone_e9_pass": true,
+    "bone_e9_mn_sequence": [
       [
         "-",
         8.26,
@@ -80,6 +84,49 @@
         9.89,
         -0.002
       ]
-    ]
+    ],
+    "bone_e9_mn_pass": true,
+    "bone_e15_sequence": [
+      [
+        "-",
+        7.6,
+        -0.003
+      ],
+      [
+        "+",
+        8.54,
+        0.003
+      ],
+      [
+        "-",
+        9.48,
+        -0.001
+      ]
+    ],
+    "bone_e15_pass": true,
+    "bone_e15_mn_sequence": [
+      [
+        "-",
+        7.47,
+        -0.002
+      ],
+      [
+        "-",
+        8.56,
+        -0.002
+      ],
+      [
+        "+",
+        9.34,
+        0.005
+      ],
+      [
+        "-",
+        10.18,
+        -0.003
+      ]
+    ],
+    "bone_e15_mn_pass": false,
+    "peredo_pass": false
   }
 }

@@ -27,6 +27,8 @@ that scattered field.
    thin Mn-oxide layer (eps 60-70), not from an isolated high-eps bone. So I simulate that
    stratigraphy directly (low-eps bone slab over a 1 cm Mn layer) next to bone-alone controls,
    deconvolve the trace with the simulator's own reference wavelet, and read the spike signs.
+   Under amendment A1 the porous bone is eps 2.5 (it was 2.2 in the pilot run), and the same slab
+   at eps 9 (fluorapatite) and 15 (iron-mineralized) must give the mirror - + -.
 
 I wrote the thresholds in 2 and 3 down before looking at any fitted numbers. They are my own
 operational version of "report the match" from section 3.2, not part of the original
@@ -362,15 +364,31 @@ def check_cell(scene_id: str, rows: dict, raw_dir: Path, cfg: dict, work: Path) 
     return out
 
 
+# Peredo check variants (A1): name -> (slab eps, on a Mn-oxide layer?, expected spike signs).
+# The eps is in the name so a cached .h5 from an older eps can never be picked up by mistake.
+PEREDO_VARIANTS: dict[str, tuple[float, bool, str]] = {
+    "porous_e2p5": (2.5, False, "+ - +"),
+    "porous_e2p5_mn": (2.5, True, "+ - +"),
+    "bone_e9": (9.0, False, "- + -"),
+    "bone_e9_mn": (9.0, True, "- + -"),
+    "bone_e15": (15.0, False, "- + -"),
+    "bone_e15_mn": (15.0, True, "- + -"),
+}
+PEREDO_LABELS = {
+    "porous_e2p5": "porous bone eps 2.5",
+    "porous_e2p5_mn": "porous bone eps 2.5 + 1 cm Mn oxide (eps 65)",
+    "bone_e9": "fluorapatite bone eps 9",
+    "bone_e9_mn": "fluorapatite bone eps 9 + 1 cm Mn oxide",
+    "bone_e15": "iron-mineralized bone eps 15",
+    "bone_e15_mn": "iron-mineralized bone eps 15 + 1 cm Mn oxide",
+}
+
+
 def peredo_scenes(work: Path, freq_mhz: float = 400.0) -> dict:
     """Check 4: the Ica-style stratigraphy, as a set of single A-scans over a buried slab.
 
-    Host is diatomaceous sediment (eps 4.5, Peredo's value). Bone is a 4 cm slab at 30 cm depth.
-    Variants:
-      bone_low       porous low-eps bone (eps 2.2, Peredo's worked example for p = 0.5)
-      bone_low_mn    same bone sitting on a 1 cm Mn-oxide layer (eps 65)
-      bone_high      the eps 9 bone I use in the controlled set, alone
-      bone_high_mn   eps 9 bone on the same Mn layer
+    Host is diatomaceous sediment (eps 4.5, Peredo's value). Bone is a 4 cm slab at 30 cm depth,
+    alone or on a 1 cm Mn-oxide layer (eps 65). Variants and expected signs: ``PEREDO_VARIANTS``.
     """
     width, ground, air, dx = 0.60, 0.60, 0.04, 0.002
     host_eps, host_sig = 4.5, 0.005
@@ -392,11 +410,9 @@ def peredo_scenes(work: Path, freq_mhz: float = 400.0) -> dict:
     variants = {
         "empty": [],
         "ref_pos": [(0.0, top, width, ground, 1.0, 0.0)],
-        "bone_low": [slab(2.2)],
-        "bone_low_mn": [slab(2.2), mn_layer],
-        "bone_high": [slab(9.0)],
-        "bone_high_mn": [slab(9.0), mn_layer],
     }
+    for name, (eps, on_mn, _) in PEREDO_VARIANTS.items():
+        variants[name] = [slab(eps), mn_layer] if on_mn else [slab(eps)]
     traces = {}
     for name, boxes in variants.items():
         p = work / f"peredo_{name}.in"
@@ -418,11 +434,14 @@ def peredo_scenes(work: Path, freq_mhz: float = 400.0) -> dict:
     lag = half  # the spike for a wavelet starting at index s sits at s + half
 
     out = {"dt": dt, "r_ref": r_ref, "freq_mhz": freq_mhz, "traces": scat, "spikes": {}}
-    for name in ("bone_low", "bone_low_mn", "bone_high", "bone_high_mn"):
+    for name, (_, _, expected) in PEREDO_VARIANTS.items():
         spikes = wiener_deconvolve(scat[name], wav) * r_ref
         spikes = np.roll(spikes, lag)
         out["spikes"][name] = spikes
-        out[f"{name}_sequence"] = spike_sequence(spikes, dt)
+        seq = spike_sequence(spikes, dt)
+        out[f"{name}_sequence"] = seq
+        out[f"{name}_pass"] = " ".join(sg for sg, _, _ in seq) == expected
+    out["peredo_pass"] = all(out[f"{n}_pass"] for n in PEREDO_VARIANTS)
     return out
 
 
@@ -518,14 +537,9 @@ def plot_peredo(p: dict, out_png: Path) -> None:
     import matplotlib.pyplot as plt
 
     dt_ns = p["dt"] * 1e9
-    names = ("bone_low", "bone_low_mn", "bone_high", "bone_high_mn")
-    labels = {
-        "bone_low": "porous bone eps 2.2",
-        "bone_low_mn": "porous bone eps 2.2 + 1 cm Mn oxide (eps 65)",
-        "bone_high": "bone eps 9",
-        "bone_high_mn": "bone eps 9 + 1 cm Mn oxide (eps 65)",
-    }
-    fig, axes = plt.subplots(len(names), 1, figsize=(9, 11), sharex=True)
+    names = tuple(PEREDO_VARIANTS)
+    labels = PEREDO_LABELS
+    fig, axes = plt.subplots(len(names), 1, figsize=(9, 2.6 * len(names)), sharex=True)
     for ax, n in zip(axes, names):
         tr = p["traces"][n]
         t = np.arange(tr.size) * dt_ns
@@ -568,6 +582,11 @@ def main() -> None:
 
     results = []
     for scene_id, cell_rows in cells.items():
+        if not {"void", "bone", "anti_bone", "null"} <= set(cell_rows):
+            # A1 sweep cells (rp020, rm020, ...) need the sweep version of checks 1-2, which
+            # isn't written yet. Only the Peredo check (4) runs for them.
+            print(f"[skip] {scene_id}: not a pilot 4-type cell (A1 sweep check not written yet)")
+            continue
         if not all((a.raw_dir / f"{scene_id}__{t}_merged.h5").exists() for t in cell_rows):
             print(f"[skip] {scene_id}: not all four B-scans are merged yet")
             continue
@@ -593,12 +612,16 @@ def main() -> None:
 
     per = peredo_scenes(a.work_dir)
     plot_peredo(per, FIG_DIR / "gprmax_fidelity_peredo_triplet.png")
-    peredo_summary = {k: v for k, v in per.items() if k.endswith("_sequence")}
+    peredo_summary = {
+        k: v for k, v in per.items() if k.endswith(("_sequence", "_pass")) and k != "peredo_pass"
+    }
+    peredo_summary["peredo_pass"] = per["peredo_pass"]
     for k, v in peredo_summary.items():
         print(f"peredo {k}: {v}")
 
     summary = {
         "n_cells": len(flat),
+        "peredo_pass": per["peredo_pass"],
         "polarity_pass_all": all(r["polarity_pass"] for r in flat),
         "amp_match_pass_all": all(r["amp_match_pass"] for r in flat),
         "hyperbola_pass_all": all(r["hyperbola_pass"] for r in flat),

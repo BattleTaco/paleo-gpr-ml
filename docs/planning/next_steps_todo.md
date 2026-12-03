@@ -58,12 +58,17 @@
 > 1. ~~Decide how to amend H1 for the Peredo finding.~~ Done 2026-12-03: amendment A1 (experiment_03
 >    section 11, note 09). Bone becomes a sweep of r relative to each host (porous +0.20, null, mineralized
 >    -0.20), limestone 6 -> 8.4 from Garilli's velocities, 10 values x 2 hosts x 40 cells =
->    800 B-scans (~3.6 h CPU). Next code step: sweep support in
->    `generate_gprmax_models.py` and the porous point in `check_gprmax_fidelity.py`.
+>    800 B-scans (~3.6 h CPU). Sweep support in
+>    `generate_gprmax_models.py` and the porous 2.5 point in `check_gprmax_fidelity.py` done
+>    2026-12-03 (note 15, "A1 code step"). Still to write: the sweep version of fidelity checks 1-2.
 > 2. Decide what to do with 400 MHz on 10 cm targets: bigger targets, or report it as the tuning regime.
 > 3. Replace the limb-picking hyperbola fit (cross-correlation picks or a migration velocity scan).
 > 4. ~~Fix the Sicily citation everywhere: first author is V. Garilli, not Catanzariti.~~ Done 2026-12-03.
-> 5. Re-run `check_gprmax_fidelity.py`. If it passes, generate the full set (about 80 min at pilot
+> 5. Peredo re-run at A1 values: all bone-alone and porous variants give the expected signs, but
+>    eps 15 on the Mn layer gives - - + - instead of - + -. Decide whether the high-eps Mn variants
+>    are part of the A1 criterion, and whether - + - is even the right expectation for them (two
+>    eps increases in a row read - - +). Until then `peredo_pass` is false.
+> 6. Re-run `check_gprmax_fidelity.py`. If it passes, generate the full set (about 80 min at pilot
 >    geometry on CPU, about 10 h for deeper scenes with CPU and GPU together, sizes in note 15).
 
 > **2026-06-10 reframe:** The thesis is now the falsifiable hypothesis **H1** in
