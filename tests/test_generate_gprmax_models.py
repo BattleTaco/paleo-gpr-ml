@@ -16,8 +16,10 @@ from src.data.generate_gprmax_models import (
     _geometry,
     build_input_file,
     build_scenes,
+    eps_for_reflection,
     generate,
     matched_low_eps_target,
+    sweep_label,
 )
 
 CONFIG = {
@@ -133,3 +135,79 @@ def test_generate_writes_files_and_manifest(tmp_path):
     # Manifest has one data row per .in file.
     rows = manifest.read_text().strip().splitlines()
     assert len(rows) - 1 == len(in_files)
+
+
+# --- Amendment A1: host-relative r sweep ---------------------------------------------------
+
+SWEEP = [0.30, 0.20, 0.10, 0.05, 0.0, -0.05, -0.10, -0.20, -0.30]
+SWEEP_CONFIG = {
+    **CONFIG,
+    "target": {**CONFIG["target"], "sweep_r": SWEEP},
+    "grid": {**CONFIG["grid"], "hosts": {"dry_sand": 4.0, "limestone": 8.4}},
+}
+
+
+@pytest.mark.parametrize("host", [4.0, 8.4])
+@pytest.mark.parametrize("r", SWEEP)
+def test_eps_for_reflection_inverts_reflection_coefficient(host, r):
+    assert reflection_coefficient(host, eps_for_reflection(host, r)) == pytest.approx(r, abs=1e-9)
+
+
+def test_eps_for_reflection_matches_a1_table():
+    # experiment_03 section 3.2: mineralized bone (r = -0.20) is 9.00 in sand, 18.90 in limestone.
+    assert eps_for_reflection(4.0, -0.20) == pytest.approx(9.0, abs=1e-9)
+    assert eps_for_reflection(8.4, -0.20) == pytest.approx(18.9, abs=1e-9)
+    assert eps_for_reflection(8.4, 0.20) == pytest.approx(3.7333, abs=1e-4)
+    # The old anti_bone in sand is exactly the r = +0.20 point.
+    assert eps_for_reflection(4.0, 0.20) == pytest.approx(matched_low_eps_target(4.0, 9.0))
+
+
+def test_eps_for_reflection_rejects_out_of_range():
+    with pytest.raises(ValueError):
+        eps_for_reflection(4.0, 1.0)
+
+
+def test_sweep_labels():
+    assert sweep_label(0.0) == "null"
+    assert sweep_label(0.20) == "rp020"
+    assert sweep_label(-0.05) == "rm005"
+    with pytest.raises(ValueError):
+        sweep_label(0.125)
+
+
+def test_sweep_grid_and_pairing():
+    scenes = build_scenes(SWEEP_CONFIG)
+    # 2 hosts x 2 depths x 2 freqs x (void + 9 r values)
+    assert len(scenes) == 2 * 2 * 2 * 10
+    by_scene: dict[str, list[Scene]] = {}
+    for s in scenes:
+        by_scene.setdefault(s.scene_id, []).append(s)
+    for scene_id, group in by_scene.items():
+        assert len({s.target_type for s in group}) == 10, scene_id
+        for field in ("host_eps", "depth_m", "radius_m", "freq_mhz", "x_center_m"):
+            assert len({getattr(s, field) for s in group}) == 1, (scene_id, field)
+        for s in group:
+            if s.target_type == "void":
+                assert s.eps_target == 1.0
+            else:
+                # r is relative to this host, so the stored r_target is the swept value.
+                assert s.r_target == pytest.approx(
+                    {sweep_label(r): r for r in SWEEP}[s.target_type], abs=1e-3
+                )
+            if s.target_type == "null":
+                assert s.eps_target == pytest.approx(s.host_eps)
+
+
+def test_sweep_mirror_pairs_share_abs_r():
+    scenes = [s for s in build_scenes(SWEEP_CONFIG) if s.scene_id.startswith("limestone_d010")]
+    scenes = [s for s in scenes if s.freq_mhz == 400]
+    r = {s.target_type: s.r_target for s in scenes}
+    for k in ("005", "010", "020", "030"):
+        assert r[f"rp{k}"] == pytest.approx(-r[f"rm{k}"], abs=1e-3)
+        assert r[f"rp{k}"] > 0
+
+
+def test_sweep_rejects_duplicates():
+    cfg = {**SWEEP_CONFIG, "target": {**SWEEP_CONFIG["target"], "sweep_r": [0.2, 0.2]}}
+    with pytest.raises(ValueError):
+        build_scenes(cfg)

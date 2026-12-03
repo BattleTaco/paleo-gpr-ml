@@ -75,3 +75,15 @@ def test_merged_path_prefers_h5(tmp_path):
     assert merged_bscan_path(tmp_path, "b").name == "b_merged.out"
     (tmp_path / "b_merged.h5").write_text("")
     assert merged_bscan_path(tmp_path, "b").name == "b_merged.h5"
+
+
+def test_peredo_variants_follow_a1():
+    from src.data.check_gprmax_fidelity import PEREDO_LABELS, PEREDO_VARIANTS
+
+    # A1: porous bone is 2.5 (was 2.2), high-eps bone at 9 and 15, each with and without Mn.
+    eps = {v[0] for v in PEREDO_VARIANTS.values()}
+    assert eps == {2.5, 9.0, 15.0}
+    for name, (e, _, expected) in PEREDO_VARIANTS.items():
+        assert expected == ("+ - +" if e < 4.5 else "- + -"), name
+        assert name in PEREDO_LABELS
+        assert "." not in name  # used as a file stem for gprMax
