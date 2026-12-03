@@ -1,0 +1,318 @@
+# gprMax on the 5090, the first simulated B-scans, and the fidelity check
+
+**Date**: 2026-12-03
+**Code**: `src/data/run_gprmax_models.py` (batch runner + merge + timing log),
+`src/data/check_gprmax_fidelity.py` (fidelity check), `src/data/process_gprmax_output.py`
+(now reads gprMax 4 `.h5` output), `tests/test_check_gprmax_fidelity.py`
+**Figures**: `results/figures/gprmax_fidelity_<scene>.png` (8 scene cells),
+`results/figures/gprmax_fidelity_peredo_triplet.png`
+**Tables**: `results/tables/gprmax_fidelity.csv`, `results/tables/gprmax_fidelity_summary.json`
+**Feeds**: experiment_03 milestones 2 and 3, figure F6.
+
+---
+
+## Short version
+
+- gprMax runs on the 5090. GPU output matches the CPU solver to about 6e-6 relative error.
+- For my current 2D models the CPU is faster than the GPU, by about 4x per B-scan, because the
+  grid is tiny and kernel launch overhead dominates. The GPU only pays off on much bigger grids
+  (numbers below).
+- All 32 pilot models are simulated, merged, and converted to images plus YOLO labels.
+- **The fidelity gate did not pass as written.** At 800 MHz the physics looks right: bone is
+  polarity-inverted against void in all 4 cells and the anti_bone control matches bone's
+  amplitude (ratio 0.94 to 1.00). At 400 MHz the 10 cm target is too small compared to the
+  wavelength and the polarity readout breaks down in 2 of 4 cells. My hyperbola fit also misses
+  the velocity by 10 to 17%, though a model-free check shows the simulator's velocity is right
+  and the fit is what's biased.
+- **The bigger finding came from rereading Peredo.** The + - + triplet I planned to reproduce
+  comes from *low*-permittivity porous bone sitting on a manganese oxide layer, not from an
+  isolated eps 7-12 bone. My synthetic set assumes fossil bone is the high-eps case. That
+  assumption needs to be revisited before I scale anything up. Details in "What Peredo actually
+  says" below.
+
+## 1. Getting gprMax installed
+
+The runbook (note 12) said to build gprMax from source and add pycuda for the GPU. On this box
+that path is blocked:
+
+- No C compiler (no Visual Studio Build Tools) and no CUDA toolkit (no `nvcc`). I'm not an admin
+  in this session, so I can't install either.
+- pycuda only ships as source on PyPI (`pycuda-2026.1.tar.gz`), so it needs both MSVC and the
+  CUDA toolkit to build, and at runtime it compiles kernels with `nvcc`, which again needs MSVC.
+
+Two things changed since June that made this easy anyway:
+
+1. **gprMax 4.0.2 is on PyPI with prebuilt wheels**, including `cp313-win_amd64`. No source build,
+   no compiler. It installs straight into the repo `.venv` (Python 3.13.6), so I didn't need a
+   separate env. The install only added packages (Cython, numpy-stl, humanize, terminaltables,
+   pyopencl, pytools), nothing in the existing env changed version.
+2. **gprMax 4 has an OpenCL backend.** NVIDIA's driver ships OpenCL (`OpenCL.dll`), and pyopencl
+   has Windows wheels. OpenCL compiles kernels inside the driver, so no `nvcc` and no MSVC.
+   pyopencl sees `NVIDIA CUDA / OpenCL 3.0 CUDA 13.5.78 / RTX 5090, 170 compute units`.
+
+```
+.venv/Scripts/python -m pip install "gprMax[opencl]==4.0.2"
+python -m gprMax model.in -opencl          # GPU
+python -m gprMax model.in                  # CPU (OpenMP)
+```
+
+I added the pin to `requirements-cuda.txt`. If I ever want the CUDA backend (`-gpu`), the route
+is: install VS 2022 Build Tools (C++ workload) and the CUDA 13 toolkit as admin, then
+`pip install "gprMax[cuda]"`. I don't think it's worth it for now, for the reason in section 3.
+
+Things that changed in gprMax 4 that bit me or will bite the notebook:
+
+- Output files are `.h5`, not `.out`. Same layout inside (`rxs/rx1/Ez`, attrs `dt`).
+- The merge tool moved to `gprMax.toolboxes.Utilities.outputfiles_merge` (the notebook still
+  calls `tools.outputfiles_merge`). I call `merge_files()` from Python in the runner.
+- My `.in` files work unchanged.
+- The `#geometry_view` line in every model gets written once per trace, so 96 copies of the same
+  file per B-scan. The runner strips it unless I pass `--keep-geometry`.
+
+## 2. Running the pilot
+
+```
+python -m src.data.generate_gprmax_models --config configs/synthetic_controlled.yaml
+python -m src.data.run_gprmax_models --backend cpu --workers 6 --threads 4
+python -m src.data.run_gprmax_models --backend opencl --workers 2 --only dry_sand_d010_f0800 \
+    --out-dir data/processed/synthetic/controlled_gpu
+python -m src.data.check_gprmax_fidelity
+python -m src.data.process_gprmax_output
+```
+
+32 models (2 hosts x 2 depths x 2 freqs x 4 target types), 96 traces each, all returned 0 and
+merged. Per-B-scan wall time is logged in `run_log.csv` next to the outputs.
+
+**GPU vs CPU agreement.** I ran the `dry_sand_d010_f0800` cell (all four target types) on the GPU
+as well and compared it with the CPU run. Max relative difference is 5e-6 on the raw B-scans and
+6e-5 on the scattered field (target minus null). Both are single precision, so that's rounding.
+On a single A-scan the correlation between the two was 0.99999999999. The OpenCL path gives the
+same physics as the CPU solver.
+
+## 3. Timing, and why the GPU loses on my current models
+
+| setup | per B-scan (96 traces) |
+|---|---|
+| CPU, 1 model at a time, 16 threads | 42 s |
+| CPU, 1 model, 4 threads | about the same per trace as 16 threads |
+| **CPU, 6 models at once x 4 threads** | **85 s each, 16.1 s effective** (32 models in 514 s) |
+| GPU (OpenCL), 1 model at a time | 159 s |
+| GPU, 2 models at once | 366 to 376 s each, ~185 s effective |
+
+The pilot grid is 250 x 170 cells (2D, 2 mm). Each time step is about 42k cells, which is nothing
+for a 5090. A GPU step costs about 0.6 ms, almost all of it kernel launches and Python overhead,
+while the CPU does a step in about 0.15 ms. Running two GPU jobs at once didn't help either.
+`--geometry-fixed` made no difference.
+
+To see where the GPU starts to win I timed one A-scan at bigger grid sizes:
+
+| model | cells | time steps | CPU, 16 threads | GPU (OpenCL) | GPU speedup | GPU vs CPU max rel diff |
+|---|---|---|---|---|---|---|
+| pilot 2D (0.50 x 0.34 m, 2 mm) | 42.5k | 2545 | 0.39 s | 1.51 s | 0.26x | 3.9e-6 |
+| bigger 2D (1.0 x 1.64 m, 2 mm) | 410k | 5301 | 3.06 s | 2.73 s | 1.1x | 3.6e-6 |
+| fine 2D (1.0 x 1.64 m, 1 mm) | 1.64M | 10601 | 22.6 s | 5.38 s | 4.2x | 7.9e-6 |
+| small 3D (0.50 x 0.34 x 0.20 m, 2 mm) | 4.25M | 3117 | 36.7 s | 3.34 s | 11x | 2.8e-4 |
+
+The GPU sits at about 0.5 ms per step from 42k all the way to 1.6M cells, so it's overhead-bound
+until the grid is past a million cells or so. The crossover for 2D is somewhere around 0.4M cells.
+Running 6 CPU models at once on the bigger 2D grid gave 2.46 s per A-scan effective (6 in 14.8 s),
+only a bit better than 16 threads on one model, because at that size the CPU is memory-bound.
+The 3D model also agrees between GPU and CPU (2.8e-4, single precision over more steps).
+
+So for the 2D controlled set the plan is CPU, many models in parallel. The GPU is for 3D or very
+fine grids.
+
+## 4. The fidelity check
+
+### How I set it up
+
+Every scene has a `null` twin with identical geometry and target eps equal to the host. So
+`target - null` is the field scattered by the target alone, with the direct wave cancelled
+exactly. That's the cleanest thing the paired design gives me, and every check runs on it.
+
+The thresholds below were written into the script before I saw any fitted numbers. They are my
+own working version of "report the match" in experiment_03 section 3.2. The pre-registration
+doesn't give numbers, so these are not part of it.
+
+1. **Polarity**: anti_bone must read positive and bone negative, relative to void, in every cell.
+   Void is the anchor because air in sand or limestone has r > 0 for sure. Readout is the
+   correlation of the first arrival at the apex trace with void's, at the best lag within a
+   quarter period.
+2. **Control magnitude**: anti_bone / bone top-reflection envelope in [0.8, 1.25].
+3. **Hyperbola**: pick the first arrival in every trace, fit the buried-cylinder travel time
+   (x0, center depth zc, velocity v, wavelet delay). Pass if v is within 5% of c / sqrt(eps_host),
+   zc within 1 cm, x0 within 4 mm.
+4. **Peredo triplet**: see the next section.
+
+**A readout bug I hit and fixed, logged so I don't repeat it.** My first version compared each
+target's first lobe to a reference pulse from a flat interface (host over air), and the fit
+worked in seconds. Both were wrong. The flat interface pulse has a different phase from a curved
+target's diffraction in 2D, so the "first lobe" landed on side lobes and polarity came out
+random across cells. The fit in seconds had residuals around 1e-9, so the optimizer stopped at
+its starting guess (every fit returned exactly 0.8 x the true velocity and 15 cm depth). The
+figures made both obvious. I switched to the void anchor and to metres plus nanoseconds. The
+thresholds did not change. The flat-interface pair is still in there as a sign check (host over
+air vs host over eps 9 correlate at -1.000 in all 8 cells).
+
+### Results (all 8 cells)
+
+| cell | bone vs void | anti_bone vs void | anti/bone amp | void/bone amp (theory) |
+|---|---|---|---|---|
+| dry_sand d10 400 MHz | **+0.78** | +1.00 | **0.80** | 1.07 (1.67) |
+| dry_sand d10 800 MHz | -0.98 | +0.98 | 0.94 | 1.57 (1.67) |
+| dry_sand d20 400 MHz | -0.73 | +1.00 | **0.66** | 0.87 (1.67) |
+| dry_sand d20 800 MHz | -0.97 | +0.97 | 1.00 | 1.69 (1.67) |
+| limestone d10 400 MHz | **+0.85** | +0.99 | 1.11 | 3.11 (4.16) |
+| limestone d10 800 MHz | -0.98 | +0.97 | 0.96 | 3.86 (4.16) |
+| limestone d20 400 MHz | -0.75 | +0.99 | 1.01 | 2.80 (4.16) |
+| limestone d20 800 MHz | -0.98 | +0.97 | 0.98 | 4.09 (4.16) |
+
+(d10 and d20 are the target center depths, 10 and 20 cm. The 0.80 in the first row is 0.795, just
+under the threshold.)
+
+**800 MHz: passes.** Bone is inverted against void at about -0.98 in all four cells, anti_bone
+agrees with void at about +0.97, and the control is magnitude-matched within 6%. The void/bone
+amplitude ratio also lands close to the reflection coefficient ratio (1.57 to 1.69 against 1.67
+in sand, 3.86 to 4.09 against 4.16 in limestone), so the scattered amplitudes follow the 1D
+physics from note 08.
+
+**400 MHz: fails.** In sand a 10 cm diameter target is about a quarter of a 400 MHz wavelength
+(37 cm). The top and bottom reflections overlap into one long composite pulse (you can see it in
+`gprmax_fidelity_dry_sand_d010_f0400.png`, where bone's scattered field is a 4-lobe packet). The
+leading lobe still looks inverted by eye, but the first-arrival pulse as a whole correlates
+*positively* with void in the two shallow cells. The control's amplitude match also slips (0.66
+and 0.80). This is the thin-bed tuning problem from note 08, now showing up in 2D. For H1 it
+matters: at 400 MHz, on targets this size, polarity is not a clean isolated feature the way it is
+at 800 MHz.
+
+**Hyperbola: fails on my own thresholds, but the simulator is fine.** The apex position is exact
+(x0 = 0.2500 m in every fit). The fitted velocity is 10 to 17% high in every cell, for void, bone
+and anti_bone alike, and one fit (dry_sand d20 800 bone) jumped onto the bottom reflection. Since
+the bias doesn't care about the target, I checked the simulator velocity a way that doesn't
+depend on the fit: the apex arrival time shift between the 10 cm and 20 cm scenes (same
+everything else) gives v directly as 0.2 m / dt. That comes out within -2.1% to +3.2% of the
+true host velocity in all 12 comparisons, most within 1.5%. So the wave speed in the model is
+right, and the bias comes from my limb picking (the pulse shape changes with angle when the
+antenna sits on the ground surface, so an envelope pick drifts along the limb). The Sicily
+paper's velocities (9.77 to 11.20 cm/ns from hyperbola fitting) would carry the same kind of
+method bias, so I won't read much into comparing to them until the picker is better.
+
+Side note on the Sicily numbers: 9.77 to 11.20 cm/ns means eps of about 7.2 to 9.4 for their
+limestone. My config uses limestone eps 6 (12.2 cm/ns). Worth widening the limestone range when
+I scale up.
+
+### What Peredo actually says (the important part)
+
+I went back to the Peredo et al. (2024) PDF to see exactly what the triplet is, so I could match
+it. It isn't what my reading note says.
+
+- Their convention: a positive spike is a velocity increase (eps going down), a negative spike is
+  a velocity decrease (eps going up).
+- At the whale site (P4A) "the fossil bones appear as high-velocity intervals", which means low
+  eps. They put it down to air and gypsum in the pores and cavities of very porous whale bone.
+  Fluorapatite itself is eps 9-10, but the bone as a whole ends up low.
+- The + - + triplet is bone **plus its envelope**: + at the bone top, then a merged - from the
+  bone's lower face and the top of a thin Mn-oxide layer (eps 60-70) under the bones, then +.
+- They also point out the opposite case: bone mineralized with iron oxides (goethite, hematite,
+  eps about 19) shows up as a low-velocity, high-eps structure, as at Dinosaur Ridge.
+
+So "bone eps 7-12, negative top, + - + triplet" in my reading note and in notes 03, 08 and 09 mixes
+up two different things. The triplet is a low-eps bone signature. And whether real fossil bone
+reads high or low eps depends on diagenesis: what filled the pores, and whether iron got in.
+
+I simulated it to check (400 MHz, eps 4.5 sediment, a 4 cm bone slab at 30 cm, single A-scan,
+deconvolved with the simulator's own flat-interface pulse, same sign convention as Peredo):
+
+| scene | strong spikes in time order |
+|---|---|
+| porous bone, eps 2.2 | + - + |
+| porous bone eps 2.2 on 1 cm Mn oxide (eps 65) | + - + |
+| bone eps 9 | - + - |
+| bone eps 9 on the same Mn layer | - + - |
+
+The low-eps bone gives Peredo's + - + and the eps 9 bone gives the mirror image. At 400 MHz a
+4 cm slab is a thin bed (top and bottom are 0.4 ns apart, the pulse period is 2.5 ns), so the
+deconvolution can't pull separate spikes out and what I'm reading is the thin-bed waveform. The
+Mn layer doesn't change the sign pattern at this resolution, it just strengthens and shifts the
+later lobes. So I can say the simulator reproduces the *sign sequence* Peredo reports when the
+bone is low eps. I can't say it resolves their individual spikes.
+
+### Gate verdict
+
+**Not passed.** gprMax runs and the core physics is right where the scene is resolvable (800
+MHz). But by the rule I set myself in experiment_03, sims that fail the check don't get used, and
+three things fail:
+
+1. 400 MHz polarity and control magnitude on 10 cm targets (tuning).
+2. My hyperbola velocity readout (method bias, the simulator itself checks out).
+3. The Peredo comparison as written. The published triplet belongs to low-eps bone, which is the
+   opposite of my `bone` class.
+
+Item 3 isn't a simulator problem. It's a problem with the premise. H1 says fossil bone is
+high-eps and so polarity-inverted against voids. Peredo's own site is a case where the bone is
+low-eps and would have **void-like** polarity. That doesn't kill H1, but it changes what H1 is
+about: "polarity breaks transfer when the bone is iron-mineralized or otherwise high-eps, and
+not when it is porous and air-filled." That's arguably a more interesting paper, and the
+anti_bone control already sits on the porous side. But it's a change to a pre-registered
+hypothesis, so I need to write it up as a dated amendment myself, not slide it in.
+
+## 5. What it would take to finish milestone 3 (the full controlled set)
+
+Experiment_03 asks for about 75 scenes per target type x 4 types, paired. Sizes at the measured
+CPU throughput (6 models x 4 threads, 16.1 s effective per pilot-size B-scan):
+
+| set | geometry | traces per B-scan | B-scans | backend | estimated time |
+|---|---|---|---|---|---|
+| A. full grid at the pilot geometry | 0.50 x 0.34 m, 2 mm, 4 mm steps | 96 | 300 | CPU, 6 x 4 threads | about 80 min (measured rate) |
+| B. deeper scenes (targets to ~1.2 m, as in `synthetic_data_plan.md`) | 1.0 x 1.64 m, 2 mm, 1 cm steps | 89 | 300 | CPU (6 x 4) and GPU at the same time | about 10 h (CPU alone ~18 h, GPU alone ~20 h) |
+| C. 2 GHz cross-frequency subset (Sicily regime) | 0.50 x 0.34 m, 1 mm, 2 mm steps | 191 | 80 | CPU and GPU together | about 3 to 6 h (estimate, not measured) |
+
+Rows A and B come from measured per-trace times. Row B uses 2.46 s per trace for CPU and 2.73 s
+for GPU, combined. Row C is scaled from the benchmark (4x the cells and 2x the steps of the
+pilot), so treat it as a rough number. 300 B-scans = 75 paired cells x 4 target types, as in
+experiment_03 section 3.2. The 1 cm trace step in row B is fine for 400 MHz and 800 MHz in these
+hosts (under a quarter wavelength), but I'd keep 4 mm for anything at 2 GHz.
+
+Nothing here is more than a night or two of compute. Compute is not the blocker. The blockers are
+the decisions below.
+
+## Decisions I need to make before scaling
+
+1. **Amend H1 and the fidelity criterion for the Peredo finding** (dated entry in experiment_03
+   and note 09). Options: (a) keep `bone` as the iron-mineralized high-eps case and add a
+   `porous_bone` class at eps 2-3, (b) sweep bone eps across the host value so polarity becomes a
+   continuous variable. I lean (b), since it turns the anti_bone control into a full sweep.
+2. **400 MHz with 10 cm targets.** Either make targets bigger at 400 MHz (Peredo's whale bones are
+   tens of cm), or keep 400 MHz explicitly as the tuning-regime condition and report it that way.
+   I don't want it silently mixed in with the clean cells.
+3. **Hyperbola readout.** Replace limb picking with something that doesn't drift with angle
+   (cross-correlation against the apex pulse, or a migration-focus velocity scan, which is closer
+   to what the Sicily paper did with Kirchhoff migration).
+4. **Citation fix.** The Sicily paper's first author is V. Garilli (Cretaceous Research 150,
+   105582). I've been citing it as "Catanzariti et al. 2023" in the reading notes,
+   `papers/sources.md`, and notes 03 and 08 to 10. Needs fixing everywhere.
+
+## Integrity check (research-integrity-check, run on this note's claims)
+
+I'm not claiming the gate passed. I ran the checklist on what I *do* claim here.
+
+| item | verdict | evidence |
+|---|---|---|
+| 1. Pre-registered | PASS, with a logged deviation | The gate is in experiment_03 section 3.2. The numeric thresholds are mine, written in the script before any fit, and they didn't change after the readout fix (section 4 says so). Milestone notes in experiment_03 are dated, nothing amended. |
+| 2. Controlled | PASS | Diffed the `.in` files that actually ran: bone vs anti_bone and void vs null differ only in the target `#material` line. GPU vs CPU used identical inputs. |
+| 3. Leak-free | N/A | No training. |
+| 4. Uncertainty | PASS for the language | FDTD is deterministic, so no seeds. Claims are per cell ("4 of 4 cells at 800 MHz"), no generalization past the 8 cells. The Peredo comparison is labelled sign-sequence only, not spike-resolved. |
+| 5. Physics-grounded | FAIL, which is the finding | The gate didn't pass. Nothing is used for training. Sources: Peredo et al. 2024 (Remote Sens. 16, 3858), Garilli et al. 2023 (Cretaceous Research 150, 105582). |
+| 6. Scoped | PASS | Simulator-fidelity statements only. The H1 implication is written as a proposed amendment, not a result. |
+| 7. Reproducible | PASS, one caveat | Commands are in section 2, config is versioned, run logs sit next to the outputs, new readout code has 5 tests (suite 39/39). Caveat: the env is the repo `.venv` (note 13), not the `paleo-gpr-ml` conda env named in experiment_03 section 8. |
+| 8. Logged | PASS | This note, plus experiment_03 milestones and next_steps_todo. |
+| 9. Honest about negatives | PASS | Gate failure, the 400 MHz failure, the biased fit, and my own readout bug are all stated up front. |
+| 10. Voice | PASS | Checked for em/en dashes, "--", and the ban-list words. |
+
+## Things that bit me (for future-me)
+
+- No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.
+- The GPU is slower than the CPU on small 2D grids. Don't assume GPU equals faster for FDTD.
+- First polarity readout used the wrong reference pulse, and the first fit was in seconds. Both
+  were caught by looking at the figures before trusting the table.
+- The per-trace `.h5` files get deleted by gprMax's own `merge_files(removefiles=True)` after each merge.

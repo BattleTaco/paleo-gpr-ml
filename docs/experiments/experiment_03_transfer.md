@@ -182,7 +182,16 @@ If T1 + F2 + F3 land, the paper's core claim is made. F4-F6 make it complete and
 
 1. [ ] This spec reviewed/frozen.
 2. [ ] gprMax running on CUDA box; fidelity check passes (§3.2).
+   - 2026-12-03: first half done. gprMax 4.0.2 runs on the 5090 (OpenCL GPU backend, matches the
+     CPU solver to ~6e-6). The fidelity check ran and **did not pass as written**: 800 MHz cells
+     pass polarity and control magnitude, 400 MHz cells fail (target below tuning thickness), my
+     hyperbola velocity readout is biased, and Peredo's + - + triplet turns out to be a low-eps
+     bone signature, the opposite of the `bone` class. Not amending anything here yet. Details
+     and the proposed amendment options: `docs/notes/15_gprmax_on_5090.md`.
 3. [ ] Controlled synthetic sets generated (void/bone/anti-bone/null), manifests logged.
+   - 2026-12-03: 32-model pilot simulated, merged, converted, with manifest and per-B-scan
+     timing log. Full set held at the milestone 2 gate on purpose. Sized plan in note 15
+     section 5 (about 80 min at pilot geometry, about 10 h for deeper scenes).
 4. [ ] Real-fossil digitized anchor collected + provenance logged.
 5. [ ] Physics baseline implemented (Cbase).
 6. [ ] C0-C2 run on 2 architectures -> H1a, H1b decided.
