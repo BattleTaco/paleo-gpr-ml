@@ -198,8 +198,9 @@ paper's velocities (9.77 to 11.20 cm/ns from hyperbola fitting) would carry the 
 method bias, so I won't read much into comparing to them until the picker is better.
 
 Side note on the Sicily numbers: 9.77 to 11.20 cm/ns means eps of about 7.2 to 9.4 for their
-limestone. My config uses limestone eps 6 (12.2 cm/ns). Worth widening the limestone range when
-I scale up.
+limestone. My config used limestone eps 6 (12.2 cm/ns), faster than anything they measured.
+**Fixed 2026-12-03 under A1:** limestone is now 8.4 (their most-reported velocity, 10.37 cm/ns).
+If their fits read high the way mine do, true eps would be higher still.
 
 ### What Peredo actually says (the important part)
 
@@ -316,32 +317,48 @@ I'm not claiming the gate passed. I ran the checklist on what I *do* claim here.
 
 ## Amendment A1 (2026-12-03): what I picked and the integrity check on it
 
-I went with option (b): the bone target is a permittivity sweep across the host value, with named
-anchors (porous bone 2.5, null = host, fluorapatite bone 9, iron-mineralized bone 15) and a mirror
-point with the same |r| and opposite sign for each non-null anchor, plus r = ±0.05 around the host.
-That's 11 values per host, run in dry sand and limestone over 40 paired geometry cells per host,
-so 880 B-scans and about 4 h on the CPU at pilot geometry. The full rules are in experiment_03
+I went with option (b): the bone target is a sweep of the signed reflection coefficient r
+relative to each host's own eps, r = +0.30, +0.20, +0.10, +0.05, 0, -0.05, -0.10, -0.20, -0.30,
+plus void. Named points: porous bone at r = +0.20, null at 0, mineralized bone at r = -0.20. That's
+10 values per host, run in dry sand (4) and limestone (8.4) over 40 paired geometry cells per host,
+so 800 B-scans and about 3.6 h on the CPU at pilot geometry. The full rules are in experiment_03
 section 1, and the values table is in 3.2.
+
+**Same-day revision.** My first A1 (commit 67690c5) used absolute anchors: porous 2.5,
+fluorapatite 9, iron 15, with limestone still at 6. Then I checked the limestone value in the
+Garilli et al. (2023) PDF. It has no permittivity, only hyperbola velocities of 9.77 to 11.20
+cm/ns (p. 9), which give eps 7.2 to 9.4. I took 8.4 from the most-reported one (10.37 cm/ns). The
+caveat: my picker reads velocities 10 to 17% high, and if theirs does too, true eps is higher
+still. At 8.4, fluorapatite bone (9) has r = -0.017 in limestone, basically a null with an
+ambiguous sign, and iron bone at 15 only gets r = -0.14. Absolute anchors meant different things
+in different hosts, so I moved to r. Mineralized bone at r = -0.20 is eps 18.9 in limestone, about
+where Peredo puts hematite (~19). Their goethite (13-14) would be r = -0.12 there. Nothing had
+been simulated under the first draft.
 
 Running the checklist on the draft caught two things, and I fixed both before committing:
 
-- **Leakage across sweep values.** All 11 values share the same geometry cells. If I split per
+- **Leakage across sweep values.** All 10 values share the same geometry cells. If I split per
   value, a void-trained detector could be scored on bone in a geometry it had already learned as a
-  void. A1 now says the split is by geometry cell, with all 11 values of a cell on the same side.
+  void. A1 now says the split is by geometry cell, with all 10 values of a cell on the same side.
 - **A biased pair in the H1b rule.** In my first draft the pooled mirror-pair difference included
-  void vs mirror-void. Void is the training domain, so its + side would inflate D. It's now
-  reported on its own, and the primary rule pools the porous, fluorapatite and iron pairs (3 per
-  host, 6 total).
+  void vs mirror-void. Void is the training domain, so its + side would inflate D. Void now has
+  no mirror at all, and the primary rule pools the r = ±0.10, ±0.20 and ±0.30 pairs (3 per host,
+  6 total).
+
+I re-ran the checklist on the revision. The new risk is a host-dependent anchor: "mineralized
+bone" is eps 9 in sand and 18.9 in limestone, so H1a pools two physically different targets. I
+think that's the right call, since what H1 is about is the sign and size of r, and I report H1a
+per host as well as pooled. It's stated in 3.2 so a reader can disagree.
 
 | item | verdict | evidence |
 |---|---|---|
-| 1. Pre-registered | PASS | Dated A1 entry in experiment_03 section 11 with the reason (the Peredo reread). Original text kept and marked superseded. Made before any detector training. Thresholds, metrics, seeds and CIs unchanged. |
+| 1. Pre-registered | PASS | Dated A1 entry in experiment_03 section 11 with the reason (the Peredo reread), plus the same-day revision (the Garilli check) with the first draft described. Original text kept and marked superseded. Made before any detector training or any A1 simulation. Thresholds, metrics, seeds and CIs unchanged. |
 | 2. Controlled | PASS | Only target eps varies within a geometry cell. Mirror pairs keep \|r\| matched by construction. |
-| 3. Leak-free | PASS after fix | Split by geometry cell across all 11 values (added after this check). |
+| 3. Leak-free | PASS after fix | Split by geometry cell across all 10 values (added after this check). |
 | 4. Uncertainty | PASS | One primary H1b rule. The shape fit is secondary and its reading was fixed before any data. H1d still a sign test plus descriptive results. |
-| 5. Physics-grounded | PASS for the design, the gate is still open | Anchors come from Peredo (porous Ica bone, fluorapatite 9-10, hematite ~19, goethite 13-14). The fidelity gate must be re-run, now with the porous point at 2.5. |
+| 5. Physics-grounded | PASS for the design, the gate is still open | Points are set by r per host. Limestone 8.4 is derived from Garilli's velocities, with the bias caveat stated. The physical eps of each point is checked against Peredo (porous Ica bone, fluorapatite 9-10, goethite 13-14, hematite ~19). The fidelity gate must be re-run, with porous bone at 2.5 in Peredo's own eps 4.5 setting. |
 | 6. Scoped | PASS | Still a domain-shift claim. The cut to 2 hosts is stated, and wet sand and clay are an extension. |
-| 7. Reproducible | PARTIAL | Values come from a closed-form r, all in the 3.2 table. `generate_gprmax_models.py` doesn't do sweeps yet. That's the next code change, with tests. |
+| 7. Reproducible | PARTIAL | Values come from a closed-form r, all in the 3.2 table. Config limestone fixed to 8.4. `generate_gprmax_models.py` doesn't do sweeps yet. That's the next code change, with tests. |
 | 8. Logged | PASS | experiment_03 section 11, note 09, this note, next_steps_todo. |
 | 9. Honest about negatives | PASS | The June misreading is stated plainly as the reason. |
 | 10. Voice | PASS | No em/en dashes or "--", ban list checked. |
