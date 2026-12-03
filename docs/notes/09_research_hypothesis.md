@@ -2,6 +2,7 @@
 
 **Date**: 2026-06-10
 **Status**: This is the spine of the paper. Everything I build from here serves this.
+**Amended**: 2026-12-03 (A1, see the box under H1 and experiment_03 section 11).
 **Supersedes the framing in**: `docs/notes/05_research_contribution.md` (still valid on "the gap"; this sharpens it into a testable claim).
 
 ---
@@ -34,13 +35,44 @@ The mechanism is not speculation, the 1D forward model already demonstrated the 
 - **H1c, the gap is closable.** Training on physics-grounded synthetic bone, and/or polarity-aware augmentation (random amplitude-sign flip), recovers AP to within Δ of the matched-domain ceiling. *Falsified if* adaptation doesn't help.
 - **H1d, it survives contact with reality (the anchor).** A bone-adapted detector outperforms the void-trained baseline on a small set of **real fossil GPR B-scans digitized from the literature** (Garilli theropod, Peredo whale, Bargiano). *Falsified if* it does no better than baseline on real data, which would itself be an important, honest negative result about sim-to-real for fossils.
 
+> **Amendment A1 (2026-12-03).** The H1 above assumes fossil bone is high-eps. Rereading Peredo
+> et al. (2024) for the fidelity check showed that's only one case. Their Ica whale bones are
+> *low*-eps (air and gypsum in the pores) and read with void-like polarity, and their + - +
+> triplet is that porous bone plus a thin Mn-oxide layer. Iron-mineralized bone (goethite,
+> hematite) goes the other way. The physics in gprMax agrees (note 15). So H1 now reads:
+>
+> > **A void-trained GPR detector transfers to buried bone when the bone's permittivity is below
+> > the host's (r > 0, void-like polarity) and fails when it is above (r < 0, inverted polarity).
+> > The failure switches on sharply where r changes sign rather than fading in gradually as
+> > contrast shrinks, so polarity, not contrast, is the cause. Physics-grounded synthetic bone
+> > plus polarity-aware adaptation closes the gap on the r < 0 side.**
+>
+> The bone target is now a permittivity sweep across the host value, with named anchors: porous
+> bone (eps 2.5, Peredo), the null (= host), fluorapatite bone (9, the old `bone` class) and
+> iron-mineralized bone (15, Dinosaur Ridge style). Every non-null anchor gets a mirror point with
+> the same |r| and opposite sign, so the old anti-bone control becomes a set of matched pairs.
+> - **H1a** is measured at the iron-mineralized anchor.
+> - **H1b** is tested on the mirror pairs (same 0.10 rule), plus a shape fit that separates a sharp
+>   drop at r = 0 from a gradual one.
+> - **H1c** is unchanged.
+> - **H1d** now has two halves. Porous real bone (Peredo) should read void-like, so adaptation
+>   shouldn't help there. High-eps real bone should show the gap and the recovery.
+>
+> Exact values, scene counts and decision rules are in experiment_03 sections 1, 3.2 and 11. The
+> original H1 text above stays as the record of what I pre-registered in June.
+>
+> I think the amended version is the better paper. "Detectors trained on voids fail on bone" is
+> only half right. "They fail on the bone that's denser than the ground, and work on the bone
+> that's emptier than the ground, and the switch is the sign of the reflection" is a sharper claim
+> and easier to falsify.
+
 ---
 
 ## Experimental design (controlled and fair)
 
 The whole point is to **isolate the variable**. I build a controlled synthetic benchmark where scenes are identical except for the thing under test.
 
-1. **Controlled synthetic set (gprMax):** fixed scene generator; vary only target dielectric (void ε=1 / bone ε≈7-12 / null rock ε≈host), plus host medium (dry sand, wet sand, clay, limestone), depth, and frequency (400 MHz, 800 MHz, 2 GHz). Geometry and clutter distribution held constant across target types so polarity/contrast are the only systematic difference.
+1. **Controlled synthetic set (gprMax):** fixed scene generator; vary only target dielectric (void ε=1 / bone ε≈7-12 / null rock ε≈host; *A1: now a sweep of target ε across the host value, see above*), plus host medium (dry sand, wet sand, clay, limestone), depth, and frequency (400 MHz, 800 MHz, 2 GHz). Geometry and clutter distribution held constant across target types so polarity/contrast are the only systematic difference.
 2. **Training conditions (the matrix):**
    - *Ceiling:* train & test same target domain (void→void, bone→bone).
    - *Naive transfer:* train void (incl. the real public infrastructure data), test bone.
@@ -68,7 +100,7 @@ A clean refutation of any sub-hypothesis is a result I report, not a failure. Th
 1. **Synthetic→synthetic circularity ("says nothing about real fossils").** *Defense:* H1d real digitized anchor + framing every quantitative claim as being about the *domain shift*, not absolute field performance. I never claim a deployable fossil finder; I claim a characterized, mitigated transfer gap.
 2. **"Polarity inversion is textbook physics."** *Defense:* agreed, and I say so. The novelty is its *measured consequence for ML transfer* and a mitigation, not the physics. The causal control (H1b) is the new knowledge.
 3. **"Why ML over physics-based interpretation?"** *Defense:* the physics baseline (#4). I show ML matches/exceeds it while removing the per-B-scan expert, which is the actual value proposition (scalability/automation over large surveys).
-4. **Synthetic fidelity.** *Defense:* validate sims against the published forward models, reproduce Peredo's polarity triplet and Garilli's hyperbola, and report fidelity honestly instead of assuming it.
+4. **Synthetic fidelity.** *Defense:* validate sims against the published forward models, reproduce Peredo's polarity triplet (*A1: at the porous, low-ε bone point, where it actually comes from*) and Garilli's hyperbola, and report fidelity honestly instead of assuming it.
 5. **Digitized real data is imperfect** (JPEG figures, no raw traces, copyright). *Defense:* use it as a *qualitative-to-semi-quantitative* test-only anchor, cite sources, seek author permission where needed, and be explicit about its limits. It is a sanity check on reality, not a benchmark.
 6. **Small effective N.** *Defense:* uncertainty quantification, multiple seeds, no overclaiming.
 

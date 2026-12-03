@@ -55,9 +55,10 @@
 
 > **2026-12-03, gate before anything else (note 15):** the fidelity check did not pass, so no
 > synthetic B-scan gets used for training yet. In order:
-> 1. Decide how to amend H1 for the Peredo finding (fossil bone can be low-eps and void-like, or
->    iron-mineralized and high-eps). Write it as a dated amendment in experiment_03 and note 09.
->    Leaning towards sweeping bone eps across the host value.
+> 1. ~~Decide how to amend H1 for the Peredo finding.~~ Done 2026-12-03: amendment A1 (experiment_03
+>    section 11, note 09). Bone becomes an eps sweep across the host with named anchors, 11 values x
+>    2 hosts x 40 cells = 880 B-scans (~4 h CPU). Next code step: sweep support in
+>    `generate_gprmax_models.py` and the porous point in `check_gprmax_fidelity.py`.
 > 2. Decide what to do with 400 MHz on 10 cm targets: bigger targets, or report it as the tuning regime.
 > 3. Replace the limb-picking hyperbola fit (cross-correlation picks or a migration velocity scan).
 > 4. ~~Fix the Sicily citation everywhere: first author is V. Garilli, not Catanzariti.~~ Done 2026-12-03.
