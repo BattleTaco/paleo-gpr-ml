@@ -63,7 +63,8 @@
 >    2026-12-03 (note 15, "A1 code step"). Sweep fidelity checks 1-2 written and run on the 800 MHz half of the
 >    A1 grid (40 B-scans): all 4 cells pass signs and mirror amplitudes, after fixing a
 >    first-arrival pick bug (note 15).
-> 2. Decide what to do with 400 MHz on 10 cm targets: bigger targets, or report it as the tuning regime.
+> 2. ~~Decide what to do with 400 MHz on 10 cm targets.~~ Decided 2026-12-03 (D1, note 15): kept and
+>    reported as the tuning-regime condition, never gated; polarity gates count 800 MHz only.
 >    New evidence 2026-12-03 (note 15): with known-sign flat references and a phase readout, high-eps
 >    targets read cleanly at 400 MHz, but near a quarter wavelength the top and base echoes merge and
 >    the first arrival's sign flips (held-out sand r = -0.20 read positive). A thin-bed rule set
@@ -73,20 +74,25 @@
 >    Done 2026-12-03 (tracked picks + exact cylinder path, note 15). It wasn't the picks: a
 >    full-space control reads v within 0.3%, and the remaining +15-24% on the real cells comes from
 >    the antennas sitting on the air-ground interface. Full-space control added as check 3b (passes).
->    Decide: accept 3b for the gate, or require a half-space travel-time model before check 3 counts.
+>    Decided 2026-12-03 (D2): 3b gates kinematics, check 3 is reported as the air-ground bias.
+>    **Hard condition:** build a half-space travel-time model before any velocity or depth from
+>    these readouts is used on real data.
 > 4. ~~Fix the Sicily citation everywhere: first author is V. Garilli, not Catanzariti.~~ Done 2026-12-03.
 > 5. (Grid convergence 2026-12-03: identical sequences at 2, 1 and 0.5 mm, peaks within 0.2%, so
 >    this is physics, not grid.) Schettino re-run at A1 values: all bone-alone and porous variants
 >    give the expected signs, but
->    eps 15 on the Mn layer gives - - + - instead of - + -. Decide whether the high-eps Mn variants
->    are part of the A1 criterion, and whether - + - is even the right expectation for them (two
->    eps increases in a row read - - +). Until then `schettino_pass` is false.
+>    eps 15 on the Mn layer gives - - + - instead of - + -. Decided 2026-12-03 (D3): the hand-written
+>    string was wrong; check 4 now gates on r >= 0.90 against an exact 1D stack prediction, all six
+>    variants kept (lowest r 0.961, passes). Open, not gated: FDTD peaks are 1.19 to 1.31x the 1D ones.
 > 6. Work through the prioritized change list at the end of
 >    `docs/research/gpr_readout_and_transfer/report.md` (2026-12-03 literature sweep): known-sign flat
 >    references and a phase-based polarity estimator with an "undetermined" band for 400 MHz, an
 >    onset (AIC) picker, and an exact-series 2D cylinder check. Done so far: same-phase picks and
 >    the exact cylinder path (item 3), and the 1 mm / 0.5 mm rerun (item 5, didn't change it).
-> 7. Re-run `check_gprmax_fidelity.py`. If it passes, generate the full set (about 80 min at pilot
+> 8. Thickness sweep (h / lambda_in 1/20 to 2, both hosts, both signs of r), arc rule and its
+>    criterion frozen as of 2026-12-03. Maps where 400 MHz polarity stops being observable.
+> 7. ~~Re-run `check_gprmax_fidelity.py`.~~ Done 2026-12-03 with D1 to D3: gate `pass: true`
+>    (summary_a1.json). Next: generate the full A1 set (about 80 min at pilot
 >    geometry on CPU, about 10 h for deeper scenes with CPU and GPU together, sizes in note 15).
 
 > **2026-06-10 reframe:** The thesis is now the falsifiable hypothesis **H1** in

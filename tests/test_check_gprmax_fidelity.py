@@ -93,6 +93,41 @@ def test_schettino_variants_follow_a1():
         assert "." not in name  # used as a file stem for gprMax
 
 
+def test_stack_reflectivity_limits():
+    from src.data.check_gprmax_fidelity import stack_reflectivity
+    from src.data.forward_model_1d import reflection_coefficient
+
+    w = 2 * np.pi * np.linspace(0, 2e9, 101)
+    # Zero thickness: the layer is invisible.
+    assert np.allclose(stack_reflectivity(w, 4.5, [(15.0, 0.0)]), 0)
+    # Lossless stack: |R| <= 1 at every frequency.
+    big = stack_reflectivity(w, 4.5, [(15.0, 0.04), (65.0, 0.01)])
+    assert np.all(np.abs(big) <= 1 + 1e-12)
+    # DC limit of a single slab: the two interfaces cancel.
+    assert abs(stack_reflectivity(np.array([0.0]), 4.5, [(9.0, 0.04)])[0]) < 1e-12
+    # Thick slab, short pulse: the first arrival is the top coefficient.
+    r_top = reflection_coefficient(4.5, 9.0)
+    assert r_top < 0
+
+
+def test_stack_prediction_two_spikes():
+    """Impulse 'reference' -> prediction is r_top at the top and the base echo one delay later."""
+    from src.data.check_gprmax_fidelity import stack_prediction
+    from src.data.forward_model_1d import C_M_PER_NS, reflection_coefficient
+
+    dt, n, i0 = 1e-11, 4000, 500
+    ref = np.zeros(n)
+    ref[i0] = 1.0
+    eps, d = 9.0, 0.30
+    pred = stack_prediction(ref, dt, 4.5, [(eps, d)], r_ref=1.0)
+    r1 = reflection_coefficient(4.5, eps)
+    delay = int(round(2 * d * np.sqrt(eps) / C_M_PER_NS * 1e-9 / dt))
+    assert pred[i0] == pytest.approx(r1, abs=0.02)
+    # The base echo lands between samples, so compare the band-limited area, not one sample.
+    base = pred[i0 + delay - 20 : i0 + delay + 21].sum()
+    assert base == pytest.approx(-r1 * (1 - r1**2), abs=0.03)
+
+
 def _pts(corr_sign_flip=None, amp_skew=1.0):
     """Ideal sweep readout: corr has the sign of r, amp proportional to |r|."""
     pts = {"void": {"r": 0.333, "corr": 1.0, "amp": 3.3}, "null": {"r": 0.0, "corr": 0.1, "amp": 0}}
