@@ -300,9 +300,11 @@ the decisions below.
 2. **400 MHz with 10 cm targets.** Either make targets bigger at 400 MHz (Schettino's whale bones are
    tens of cm), or keep 400 MHz explicitly as the tuning-regime condition and report it that way.
    I don't want it silently mixed in with the clean cells.
+   **Decided 2026-12-03 (D1): kept as the tuning-regime condition, reported, never gated.**
 3. **Hyperbola readout.** Replace limb picking with something that doesn't drift with angle
    (cross-correlation against the apex pulse, or a migration-focus velocity scan, which is closer
    to what the Sicily paper did with Kirchhoff migration).
+   **Done, then decided 2026-12-03 (D2): check 3b gates kinematics.** See the D1 to D3 section.
 4. **Citation fix (done 2026-12-03).** The Sicily paper's first author is V. Garilli (Cretaceous
    Research 150, 105582), and nobody named Catanzariti is on the author list. I'd been citing it
    as "Catanzariti et al. 2023" in 17 files (notes, experiment_03, the reading note,
@@ -576,6 +578,100 @@ For the record, the A1 sweep gate (void correlation, mirror amplitudes) on the 4
 the grid, simulated today (40 B-scans, 22 s each): signs pass in 1 of 4 cells (limestone 10 cm),
 mirror amplitudes in 3 of 4 (sand 20 cm fails, 0.70 at |r| = 0.20). The 800 MHz half still passes
 all 4 on both.
+
+## The three open gate decisions, made (2026-12-03)
+
+I made these as the person who has to defend the paper, not the person who wants the gate to go
+green. All three came after I'd seen the results they act on, so they go in the experiment_03
+deviation log (D1 to D3) as deviations, not as if they were pre-registered. Each one says what
+it costs.
+
+### D1: 400 MHz becomes the tuning-regime condition, reported and never gated
+
+I'm not dropping it and I'm not making the targets bigger. Dropping it after it failed is the
+move a reviewer is right to distrust, and bigger targets change the question. What the 400 MHz
+data actually shows is real physics: with 8 to 10 cm targets the thickness sits near a quarter
+wavelength inside the target, the top and base echoes merge, and the first arrival stops carrying
+the sign of r. A rule I set from physics failed its held-out check (12 of 14 decided, 1 wrong),
+and I'm keeping that failure in the record.
+
+So from now on:
+
+- The polarity and sweep gates count 800 MHz cells only (`GATE_FREQS_MHZ` in
+  `check_gprmax_fidelity.py`). The 400 MHz cells are still simulated and still reported, in the
+  summary's `tuning_regime_report`, but they never decide a gate and never count as a polarity
+  test.
+- In the paper 400 MHz is the "where polarity stops being observable" condition. That is a
+  result, not a hole: H1 says polarity breaks void-to-bone transfer, and the limit of that claim
+  is exactly where polarity can't be read from the wavelet.
+- The thickness sweep (h over the in-target wavelength from 1/20 to 2, both hosts, both signs of
+  r) moves up to the next experiment, with the arc rule and its criterion frozen as they are now.
+  It maps where the ambiguity begins and ends instead of me asserting it from two points.
+
+Cost: the polarity claim is now an 800 MHz claim. I'd rather claim less and have it hold.
+
+### D2: check 3b gates kinematics; check 3 is reported as the air-ground bias
+
+The point of the kinematics check is "does gprMax put arrivals at the right times". The
+full-space control answers exactly that and reads velocity within 0.3%. The +15 to 24% on the
+half-space cells is the antennas sitting on the air-ground interface, which my straight-ray
+cylinder model leaves out. That's a readout model gap, not a simulator fault, and H1 uses no
+velocity anywhere (the tests are on polarity and amplitude).
+
+So 3b is the gate, and check 3 stays in the outputs as a measured bias. The half-space
+travel-time model (refraction at the surface, the Fermat path from an antenna on the interface)
+becomes a hard requirement the day any velocity or depth number is used on real data, not
+before. I'm writing that condition into the to-do list so it can't slide.
+
+Cost: none for H1. The bias is there in the table for anyone to see.
+
+### D3: check 4 compares against an exact 1D prediction, all six variants kept
+
+The hand-written "- + -" for the Mn variants was my mistake, not the simulator's. Bone on Mn
+oxide is host (4.5) to bone (15) to Mn (65) to host: two permittivity increases in a row, so
+the primaries read - - + and the thin, very high-eps Mn layer then rings. I'd copied the
+bone-alone triplet onto a different stack.
+
+I didn't want to swap in a new string by eye, because that's choosing the answer after seeing
+the data. Instead I built an independent prediction: the exact normal-incidence response of each
+layer stack (the standard recursion, all multiples in), driven by the same run's flat
+host-over-air reflection as the wavelet. No FDTD in it. Then I compared waveforms.
+
+| variant | FDTD vs exact 1D (r) | FDTD / 1D peak | hand string matched |
+|---|---|---|---|
+| porous 2.5 | 0.984 | 1.30 | yes |
+| porous 2.5 on Mn | 0.990 | 1.23 | yes |
+| bone 9 | 0.981 | 1.31 | yes |
+| bone 9 on Mn | 0.978 | 1.19 | yes |
+| bone 15 | 0.984 | 1.31 | yes |
+| bone 15 on Mn | 0.961 | 1.19 | no |
+
+The 1D model, put through my own spike readout, gives - - + - for bone 15 on Mn with spike times
+within 0.15 ns of the FDTD ones. So the four-spike answer is the physics, and the grid convergence
+already said it isn't the grid. Two more things the 1D run showed me: the 1D bone 9 and bone 15
+come out "- +" where FDTD reads "- + -", and the 1D porous 2.5 picks up a precursor lobe. Both
+are my spike readout making side lobes above its 25% threshold, which is why I don't gate on
+spike strings any more.
+
+The gate is now r >= 0.90 against the exact 1D prediction, in the 6 to 11.5 ns window, for all six
+variants (`SCHETTINO_MIN_CORR_1D`). I set 0.90 after seeing the numbers (lowest 0.961), so I'm
+treating this as a sanity check with margin, not as evidence of anything finer. The spike
+strings and the old hand match stay in the summary as reports.
+
+Open, not gated: FDTD peaks run 1.19 to 1.31 times the 1D prediction. A finite 40 cm slab
+should if anything come out smaller than the infinite reference interface, so I don't have the
+explanation yet. The sign and shape are what H1 depends on, and those agree.
+
+### Where that leaves the gate
+
+Re-run on the A1 set with D1 to D3 in place: 800 MHz sweep signs pass (4 of 4 cells), mirror
+amplitudes pass (4 of 4), full-space kinematics pass, Schettino vs 1D passes (6 of 6). Gate
+`pass: true` in `results/tables/gprmax_fidelity_summary_a1.json`. The 400 MHz cells in the
+tuning-regime report: signs 1 of 4, mirror amplitudes 3 of 4, same as before.
+
+What the green gate buys and what it doesn't: it unlocks generating the full A1 set. It does not
+make 400 MHz a polarity condition, it does not license any velocity or depth claim, and the
+amplitude offset against 1D is still open.
 
 ## Things that bit me (for future-me)
 

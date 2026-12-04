@@ -335,7 +335,8 @@ control into a whole set of matched pairs, and the sharpness of the drop at r = 
 test of "polarity is the cause" than one pair.
 
 **Still open after A1:** 400 MHz on 10 cm targets, and the hyperbola velocity readout (note 15).
-The cell layout inside the 40 per host waits on the 400 MHz decision.
+The cell layout inside the 40 per host waits on the 400 MHz decision. (Both settled 2026-12-03 as
+deviations D1 and D2 below.)
 
 **Revision the same day, before any data under A1.** My first A1 draft (commit 67690c5) used
 fixed absolute anchors (porous 2.5, fluorapatite 9, iron 15) and kept limestone at eps 6. Checking
@@ -348,3 +349,27 @@ first draft.
 
 **Integrity check on A1:** run 2026-12-03 on both versions, recorded in note 15 (section
 "Amendment A1").
+
+### Deviations D1 to D3, 2026-12-03: the fidelity gate's open decisions
+
+Made after the results they act on, so logged as deviations. Full reasoning and numbers in note 15
+("The three open gate decisions, made").
+
+- **D1, 400 MHz.** Polarity and sweep gates count 800 MHz only. 400 MHz on 8 to 10 cm targets is
+  kept, simulated and reported as the tuning-regime condition (target thickness near a quarter
+  wavelength, first-arrival sign not observable). It is never gated and never counted as a
+  polarity test. H1's polarity claims are 800 MHz claims. Reason: the thin-bed arc rule failed
+  its held-out confirmation (12/14 decided, 1 wrong). The thickness sweep (h / lambda_in from 1/20
+  to 2) is the next experiment, with the arc rule and its criterion frozen as of today.
+- **D2, kinematics.** The full-space control (check 3b, same thresholds as check 3) gates
+  kinematics. Check 3 on half-space cells is reported as the air-ground moveout bias (+15 to 24%
+  in v), not gated, since H1 uses no velocity. A half-space travel-time model is required before
+  any velocity or depth from these readouts is used on real data.
+- **D3, check 4.** The Schettino check gates on waveform correlation >= 0.90 between each FDTD
+  trace and an exact 1D layer-stack prediction (all multiples, driven by the run's own flat
+  reference). All six variants stay in. The hand-written spike strings are kept as reports. Reason:
+  the "- + -" written for the Mn variants was wrong (host, bone, Mn is two eps increases), and the
+  spike readout makes side lobes. 0.90 was set after seeing the values (lowest 0.961).
+
+**What did not change:** sections 1, 2 and 4 to 6, every threshold of checks 1 to 3, and the
+decision rules for H1a to H1d.

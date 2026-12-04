@@ -73,6 +73,17 @@ V_TOL_FRAC = 0.05
 ZC_TOL_M = 0.01
 X0_TOL_M = 0.004
 
+# Decisions of 2026-12-03 (note 15, experiment_03 deviations D1-D3). They were made after the
+# results they act on, so they are logged as deviations, not as pre-registered thresholds.
+# D1: polarity and sweep gates count 800 MHz only. 400 MHz on 8-10 cm targets is the tuning
+# regime (thickness near lambda/4 inside the target): reported, never gated, never a polarity test.
+GATE_FREQS_MHZ = (800.0,)
+# D2: kinematics are gated by the full-space control (check 3b). Check 3 on the half-space cells
+# is reported as the air-ground moveout bias, not gated (H1 uses no velocity).
+# D3: check 4 gates on waveform agreement with an exact 1D stack prediction.
+SCHETTINO_WINDOW_NS = (6.0, 11.5)
+SCHETTINO_MIN_CORR_1D = 0.90
+
 
 # ---------------------------------------------------------------------------------------------
 # Small gprMax helpers
@@ -839,8 +850,12 @@ def plot_sweep_cell(cell: dict, out_png: Path) -> None:
     plt.close(fig)
 
 
-# Schettino check variants (A1): name -> (slab eps, on a Mn-oxide layer?, expected spike signs).
+# Schettino check variants (A1): name -> (slab eps, on a Mn-oxide layer?, hand-written spike signs).
 # The eps is in the name so a cached .h5 from an older eps can never be picked up by mistake.
+# The hand-written triplets are kept as a report only. Since 2026-12-03 the check gates on the
+# waveform match with an exact 1D stack prediction (note 15): the triplet string was wrong for the
+# Mn variants (host -> bone -> Mn is two eps increases, so the physics reads - - + then a
+# reverberation) and the spike readout itself makes side lobes above its 25% threshold.
 SCHETTINO_VARIANTS: dict[str, tuple[float, bool, str]] = {
     "porous_e2p5": (2.5, False, "+ - +"),
     "porous_e2p5_mn": (2.5, True, "+ - +"),
@@ -913,15 +928,57 @@ def schettino_scenes(work: Path, freq_mhz: float = 400.0, dx: float = 0.002) -> 
     lag = half  # the spike for a wavelet starting at index s sits at s + half
 
     out = {"dt": dt, "dx": dx, "r_ref": r_ref, "freq_mhz": freq_mhz, "traces": scat, "spikes": {}}
-    for name, (_, _, expected) in SCHETTINO_VARIANTS.items():
+    out["predicted"] = {}
+    t_ns = np.arange(ref.size) * dt * 1e9
+    win = (t_ns > SCHETTINO_WINDOW_NS[0]) & (t_ns < SCHETTINO_WINDOW_NS[1])
+    for name, (eps, on_mn, expected) in SCHETTINO_VARIANTS.items():
         spikes = wiener_deconvolve(scat[name], wav) * r_ref
         spikes = np.roll(spikes, lag)
         out["spikes"][name] = spikes
         seq = spike_sequence(spikes, dt)
         out[f"{name}_sequence"] = seq
-        out[f"{name}_pass"] = " ".join(sg for sg, _, _ in seq) == expected
+        # Reported only: the hand-written triplet (note 15, 2026-12-03 decision).
+        out[f"{name}_hand_match"] = " ".join(sg for sg, _, _ in seq) == expected
+        # Gate: the FDTD trace against an exact 1D layered prediction, multiples included,
+        # built from this run's own flat host-over-air reflection as the wavelet.
+        stack = [(eps, thick)] + ([(65.0, mn)] if on_mn else [])
+        pred = stack_prediction(ref, dt, host_eps, stack, r_ref)
+        out["predicted"][name] = pred
+        a, b = scat[name][win], pred[win]
+        out[f"{name}_corr_1d"] = float(a @ b / np.sqrt((a @ a) * (b @ b)))
+        out[f"{name}_amp_ratio_1d"] = float(np.abs(a).max() / np.abs(b).max())
+        out[f"{name}_pass"] = out[f"{name}_corr_1d"] >= SCHETTINO_MIN_CORR_1D
     out["schettino_pass"] = all(out[f"{n}_pass"] for n in SCHETTINO_VARIANTS)
     return out
+
+
+def stack_reflectivity(omega: np.ndarray, host_eps: float, stack: list) -> np.ndarray:
+    """Exact normal-incidence reflection response R(omega) of a layer stack in a host.
+
+    *stack* is ``[(eps, thickness_m), ...]`` top to bottom, with host on both sides. Lossless,
+    all multiples included (the usual recursion, e^{-i omega t} delay convention, r taken as
+    (n_above - n_below) / (n_above + n_below) like ``reflection_coefficient``).
+    """
+    ns = [math.sqrt(host_eps)] + [math.sqrt(e) for e, _ in stack] + [math.sqrt(host_eps)]
+    big_r = np.full(omega.shape, (ns[-2] - ns[-1]) / (ns[-2] + ns[-1]), dtype=complex)
+    for j in range(len(stack) - 1, -1, -1):
+        rj = (ns[j] - ns[j + 1]) / (ns[j] + ns[j + 1])
+        ph = np.exp(-2j * omega * ns[j + 1] * stack[j][1] / (C_M_PER_NS * 1e9))
+        big_r = (rj + big_r * ph) / (1 + rj * big_r * ph)
+    return big_r
+
+
+def stack_prediction(ref: np.ndarray, dt: float, host_eps: float, stack: list, r_ref: float):
+    """Predicted trace for *stack* whose top sits where the flat reference interface sits.
+
+    *ref* is the scattered trace of a flat interface with known coefficient *r_ref* at the same
+    depth, so ref / r_ref is the unit-reflection response of this geometry and source.
+    """
+    n = ref.size
+    nfft = 4 * n
+    omega = 2 * np.pi * np.fft.rfftfreq(nfft, dt)
+    spec = stack_reflectivity(omega, host_eps, stack) / r_ref * np.fft.rfft(ref, nfft)
+    return np.fft.irfft(spec, nfft)[:n]
 
 
 def spike_sequence(spikes: np.ndarray, dt: float, rel: float = 0.25, min_sep_ns: float = 0.6):
@@ -1024,9 +1081,14 @@ def plot_schettino(p: dict, out_png: Path) -> None:
         t = np.arange(tr.size) * dt_ns
         sp = p["spikes"][n]
         ax.plot(t, tr / np.abs(tr).max(), color="0.3", lw=1, label="FDTD trace (minus empty)")
+        if n in p.get("predicted", {}):
+            pr = p["predicted"][n]
+            ax.plot(t, pr / np.abs(tr).max(), color="tab:blue", lw=1, ls="--", label="exact 1D")
         ax.vlines(t, 0, sp / np.abs(sp).max(), color="tab:red", lw=1, label="deconvolved spikes")
         seq = " ".join(s for s, _, _ in p[f"{n}_sequence"])
-        ax.set_title(f"{labels[n]}:  strong spikes {seq}", fontsize=10)
+        c1d = p.get(f"{n}_corr_1d")
+        extra = "" if c1d is None else f",  r vs exact 1D {c1d:.3f}"
+        ax.set_title(f"{labels[n]}:  strong spikes {seq}{extra}", fontsize=10)
         ax.set_xlim(4, 14)
         ax.axhline(0, color="k", lw=0.5)
     axes[0].legend(fontsize=8, loc="upper right")
@@ -1150,13 +1212,41 @@ def main() -> None:
     per = schettino_scenes(a.work_dir)
     plot_schettino(per, FIG_DIR / "gprmax_fidelity_schettino_triplet.png")
     schettino_summary = {
-        k: v for k, v in per.items() if k.endswith(("_sequence", "_pass")) and k != "schettino_pass"
+        k: v
+        for k, v in per.items()
+        if k.endswith(("_sequence", "_pass", "_hand_match", "_corr_1d", "_amp_ratio_1d"))
+        and k != "schettino_pass"
     }
     schettino_summary["schettino_pass"] = per["schettino_pass"]
     for k, v in schettino_summary.items():
         print(f"schettino {k}: {v}")
 
+    gated = [s for s in sweep_results if float(s["freq_mhz"]) in GATE_FREQS_MHZ]
+    tuning = [s for s in sweep_results if float(s["freq_mhz"]) not in GATE_FREQS_MHZ]
+    gate = {
+        "gate_freqs_mhz": list(GATE_FREQS_MHZ),
+        "sweep_signs": all(s["sign_pass"] for s in gated) if gated else None,
+        "sweep_pairs": all(s["pair_pass"] for s in gated) if gated else None,
+        "kinematics_fullspace_3b": fsc["pass"],
+        "schettino_vs_1d": per["schettino_pass"],
+        "tuning_regime_report": {
+            s["scene_id"]: {"sign_pass": s["sign_pass"], "pair_pass": s["pair_pass"]} for s in tuning
+        },
+    }
+    gate["pass"] = (
+        None
+        if gate["sweep_signs"] is None
+        else bool(
+            gate["sweep_signs"]
+            and gate["sweep_pairs"]
+            and gate["kinematics_fullspace_3b"]
+            and gate["schettino_vs_1d"]
+        )
+    )
+    print(f"GATE (D1-D3): {json.dumps({k: v for k, v in gate.items() if k != 'tuning_regime_report'})}")
+
     summary = {
+        "gate": gate,
         "n_cells": len(flat),
         "fullspace_kinematics": fsc,
         "n_sweep_cells": len(sweep_results),

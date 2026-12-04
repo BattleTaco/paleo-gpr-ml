@@ -1,4 +1,32 @@
 {
+  "gate": {
+    "gate_freqs_mhz": [
+      800.0
+    ],
+    "sweep_signs": true,
+    "sweep_pairs": true,
+    "kinematics_fullspace_3b": true,
+    "schettino_vs_1d": true,
+    "tuning_regime_report": {
+      "dry_sand_d010_f0400": {
+        "sign_pass": false,
+        "pair_pass": true
+      },
+      "dry_sand_d020_f0400": {
+        "sign_pass": false,
+        "pair_pass": false
+      },
+      "limestone_d010_f0400": {
+        "sign_pass": true,
+        "pair_pass": true
+      },
+      "limestone_d020_f0400": {
+        "sign_pass": false,
+        "pair_pass": true
+      }
+    },
+    "pass": true
+  },
   "n_cells": 0,
   "fullspace_kinematics": {
     "host_eps": 4.0,
@@ -286,7 +314,7 @@
       ]
     }
   },
-  "schettino_pass": false,
+  "schettino_pass": true,
   "polarity_pass_all": null,
   "amp_match_pass_all": null,
   "hyperbola_pass_all": null,
@@ -317,6 +345,9 @@
         0.001
       ]
     ],
+    "porous_e2p5_hand_match": true,
+    "porous_e2p5_corr_1d": 0.9840090984126385,
+    "porous_e2p5_amp_ratio_1d": 1.3001576534288548,
     "porous_e2p5_pass": true,
     "porous_e2p5_mn_sequence": [
       [
@@ -335,6 +366,9 @@
         0.005
       ]
     ],
+    "porous_e2p5_mn_hand_match": true,
+    "porous_e2p5_mn_corr_1d": 0.9899473329704995,
+    "porous_e2p5_mn_amp_ratio_1d": 1.2253147500663761,
     "porous_e2p5_mn_pass": true,
     "bone_e9_sequence": [
       [
@@ -353,6 +387,9 @@
         -0.001
       ]
     ],
+    "bone_e9_hand_match": true,
+    "bone_e9_corr_1d": 0.9811898347143593,
+    "bone_e9_amp_ratio_1d": 1.3103830531865266,
     "bone_e9_pass": true,
     "bone_e9_mn_sequence": [
       [
@@ -371,6 +408,9 @@
         -0.002
       ]
     ],
+    "bone_e9_mn_hand_match": true,
+    "bone_e9_mn_corr_1d": 0.9778004216632481,
+    "bone_e9_mn_amp_ratio_1d": 1.1887930158050168,
     "bone_e9_mn_pass": true,
     "bone_e15_sequence": [
       [
@@ -389,6 +429,9 @@
         -0.001
       ]
     ],
+    "bone_e15_hand_match": true,
+    "bone_e15_corr_1d": 0.9838074225153315,
+    "bone_e15_amp_ratio_1d": 1.3059795704467958,
     "bone_e15_pass": true,
     "bone_e15_mn_sequence": [
       [
@@ -412,7 +455,10 @@
         -0.003
       ]
     ],
-    "bone_e15_mn_pass": false,
-    "schettino_pass": false
+    "bone_e15_mn_hand_match": false,
+    "bone_e15_mn_corr_1d": 0.961070932755039,
+    "bone_e15_mn_amp_ratio_1d": 1.1847541150605483,
+    "bone_e15_mn_pass": true,
+    "schettino_pass": true
   }
 }
