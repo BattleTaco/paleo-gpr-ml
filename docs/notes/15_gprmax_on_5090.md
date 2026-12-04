@@ -395,9 +395,46 @@ in my own favour after seeing the result. So the summary JSON says `peredo_pass:
 strict reading, and the question goes on the gate list for Michael: do the high-eps Mn variants
 count, and if so, is - + - even the right expectation for them?
 
-The sweep version of checks 1 and 2 (every \|r\| >= 0.10 point correlates with void with the sign
-of r, and mirror-pair amplitude ratios in [0.8, 1.25]) isn't written yet. `check_gprmax_fidelity`
-skips non-pilot cells with a message instead of crashing on them. Suite is 64/64.
+### Sweep fidelity, checks 1 and 2 (2026-12-03)
+
+`check_gprmax_fidelity` now runs the A1 version of checks 1 and 2 on sweep cells: every point with
+\|r\| >= 0.10 has to correlate with void with the sign of r, and each mirror pair with \|r\| >= 0.10
+needs a top-amplitude ratio in [0.8, 1.25]. The ±0.05 points are reported, not gated. Thresholds
+are the pilot's. The hyperbola check isn't run on sweep cells while that readout is still open.
+
+I simulated the 800 MHz part of the A1 grid to try it: 2 hosts x 2 depths x 10 values = 40
+B-scans in `data/processed/synthetic/controlled_a1/`, 793 s on the CPU (6 models x 4 threads,
+19.8 s per B-scan). The 400 MHz half wasn't run, since that question is still open.
+
+| cell | signs (6 gated) | rp/rm amp ratio, \|r\| = 0.05 / 0.10 / 0.20 / 0.30 |
+|---|---|---|
+| dry sand, 10 cm | pass | 0.98 / 0.96 / 0.94 / 0.94 |
+| dry sand, 20 cm | pass | 0.99 / 0.98 / 1.00 / 1.02 |
+| limestone, 10 cm | pass | 0.99 / 0.97 / 0.94 / 0.92 |
+| limestone, 20 cm | pass | 0.99 / 0.98 / 0.96 / 0.95 |
+
+Correlations with void are +0.90 to +1.00 on the r > 0 side and -0.96 to -0.98 on the r < 0
+side, ±0.05 included. Figures: `results/figures/gprmax_fidelity_sweep_*.png`. Table:
+`results/tables/gprmax_fidelity_sweep.csv`. Summary: `gprmax_fidelity_summary_a1.json`.
+
+**Readout bug found on the way (second one in this check).** The first run failed both 20 cm
+cells: rm030 in sand and rm020 and rm030 in limestone came out with void's sign, and their mirror
+ratios were 0.37 to 0.46. The traces showed why. A high-eps cylinder focuses energy onto its base
+like a lens, so the base echo (opposite sign, later) is bigger than the top reflection: 355 vs 229
+at 10 cm and 230 vs 93 at 20 cm for eps 13.8 in sand. My first-arrival window started at the
+first sample above half the *global* envelope max, so once the base echo got past twice the top,
+the window skipped the top and read the base. The window now starts from the first envelope
+peak above 20% of the max, which is what its docstring always said it picked. Thresholds didn't
+change. Re-running the pilot with the fix changes nothing at 800 MHz (verdicts identical,
+correlations move in the third decimal). At 400 MHz the bone polarity in the 20 cm cells now
+reads + instead of -, so 400 MHz fails polarity in all 4 cells instead of 2. That fits the
+tuning explanation better than the old split did, and 400 MHz was failing anyway. The hyperbola
+picker (`envelope_pick`) has the same global-max weakness. That's one more reason to replace it
+(gate item 3).
+
+So under A1, checks 1 and 2 pass at 800 MHz in both hosts and both depths. The gate is still
+not passed: 400 MHz, the hyperbola readout and the Peredo eps 15 + Mn question are open. Suite
+is 67/67.
 
 ## Things that bit me (for future-me)
 

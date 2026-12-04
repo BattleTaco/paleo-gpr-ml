@@ -1,5 +1,9 @@
 {
   "n_cells": 8,
+  "n_sweep_cells": 0,
+  "sweep_sign_pass_all": null,
+  "sweep_pair_pass_all": null,
+  "sweep_cells": {},
   "peredo_pass": false,
   "polarity_pass_all": false,
   "amp_match_pass_all": false,
