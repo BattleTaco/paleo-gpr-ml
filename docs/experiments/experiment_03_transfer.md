@@ -433,3 +433,42 @@ penalise bone for a taller response instead of for its polarity. So:
   full set and reported with the results.
 
 **What did not change:** everything else in sections 1 to 6, A1 and A2.
+
+### A4, 2026-12-04: a column-hit check, and null images as negatives in every evaluation set
+
+Logged before any detector is trained on the A1 set. It's prompted by running the non-ML baseline
+(Cbase) through the metric pipeline, not by any detector result.
+
+**What Cbase showed.** It ran on the 17 dry sand 800 MHz cells merged so far: background removal,
+a Ricker matched filter, a diffraction stack at the host velocity, and the frozen polarity readout.
+It localised every target within about 2 traces of the apex and read polarity right on all of
+them, r = ±0.05 included. Even so:
+
+- At IoU 0.5 it scored AP 0.44 on void and r > 0 and **0.00 on every r < 0 value**. At IoU 0.3:
+  1.00 on r > 0 and 0.00 to 0.44 on r < 0.
+- The reason is physics, not polarity. For r < 0 the strongest event is the lens-focused base
+  echo, 1.5 to 2 ns after the top echo, so a data-driven box sits lower and runs taller than the
+  geometric label. A3's agreement rule doesn't catch this: both IoU thresholds lean the same way,
+  and towards supporting H1.
+- Within one r value's images, AP only sees the ranking. A detector that scaled all its bone
+  scores down 1000-fold kept full AP on bone.
+
+**Changes.**
+
+1. **Column-hit check.** A detection hits if its box contains the target's apex column and
+   overlaps the label box in time (`ap50(..., iou_thr=HIT)`). Box height and which echo it
+   sits on don't matter. IoU 0.5 stays the primary metric. An IoU 0.5 result counts as support
+   for H1a, H1b or H1c only if the column-hit result agrees. If IoU supports and the column hit
+   doesn't, the verdict is "box-confounded" and is reported as such, not as support.
+2. **Null negatives.** Every per-r evaluation set (the curve, the mirror pairs, H1a, H1c) also
+   holds the same cells' r = 0 images, so a detector's confidence on a target has to beat its
+   firing on empty ground. A detector whose every detection ranks below its null firings bottoms
+   out at AP = 0.5 with one null per target image, not 0. That floor is the same on both sides of
+   r = 0, so differences stay comparable.
+
+**Cbase under A4.** Polarity-blind: column-hit AP 1.00 at every r. Void-gated (reports only r > 0
+readings): 1.00 for r > 0, 0.00 for r < 0, a step at r = 0. That's the physics picture H1 predicts
+for a polarity-tuned reader, and it's what a learned void detector gets compared against.
+
+**What did not change:** the primary metric, the thresholds, seeds, resamples, CV (A2) and the
+decision rules.

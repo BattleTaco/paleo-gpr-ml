@@ -54,6 +54,10 @@ class ImageResult:
     gt: np.ndarray  # (n_gt, 4)
     boxes: np.ndarray  # (n_det, 4)
     scores: np.ndarray  # (n_det,)
+    gt_pts: np.ndarray | None = None  # (n_gt, 2) apex points (x, y), for the column-hit metric
+
+
+HIT = "hit"  # pass as iou_thr: column hit (A4): box contains the apex column and overlaps the label box in time
 
 
 def box_iou(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -80,10 +84,20 @@ def _match(images: Sequence[ImageResult], iou_thr: float):
         order = np.argsort(-np.asarray(im.scores, float))
         boxes = np.asarray(im.boxes, float).reshape(-1, 4)[order]
         used = np.zeros(len(gt), bool)
-        ious = box_iou(boxes, gt) if len(gt) and len(boxes) else np.zeros((len(boxes), len(gt)))
+        if iou_thr == HIT:
+            pts = np.asarray(im.gt_pts, float).reshape(-1, 2)
+            ious = (
+                (boxes[:, None, 0] <= pts[None, :, 0])
+                & (pts[None, :, 0] <= boxes[:, None, 2])
+                & (np.minimum(boxes[:, None, 3], gt[None, :, 3]) > np.maximum(boxes[:, None, 1], gt[None, :, 1]))
+            ).astype(float)
+            thr = 0.5
+        else:
+            ious = box_iou(boxes, gt) if len(gt) and len(boxes) else np.zeros((len(boxes), len(gt)))
+            thr = iou_thr
         for k, s in enumerate(np.asarray(im.scores, float)[order]):
-            j = int(np.argmax(ious[k])) if len(gt) else -1
-            hit = j >= 0 and ious[k, j] >= iou_thr and not used[j]
+            j = int(np.argmax(ious[k])) if len(gt) and len(boxes) else -1
+            hit = j >= 0 and ious[k, j] >= thr and not used[j]
             if hit:
                 used[j] = True
             scores.append(s)
@@ -91,8 +105,12 @@ def _match(images: Sequence[ImageResult], iou_thr: float):
     return np.asarray(scores), np.asarray(tps, bool), n_gt
 
 
-def ap50(images: Sequence[ImageResult], iou_thr: float = 0.5) -> float:
+def ap50(images: Sequence[ImageResult], iou_thr: float | str = 0.5) -> float:
     """Single-class AP at IoU 0.5, all-point interpolation (VOC 2010+ / COCO style per class).
+
+    ``iou_thr=HIT`` scores a detection as a hit when its box contains the target's apex column
+    and overlaps the label box in time (amendment A4). That doesn't depend on how tall the box
+    is or on which event of the target's response (top echo, lens-focused base echo) it sits on.
 
     Images with no ground truth (null and r = 0 targets) contribute false positives only.
     Returns nan when the set has no ground-truth boxes.
