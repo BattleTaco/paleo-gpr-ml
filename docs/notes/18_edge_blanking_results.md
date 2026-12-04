@@ -26,7 +26,8 @@ freeze.
 
 ## Results
 
-Class balanced accuracy over 15 classes, 95% CI over specimen groups. Chance 0.067, museum-only
+Class balanced accuracy over 15 classes, 95% CI over specimen groups. Chance 0.067 for A_in and
+0.071 for A_out (only classes seen in training are scored), museum-only
 baseline 0.145.
 
 | | DINOv2 full | center | ring | SigLIP 2 full | center | ring |
@@ -56,10 +57,12 @@ baseline 0.145.
    barely under full. Whatever the probe uses to tell museums apart, most of it is near the
    fossil: the backdrop right behind it, the lighting, the camera, the props that reach in (see the
    YPM example in the section 9 log), or the fossils themselves differing by collection.
-4. **The ring holds real class signal that doesn't travel.** Ring A_in is 0.56 to 0.61, far above
-   the museum-only baseline (0.145), but ring A_out is 0.14 to 0.17, close to chance. Some fossil
-   reaches into the band, and some of the setup varies with class inside a museum (trays and
-   scales sized to the specimen). Neither carries over to another museum.
+4. **The ring holds real class signal, and little of it travels.** Ring A_in is 0.56 to 0.61, far
+   above the museum-only baseline (0.145). Ring A_out is 0.167 [0.153, 0.182] for DINOv2 and
+   0.144 [0.131, 0.158] for SigLIP 2: above the A_out chance of 0.071, so some of it does carry to
+   an unseen museum, but far less than inside the training museums. The band holds both fossil
+   that reaches into it and setup that varies with class inside a museum (trays and scales sized
+   to the specimen), and this experiment can't say which of the two carries what transfers.
 
 Exploratory, no bar: DINOv2 without its center crop (this run) vs with it (experiment 04): A_in
 0.743 vs 0.758, A_out 0.442 vs 0.472, G 0.301 vs 0.286, P1 0.585 vs 0.568. Seeing the whole frame
@@ -78,9 +81,12 @@ crop having hidden some setup. Different runs, no paired CI, so I don't lean on 
 
 ## Where this leaves the shortcut question
 
-Two cheap causes are now off the table as the main story: masks (untestable, experiment 04) and
-the outer band (doesn't help transfer, here). What's left is either setup close to the fossil or
-content. Two ways forward, both needing their own pre-registration:
+Nothing is ruled out yet. The cutout test in experiment 04 is untestable with the current
+masks, not refuted, so background is still a live cause. Here, blanking the outer band didn't
+raise A_out on either backbone (E2 refuted on DINOv2, inconclusive on SigLIP 2), so the band is not
+where a fix for transfer lies, at least at this width. That is narrower than saying the band
+plays no part in the shortcut. The museum stays readable from the middle, which points at setup
+close to the fossil or content, without telling them apart. Two ways forward, both needing their own pre-registration:
 
 - **Remove the museum from the embedding instead of from the pixels.** Project out the directions
   that predict museum within class (for example LEACE or iterative nullspace projection, fit on

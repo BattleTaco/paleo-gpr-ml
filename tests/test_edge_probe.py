@@ -35,6 +35,32 @@ def test_e4_needs_same_sign():
     assert e4_verdict([0.04, -0.01]) == "refuted"
 
 
+def test_identical_views_give_exactly_zero_paired_differences(tmp_path, monkeypatch):
+    """One bootstrap draw must be shared by all views. With three identical views every paired
+    difference is exactly 0 in every resample; resampling each view on its own would not be."""
+    import src.vision.edge_probe as ep
+
+    monkeypatch.setattr(ep, "N_BOOT", 200)
+    monkeypatch.setattr(ep, "CHUNK", 100)
+    rng = np.random.default_rng(0)
+    n = 180
+    y = np.array(["a", "b", "c"] * (n // 3))
+    inst = np.repeat(np.array(["m1", "m2", "m3"]), n // 3)
+    x = rng.standard_normal((n, 8)) + (y[:, None] == np.array(["a", "b", "c"])) @ np.eye(3, 8)
+    x /= np.linalg.norm(x, axis=1, keepdims=True)
+    (tmp_path / "_emb").mkdir()
+    for v in ep.VIEWS:
+        np.savez(tmp_path / "_emb" / f"exp05_fake_{v}.npz", x=x, labels=y, institutions=inst,
+                 groups=np.array([f"g{i}" for i in range(n)]),
+                 files=np.array([f"f{i}.jpg" for i in range(n)]))
+    r = ep.run_backbone(tmp_path, "fake", tmp_path / "out")
+    assert r["E2"]["drop"] == 0 and r["E2"]["ci"] == [0.0, 0.0]
+    assert r["E2"]["A_out_change_ci"] == [0.0, 0.0] and r["E2"]["A_in_change_ci"] == [0.0, 0.0]
+    # the CIs themselves are not degenerate, so the zeros come from pairing
+    g = r["views"]["full"]["logreg"]["G_ci"]
+    assert g[1] - g[0] > 0
+
+
 def test_p1_cells_use_museums_with_20_photos():
     y = np.array(["a"] * 45 + ["b"] * 30)
     inst = np.array(["m1"] * 20 + ["m2"] * 20 + ["m3"] * 5 + ["m1"] * 30)
