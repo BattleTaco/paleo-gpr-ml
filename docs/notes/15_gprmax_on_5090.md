@@ -450,6 +450,72 @@ So under A1, checks 1 and 2 pass at 800 MHz in both hosts and both depths. The g
 not passed: 400 MHz, the hyperbola readout and the Schettino eps 15 + Mn question are open. Suite
 is 67/67.
 
+## Following up the literature sweep (2026-12-03): grid convergence and the hyperbola readout
+
+Two items off the research change list, picked because each answers an open gate question.
+
+### Grid convergence of the Schettino check
+
+The sweep's best guess for the eps 15 on Mn miss was under-resolution: at 2 mm the eps 65 layer
+breaks the lambda/10 rule. I re-ran all six variants at 1 mm and 0.5 mm
+(`check_gprmax_fidelity --convergence`, table in `results/tables/gprmax_fidelity_convergence.json`).
+
+| variant | 2 mm | 1 mm | 0.5 mm |
+|---|---|---|---|
+| porous 2.5 (alone and on Mn) | + - + | + - + | + - + |
+| bone 9 (alone and on Mn) | - + - | - + - | - + - |
+| bone 15 | - + - | - + - | - + - |
+| bone 15 on Mn | - - + - | - - + - | - - + - |
+
+Peak amplitudes move by at most 0.19% between 2 and 0.5 mm, spike times by at most 0.01 ns. So
+2 mm is converged for this check, and the eps 15 on Mn sequence is physics, not grid. That
+backs the reading I gave before: a high-eps slab on a higher-eps layer has two eps increases in a
+row, so - - + is what the interfaces should give. The open question for gate item 5 is now only
+whether A1's "- + -" was meant to cover the Mn variants. If it was, I think the expectation needs
+correcting rather than the simulation.
+
+### Hyperbola readout
+
+I replaced the half-max envelope picks with tracked picks: the apex trace's own top reflection
+is the template, every other trace is cross-correlated with it in a short lag window walking out
+from the apex, so one phase is followed across the whole hyperbola and the base echo is never in
+reach. The travel-time model is now the exact bistatic specular path to a cylinder of the known
+radius (the old "nearest point from each antenna" shortcut is a lower bound, exact only at the
+apex), fitted as time differences from the apex so time zero isn't a free parameter. Tests cover
+the exact path, and a synthetic case where a 2.5x bigger opposite-sign echo sits 2 ns below the
+top.
+
+That didn't fix the bias. On the pilot and the A1 sweep the velocity still reads 15 to 24% high
+and the centre depth about 2 cm shallow, with tiny residuals. A clean fit to the wrong answer
+pointed at the model, not the picks, so I ran a control: the same 800 MHz, 20 cm void cell with
+the host filling the whole domain, so there's no air-ground interface. There the new readout gets
+the velocity to **+0.3%** and the depth to **-0.25 cm**, and the old readout gets -0.5% and
++0.2 cm. So both readouts are fine, and the simulator's kinematics are fine.
+
+The bias comes from the antennas sitting on the air-ground interface. Comparing the tracked
+moveout with straight-ray geometry trace by trace (sand, 20 cm), the full-space moveout matches
+geometry to within 1% at every offset, and the half-space moveout is 3.5% flatter right next to
+the apex and 6% flatter at the edge of the line. A relative-time fit can only see curvature, and
+for a hyperbola, velocity and depth trade off along almost the same curvature, so a few percent
+of flattening comes out as +15% velocity and -2 cm depth. Two explanations I tested and ruled out:
+the air-refracted (head wave) path, which can't act near the apex where the flattening already is,
+and the 2D Green's function, whose effect is 1 to 2% and goes the other way. My working guess is
+the near-field radiation of a source lying on a dielectric interface (wavelet phase that depends
+on take-off angle), which the literature sweep also flags (Cham et al. 2023 on near-field effects
+in depth ranging). I haven't proven that.
+
+What this means:
+- The gate's job for check 3 was "is the simulator's velocity right". The full-space control
+  answers that directly, and I've added it to the check as 3b with the same thresholds (5% in v,
+  1 cm in zc, 4 mm in x0). It passes.
+- Check 3 on the real half-space cells still fails, and I'm not changing its thresholds. Whether
+  the gate should accept 3b in place of 3, or ask for a half-space travel-time model first, is
+  Michael's call (gate item 3).
+- If the same effect happens with real ground-coupled antennas, hyperbola velocities from field
+  data read fast, and the eps derived from them reads low. That would push Garilli's limestone
+  above 8.4, the same direction as the caveat in A1. That's a hypothesis from 2D sims with a
+  Hertzian dipole, not a measured result.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.

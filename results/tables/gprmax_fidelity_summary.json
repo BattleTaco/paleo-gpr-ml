@@ -1,5 +1,14 @@
 {
   "n_cells": 8,
+  "fullspace_kinematics": {
+    "host_eps": 4.0,
+    "depth_m": 0.2,
+    "v_err_frac": 0.003092369955783658,
+    "zc_err_m": -0.0025285879393119604,
+    "x0_err_m": 2.368013207743047e-08,
+    "n_picks": 96,
+    "pass": true
+  },
   "n_sweep_cells": 0,
   "sweep_sign_pass_all": null,
   "sweep_pair_pass_all": null,
