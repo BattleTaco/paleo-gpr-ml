@@ -29,6 +29,8 @@ result.
   directions (LEACE) doesn't raise accuracy on an unseen museum, and costs some class signal that transfers.
 - `20_genus_matched_results.md` experiment 07 results: the museum is just as readable inside one
   genus (M1 supported, G_genus 0.35 and 0.41); M2's gap is a ceiling effect of P1 across k
+- `21_setup_attributes_results.md` experiment 08 results: no setup attribute passed the annotator
+  gate (the zero-shot ensemble is the weak link), so S1 to S5 weren't decided
 
 The experiment specs these notes refer to live in `../experiments/`. The active to-do list is
 `../planning/next_steps_todo.md`. The runnable notebook for the synthetic step is

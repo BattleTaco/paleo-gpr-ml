@@ -1,0 +1,32 @@
+{
+  "background": {
+    "pass12_agree": 0.835,
+    "pass12_kappa": 0.7083775185577942,
+    "unknown": 0
+  },
+  "scale": {
+    "pass12_agree": 1.0,
+    "pass12_kappa": 1.0,
+    "unknown": 0
+  },
+  "colour_chart": {
+    "pass12_agree": 0.935,
+    "pass12_kappa": 0.7351263243683783,
+    "unknown": 0
+  },
+  "label": {
+    "pass12_agree": 0.96,
+    "pass12_kappa": 0.9018525334314808,
+    "unknown": 0
+  },
+  "fill": {
+    "pass12_agree": 0.915,
+    "pass12_kappa": 0.7949336550060314,
+    "unknown": 0
+  },
+  "views": {
+    "pass12_agree": 0.985,
+    "pass12_kappa": 0.9691611842105263,
+    "unknown": 0
+  }
+}
