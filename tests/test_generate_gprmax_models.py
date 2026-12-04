@@ -211,3 +211,37 @@ def test_sweep_rejects_duplicates():
     cfg = {**SWEEP_CONFIG, "target": {**SWEEP_CONFIG["target"], "sweep_r": [0.2, 0.2]}}
     with pytest.raises(ValueError):
         build_scenes(cfg)
+
+
+def test_full_a1_layout_matches_spec():
+    """configs/synthetic_a1_full.yaml: 40 cells per host (32 at 800 MHz, 8 at 400), 10 values."""
+    from pathlib import Path
+
+    import yaml
+
+    from src.data.generate_gprmax_models import layout_cells
+
+    cfg = yaml.safe_load(Path("configs/synthetic_a1_full.yaml").read_text())
+    cells = layout_cells(cfg["grid"])
+    assert len(cells) == 40
+    assert sum(c["freq"] == 800 for c in cells) == 32
+    scenes = build_scenes(cfg)
+    assert len(scenes) == 2 * 40 * 10
+    ids = {s.scene_id for s in scenes}
+    assert len(ids) == 80
+    for sid in ids:  # every cell has void plus the 9 sweep points, nothing else varies
+        group = [s for s in scenes if s.scene_id == sid]
+        assert len(group) == 10
+        for f in ("host_eps", "depth_m", "radius_m", "freq_mhz", "x_center_m"):
+            assert len({getattr(s, f) for s in group}) == 1
+
+
+def test_layout_rejects_duplicates_and_out_of_ground():
+    from src.data.generate_gprmax_models import layout_cells
+
+    block = {"freqs_mhz": [800], "depths_m": [0.1], "radii_m": [0.05], "x_centers_m": [0.25]}
+    with pytest.raises(ValueError):
+        layout_cells({"layout": [block, block]})
+    cfg = {**CONFIG, "grid": {"hosts": {"dry_sand": 4.0}, "layout": [{**block, "depths_m": [0.27]}]}}
+    with pytest.raises(ValueError):
+        build_scenes(cfg)

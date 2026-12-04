@@ -166,8 +166,10 @@ dielectric.** That is what lets me read the result causally.
 > - **Size:** 40 paired geometry cells per host, every cell simulated at all 10 values, so
 >   2 x 10 x 40 = **800 B-scans**, with 80 void scenes for training (the old plan had ~75 per type).
 >   At the measured 16.1 s per B-scan (note 15, CPU, pilot geometry) that's about **3.6 h**. It fits
->   inside the note 15 envelope (about 80 min for row A plus about 10 h for row B). How the 40
->   cells split over depth, frequency, x position and radius waits on the open 400 MHz question.
+>   inside the note 15 envelope (about 80 min for row A plus about 10 h for row B). Cell split
+>   (settled 2026-12-03 after D1, `configs/synthetic_a1_full.yaml`): 32 cells at 800 MHz (depth to
+>   centre 0.10/0.13/0.16/0.20 m x radius 0.04/0.05 m x apex x 0.19/0.23/0.27/0.31 m) and 8 cells
+>   at 400 MHz as the tuning-regime condition (depth 0.10/0.20 x radius 0.04/0.05 x x 0.23/0.27).
 > - **Splits:** by geometry cell. All 10 sweep values of a cell go to the same split, so a test
 >   geometry is never seen in training at any eps. Without this a void-trained detector could be
 >   scored on bone in a geometry it already learned as a void.

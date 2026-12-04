@@ -673,6 +673,32 @@ What the green gate buys and what it doesn't: it unlocks generating the full A1 
 make 400 MHz a polarity condition, it does not license any velocity or depth claim, and the
 amplitude offset against 1D is still open.
 
+## Full A1 set: how the 40 cells per host split (2026-12-03)
+
+With D1 made, the layout that was waiting on it is settled too. Config:
+`configs/synthetic_a1_full.yaml` (same physics as `synthetic_controlled.yaml`, only the grid differs),
+generator support in `generate_gprmax_models.py` (`grid.layout`, cell ids like
+`dry_sand_d013_r040_x23_f0800`).
+
+| condition | depths to centre (m) | radii (m) | x centres (m) | cells per host |
+|---|---|---|---|---|
+| 800 MHz, polarity tests | 0.10, 0.13, 0.16, 0.20 | 0.04, 0.05 | 0.19, 0.23, 0.27, 0.31 | 32 |
+| 400 MHz, tuning regime (D1) | 0.10, 0.20 | 0.04, 0.05 | 0.23, 0.27 | 8 |
+
+Times 10 sweep values times 2 hosts gives 800 B-scans. Why this split:
+
+- Most of the budget goes where the polarity claim lives. 32 cells at 800 MHz is what the detector
+  trains and tests on, and it gives the split by geometry cell enough cells to hold some out.
+- Depth stays inside 0.10 to 0.20, the range the pilot and the gate actually checked. Going deeper
+  needs a bigger domain, and that's a different set of runs I haven't validated.
+- Two radii put the target diameter at 8 and 10 cm, so the detector can't key on one exact size.
+- x moves the apex across the line, so a detector can't learn that targets always sit in the
+  middle.
+- 400 MHz keeps 8 cells: enough to report the tuning regime per host, not enough to pull budget
+  from the main condition. The thickness sweep is where the tuning question gets answered properly.
+- A regular grid, not random draws, so every cell is reproducible from the config alone and the
+  pairing across sweep values is exact.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.

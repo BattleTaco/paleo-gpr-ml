@@ -139,6 +139,8 @@ def build_scenes(config: dict) -> list[Scene]:
     """Expand the config grid into paired Scene objects (all target types per cell)."""
     g = config["grid"]
     t = config["target"]
+    if "layout" in g:
+        return _build_layout_scenes(config)
     scenes: list[Scene] = []
     for host_name, host_eps in g["hosts"].items():
         targets = target_set(config, float(host_eps))
@@ -161,6 +163,63 @@ def build_scenes(config: dict) -> list[Scene]:
                             x_center_m=float(g["x_center_m"]),
                         )
                     )
+    return scenes
+
+
+def layout_cells(grid: dict) -> list[dict]:
+    """Geometry cells from ``grid.layout``: each block is a full product of its lists.
+
+    A block is ``{freqs_mhz, depths_m, radii_m, x_centers_m}``. Cells are unique across blocks.
+    """
+    cells, seen = [], set()
+    for block in grid["layout"]:
+        for freq in block["freqs_mhz"]:
+            for depth in block["depths_m"]:
+                for radius in block["radii_m"]:
+                    for x in block["x_centers_m"]:
+                        key = (float(freq), float(depth), float(radius), float(x))
+                        if key in seen:
+                            raise ValueError(f"duplicate layout cell {key}")
+                        seen.add(key)
+                        cells.append(dict(zip(("freq", "depth", "radius", "x"), key)))
+    return cells
+
+
+def layout_cell_id(host: str, cell: dict) -> str:
+    """'dry_sand_d013_r040_x23_f0800': depth cm, radius mm, x cm, frequency MHz."""
+    return (
+        f"{host}_d{round(cell['depth'] * 100):03d}_r{round(cell['radius'] * 1000):03d}"
+        f"_x{round(cell['x'] * 100):02d}_f{round(cell['freq']):04d}"
+    )
+
+
+def _build_layout_scenes(config: dict) -> list[Scene]:
+    g = config["grid"]
+    cells = layout_cells(g)
+    ground = float(config["domain"]["ground_depth_m"])
+    scenes: list[Scene] = []
+    for host_name, host_eps in g["hosts"].items():
+        targets = target_set(config, float(host_eps))
+        for c in cells:
+            if c["depth"] - c["radius"] <= 0 or c["depth"] + c["radius"] >= ground - 0.03:
+                raise ValueError(f"cell {c} puts the target outside the ground (with PML margin)")
+            cid = layout_cell_id(host_name, c)
+            for target_type, eps in targets:
+                eps = round(eps, 4)
+                scenes.append(
+                    Scene(
+                        scene_id=cid,
+                        target_type=target_type,
+                        eps_target=eps,
+                        r_target=round(reflection_coefficient(float(host_eps), eps), 4),
+                        host_name=host_name,
+                        host_eps=float(host_eps),
+                        depth_m=c["depth"],
+                        radius_m=c["radius"],
+                        freq_mhz=c["freq"],
+                        x_center_m=c["x"],
+                    )
+                )
     return scenes
 
 
