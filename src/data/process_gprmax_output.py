@@ -86,8 +86,10 @@ def bbox_yolo(
     if row["target_type"] == "null":
         return None
 
-    depth = float(row["depth_m"])
+    depth = float(row["depth_m"])  # to the target centre
+    radius = float(row.get("radius_m", 0.0))
     host_eps = float(row["host_eps"])
+    freq_hz = float(row["freq_mhz"]) * 1e6
     step = float(row["trace_step_m"])
     n_traces = int(row["n_traces"])
     target_x = float(row["target_x_m"])
@@ -96,24 +98,34 @@ def bbox_yolo(
 
     v = _host_velocity_m_per_ns(host_eps)  # m/ns
     dt_ns = dt_s * 1e9
+    # gprMax's Ricker peaks at chi = sqrt(2) / f (waveforms.py). Without this the box sat a
+    # whole wavelet ahead of the data (label box audit, note 15, 2026-12-04).
+    t0_ns = np.sqrt(2.0) / freq_hz * 1e9
+    period_ns = 1e9 / freq_hz
+    half_sep = (rx_x0 - src_x0) / 2.0
+    top = max(depth - radius, 1e-3)
+
+    def twt_ns(z: float, off: float) -> float:
+        """Bistatic two-way time to a point at depth z, horizontal offset off from the midpoint."""
+        return (np.hypot(z, off - half_sep) + np.hypot(z, off + half_sep)) / v
 
     # Apex: antenna midpoint over the target.
     mid_start = (src_x0 + rx_x0) / 2.0
     apex_trace = (target_x - mid_start) / step
-    apex_sample = (2.0 * depth / v) / dt_ns  # twt at the apex, in samples
 
     # Open the box to ~one depth of offset on each side (hyperbola limbs).
     half_off_m = depth
     half_traces = max(half_off_m / step, 3.0)
-    # Bottom of the limbs at that offset.
-    t_limb_ns = 2.0 * np.sqrt(depth**2 + half_off_m**2) / v
-    limb_sample = t_limb_ns / dt_ns
-    pad = max(0.04 * n_samples, 5.0)  # a little vertical padding for the wavelet
+    # Geometry only, never the target's eps, so every value of a sweep cell gets the same box:
+    # from one period before the top echo's peak down to one and a half periods after the later
+    # of (limb at that offset, the target's base at host velocity).
+    t_top = twt_ns(top, 0.0) + t0_ns - period_ns
+    t_bottom = max(twt_ns(top, half_off_m), twt_ns(depth + radius, 0.0)) + t0_ns + 1.5 * period_ns
 
     x_left = apex_trace - half_traces
     x_right = apex_trace + half_traces
-    y_top = apex_sample - pad
-    y_bottom = limb_sample + pad
+    y_top = t_top / dt_ns
+    y_bottom = t_bottom / dt_ns
 
     cx = (x_left + x_right) / 2.0 / n_traces
     cy = (y_top + y_bottom) / 2.0 / n_samples

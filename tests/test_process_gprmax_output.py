@@ -21,6 +21,8 @@ ROW_BONE = {
     "target_x_m": "0.25",
     "src_x0_m": "0.04",
     "rx_x0_m": "0.08",
+    "freq_mhz": "400.0",
+    "radius_m": "0.05",
 }
 DT_S = 4.7e-12
 N_SAMPLES = 2553
@@ -76,3 +78,23 @@ def test_bbox_deeper_target_lower_in_image():
     shallow = bbox_yolo(_row(depth_m="0.1"), N_SAMPLES, DT_S)
     deep = bbox_yolo(_row(depth_m="0.25"), N_SAMPLES, DT_S)
     assert deep[2] > shallow[2]  # deeper target -> larger cy (further down the image)
+
+
+def test_bbox_contains_the_top_echo_peak_after_source_delay():
+    """Regression (note 15, 2026-12-04): the box ignored gprMax's Ricker delay sqrt(2)/f and
+    sat a whole wavelet ahead of the data. The top echo's peak must fall inside the box."""
+    for freq, depth, radius, eps in (("400.0", "0.1", "0.05", "4.0"), ("800.0", "0.2", "0.04", "8.4")):
+        row = _row(freq_mhz=freq, depth_m=depth, radius_m=radius, host_eps=eps)
+        _, _, cy, _, h = bbox_yolo(row, N_SAMPLES, DT_S)
+        v = 0.2998 / np.sqrt(float(eps))
+        top = float(depth) - float(radius)
+        t_peak = 2 * np.hypot(top, 0.02) / v + np.sqrt(2) / (float(freq) * 1e6) * 1e9
+        frac = t_peak / (N_SAMPLES * DT_S * 1e9)
+        assert cy - h / 2 < frac < cy + h / 2, (freq, depth)
+
+
+def test_bbox_ignores_target_eps():
+    """Every value of a sweep cell must get the same box, or labels would leak eps."""
+    a = bbox_yolo(_row(target_type="rp020", eps_target="1.78"), N_SAMPLES, DT_S)
+    b = bbox_yolo(_row(target_type="rm030", eps_target="13.8"), N_SAMPLES, DT_S)
+    assert a == b

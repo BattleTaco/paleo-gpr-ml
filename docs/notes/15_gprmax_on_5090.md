@@ -729,6 +729,32 @@ balanced over host and frequency. The fixed split table is gone from `results/`,
 from it by accident. (Also on 2026-12-04: the full-set run stopped at 131 of 800 when the session
 running it ended, and I restarted it. The runner skips merged B-scans, so nothing was lost.)
 
+## The label boxes were in the wrong place (2026-12-04)
+
+Before writing the training driver I checked the one thing every detection number rests on:
+does the YOLO box actually sit on the target? It didn't. `bbox_yolo` placed the box from the
+target's centre depth and the host velocity, with no source delay. gprMax's Ricker peaks at
+sqrt(2)/f, which is 1.77 ns at 800 MHz. On the first 15 merged cells the box ended at 2.37 ns and
+the target's energy started at 2.40 ns. The median box held 11% of a void's scattered energy. A
+detector trained on that would have been learning to find the direct wave.
+
+Nothing was trained on it, and the pilot images were never used for training either. The fix
+adds the delay, uses the target's top for the apex time and bistatic paths for the limbs, and
+runs the bottom to the later of the limb or the target base at host velocity, plus 1.5 periods.
+It still uses geometry only, so all 10 sweep values of a cell get the same box. Now: median 74%
+of energy in the box for void and r > 0, 70% for r < 0.
+
+The 4 points between the sides aren't a bug. A slow, high-eps target returns its base echo late
+and lens-focused, and at r = -0.30 that runs up to 0.8 ns past the box
+(`results/figures/label_box_audit_a1_full.png`). It's a real difference between the two sides, but
+it isn't polarity. So IoU 0.5 could charge bone for being tall. I've pre-registered an IoU 0.3
+re-run of every H1a and H1b result as amendment A3. Anything that only holds at one threshold gets
+reported as box-sensitive, not as support.
+
+Lesson: audit labels against the data, not against the code that made them. The unit tests
+passed because they checked that the box was valid and sensible, never that it covered the echo.
+There's now a regression test that does.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.

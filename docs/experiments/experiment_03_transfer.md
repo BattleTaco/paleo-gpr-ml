@@ -407,3 +407,29 @@ hours on the 5090, not days.
 the H1a to H1d decision rules, the H1b "sharp" reading, and H1d's sign test on real data (the
 real set is not part of the CV). The fixed split (`split_cells`) stays in the code for quick
 debugging runs only and is never reported.
+
+### A3, 2026-12-04: label boxes fixed, and an IoU 0.3 sensitivity check
+
+Logged before any detector is trained on the A1 set, and before any detection metric exists.
+
+**Bug fixed.** `bbox_yolo` ignored gprMax's Ricker delay (peak at sqrt(2)/f, 1.77 ns at 800 MHz)
+and used the centre depth instead of the target's top. On the first 15 cells the box held a
+median 11% of a void's scattered energy and ended before the echo began. The fixed box is still
+geometry only: top echo time, limb time at one depth of offset, the target base at host velocity,
+and the source delay. So every sweep value of a cell gets the identical box and labels never
+carry eps. After the fix (800 MHz, dry sand, the 15 cells merged so far) the box holds a median
+74% of void energy, 74% for r > 0 and 70% for r < 0. Audit: `src/data/audit_label_boxes.py`,
+`results/tables/label_box_audit_a1_full.csv`.
+
+**Residual, and what I do about it.** On the r < 0 side the target's slow interior and lens
+focusing push the base echo later as |r| grows. At r = -0.30 the late edge of 90% of the energy
+runs up to 0.8 ns past the box. That's physics, not a label bug. But an IoU 0.5 match could
+penalise bone for a taller response instead of for its polarity. So:
+
+- Primary metric unchanged: AP at IoU 0.5 with the geometric box.
+- **Pre-registered sensitivity check:** every H1a and H1b result is also computed at IoU 0.3
+  (`ap50(..., iou_thr=0.3)`). If a result is supported at 0.5 but not at 0.3, or the other way
+  round, it's reported as box-sensitive and not counted as support. The audit is re-run on the
+  full set and reported with the results.
+
+**What did not change:** everything else in sections 1 to 6, A1 and A2.
