@@ -724,6 +724,11 @@ cross-validation over cells, so all 32 cells per host take a turn as test and th
 over 64 cells instead of 10. That changes the analysis plan, so it goes in the experiment_03 log
 as a dated amendment before any detector is trained, not after.
 
+Done 2026-12-04 as amendment A2. The folds are `results/tables/a1_full_folds.csv`, 16 cells each,
+balanced over host and frequency. The fixed split table is gone from `results/`, so nobody reports
+from it by accident. (Also on 2026-12-04: the full-set run stopped at 131 of 800 when the session
+running it ended, and I restarted it. The runner skips merged B-scans, so nothing was lost.)
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.

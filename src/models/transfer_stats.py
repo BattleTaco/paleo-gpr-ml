@@ -16,6 +16,13 @@ What is here and why:
   reading).
 - ``sign_test_one_sided``: H1d.
 
+With grouped 5-fold CV (amendment A2), each seed's "run" is the pooled out-of-fold predictions:
+every cell's images scored by the model of the round that held that cell out. The cell
+bootstrap then covers all cells. It treats the 5 fold models of a seed as one detector, so the
+interval covers test-cell sampling and seed variation, not variation between fold models on
+the same cell, which CV cannot separate. This is the usual reading of pooled CV and is stated as
+such in experiment_03.
+
 Nothing here reads results or sets thresholds beyond what experiment_03 fixed: 0.10 for H1a and
 H1b, 10,000 resamples, 95% intervals, b- <= 0.25 b+ for "sharp".
 """

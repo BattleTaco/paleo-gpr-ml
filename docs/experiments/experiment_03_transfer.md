@@ -375,3 +375,35 @@ Made after the results they act on, so logged as deviations. Full reasoning and 
 
 **What did not change:** sections 1, 2 and 4 to 6, every threshold of checks 1 to 3, and the
 decision rules for H1a to H1d.
+
+### A2, 2026-12-04: grouped 5-fold cross-validation over geometry cells
+
+Logged before any detector is trained on the A1 set, and before any detection metric exists.
+
+**Change to section 6.** The synthetic conditions are evaluated by grouped 5-fold
+cross-validation over geometry cells instead of one fixed train / val / test split.
+
+- Folds are stratified by host and frequency, seed 42 (`fold_cells` in
+  `src/data/build_synthetic_splits.py`). The table is `results/tables/a1_full_folds.csv`: 16 cells
+  per fold, 6 or 7 per host at 800 MHz and 1 or 2 at 400 MHz.
+- Round f tests fold f, uses fold f + 1 for validation and early stopping, and trains on the other
+  three. All 10 sweep values of a cell stay in the same fold, as before.
+- Each training seed gives one detector per round. Its out-of-fold predictions are pooled, so
+  every cell is scored exactly once per seed by a model that never saw that geometry.
+- The 95% CI is the cell-cluster bootstrap over all 80 cells (64 at 800 MHz), 10,000 resamples,
+  averaged over >= 5 seeds per draw, with paired draws for differences
+  (`src/models/transfer_stats.py`). Read it as covering test-cell sampling and seed variation.
+  It does not separate variation between the fold models of one seed.
+
+**Why.** The bootstrap unit has to be the cell, because one cell's images are paired across r.
+A fixed 70 / 15 / 15 split leaves 5 test cells per host at 800 MHz, 10 in all for the polarity
+condition. An interval over 10 clusters is too wide to test a 0.10 effect honestly, and it
+would rest on which 10 geometries happened to be drawn. CV uses every cell as a test cell.
+
+**Cost.** Five times the training runs per condition and seed. At pilot image sizes that's
+hours on the 5090, not days.
+
+**What did not change:** the metrics, the 0.10 and 0.05 thresholds, >= 5 seeds, 10,000 resamples,
+the H1a to H1d decision rules, the H1b "sharp" reading, and H1d's sign test on real data (the
+real set is not part of the CV). The fixed split (`split_cells`) stays in the code for quick
+debugging runs only and is never reported.
