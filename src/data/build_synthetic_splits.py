@@ -9,10 +9,16 @@ The split is stratified by (host, frequency), so each split has both hosts and b
 in proportion. It is deterministic in the seed and depends only on the cell ids, so it can be
 built from the manifest before a single B-scan exists.
 
+Amendment A2 (2026-12-04, experiment_03 section 11): the analysis uses grouped 5-fold
+cross-validation over cells instead of one fixed split. Each round tests one fold, validates on
+the next and trains on the other three, so every cell is a test cell exactly once and the cell
+bootstrap runs over all 80 cells instead of 12. ``split_cells`` (the fixed split) stays for
+quick runs only.
+
 Usage:
     python -m src.data.build_synthetic_splits \
         --manifest data/processed/synthetic/a1_full/manifest.csv \
-        --out results/tables/a1_full_splits.csv
+        --out results/tables/a1_full_folds.csv
 """
 
 from __future__ import annotations
@@ -56,6 +62,36 @@ def split_cells(
     return out
 
 
+def fold_cells(rows: list[dict], k: int = 5, seed: int = 42) -> dict[str, int]:
+    """Map scene_id -> fold in 0..k-1, stratified by (host_name, freq_mhz). Amendment A2.
+
+    Within each stratum the cells are shuffled and dealt round-robin, so fold sizes differ by at
+    most one per stratum and every fold holds both hosts and both frequencies when the stratum
+    has at least k cells. The 400 MHz strata (8 cells per host) give 1 or 2 cells per fold.
+    """
+    strata: dict[tuple[str, float], set[str]] = defaultdict(set)
+    for r in rows:
+        strata[(r["host_name"], float(r["freq_mhz"]))].add(r["scene_id"])
+    rng = random.Random(seed)
+    out: dict[str, int] = {}
+    offset = 0
+    for key in sorted(strata):
+        cells = sorted(strata[key])
+        rng.shuffle(cells)
+        for i, c in enumerate(cells):
+            out[c] = (i + offset) % k
+        offset += len(cells)  # rotate so small strata don't all start at fold 0
+    return out
+
+
+def fold_split(folds: dict[str, int], test_fold: int, k: int = 5) -> dict[str, str]:
+    """Train / val / test for one CV round: test = test_fold, val = the next fold, train = rest."""
+    val_fold = (test_fold + 1) % k
+    return {
+        c: "test" if f == test_fold else "val" if f == val_fold else "train" for c, f in folds.items()
+    }
+
+
 def split_rows(rows: list[dict], cell_split: dict[str, str]) -> list[dict]:
     """One row per model: scene_id, target_type, r_target, host, freq, split."""
     return [
@@ -84,10 +120,28 @@ def main() -> None:
     p.add_argument("--manifest", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--folds", type=int, default=5, help="grouped k-fold CV over cells (A2); 0 = fixed split")
     a = p.parse_args()
     rows = list(csv.DictReader(a.manifest.open()))
-    out_rows = split_rows(rows, split_cells(rows, seed=a.seed))
     a.out.parent.mkdir(parents=True, exist_ok=True)
+    if a.folds:
+        folds = fold_cells(rows, k=a.folds, seed=a.seed)
+        cells = sorted(folds)
+        host = {r["scene_id"]: (r["host_name"], r["freq_mhz"]) for r in rows}
+        with a.out.open("w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["scene_id", "host_name", "freq_mhz", "fold"])
+            for c in cells:
+                w.writerow([c, *host[c], folds[c]])
+        for f in range(a.folds):
+            n = defaultdict(int)
+            for c, ff in folds.items():
+                if ff == f:
+                    n[host[c]] += 1
+            print(f"fold {f}: " + ", ".join(f"{h} {float(q):.0f} MHz {v}" for (h, q), v in sorted(n.items())))
+        print(f"wrote {len(cells)} cells -> {a.out}")
+        return
+    out_rows = split_rows(rows, split_cells(rows, seed=a.seed))
     with a.out.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(out_rows[0]))
         w.writeheader()

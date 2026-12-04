@@ -164,6 +164,30 @@ def test_splits_keep_cells_whole_and_cover_every_condition():
     assert split_cells(rows, seed=42) == cs  # deterministic
 
 
+def test_folds_cover_every_cell_once_and_balance_strata():
+    from collections import Counter
+
+    from src.data.build_synthetic_splits import fold_cells, fold_split
+
+    rows = _manifest()
+    folds = fold_cells(rows, k=5, seed=42)
+    assert len(folds) == 80 and set(folds.values()) == set(range(5))
+    strat = {r["scene_id"]: (r["host_name"], float(r["freq_mhz"])) for r in rows}
+    for key in set(strat.values()):
+        sizes = Counter(f for c, f in folds.items() if strat[c] == key)
+        assert max(sizes.values()) - min(sizes.values()) <= 1, key
+        if key[1] == 800.0:
+            assert set(sizes.values()) <= {6, 7}
+    # every cell is a test cell in exactly one round, never train and test in the same round
+    tests = Counter()
+    for f in range(5):
+        sp = fold_split(folds, f)
+        tests.update(c for c, s in sp.items() if s == "test")
+        assert {s for s in sp.values()} == {"train", "val", "test"}
+    assert set(tests.values()) == {1} and len(tests) == 80
+    assert fold_cells(rows, k=5, seed=42) == folds
+
+
 # ---------------------------------------------------------------------------------------------
 # Figure helpers
 # ---------------------------------------------------------------------------------------------
