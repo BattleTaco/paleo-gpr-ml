@@ -755,6 +755,31 @@ Lesson: audit labels against the data, not against the code that made them. The 
 passed because they checked that the box was valid and sensible, never that it covered the echo.
 There's now a regression test that does.
 
+## Training and analysis driver (2026-12-04)
+
+- `src/models/run_transfer_cv.py` trains YOLOv8n per condition, fold and seed, then scores every
+  test-fold image of every target type. One void-trained run covers C0a, C1 (the whole r curve),
+  C2 (the mirror pairs) and Cnull. The conditions are `void`, `rm020` (C0b/C3a ceiling) and
+  `void_flip` (C3b: void plus every void image sign-flipped, which on the signed map is
+  255 - pixel). Augmentation is geometry-safe only: left-right flip yes, up-down no (time runs
+  down), no colour jitter or mosaic, since those would change what an amplitude means.
+- `src/models/analyze_transfer.py` pools each seed's five folds and computes everything at IoU
+  0.5 and 0.3. That's the void-trained AP curve per host and r, H1a at r = -0.20, H1b's pooled
+  mirror D plus the per-host "sharp" fit, H1c's recovery ratio with a CI, and Cnull false
+  positives. A result is "supported" only if it holds at both thresholds (A3).
+- Tests feed it fake predictions with a known answer. In a world where polarity matters, H1a, H1b
+  and H1c come out supported. In a world where only |r| matters, H1b does not.
+
+Smoke run on the 17 cells processed so far (2 folds, 2 seeds, 5 epochs, GPU): it runs end to end,
+about 10 s per model. I deleted the tables it wrote so nothing gets reported from a 5-epoch run.
+The full grid (3 conditions x 5 folds x 5 seeds = 75 models at 100 epochs) is roughly an hour on
+the 5090.
+
+Caveats I know about: the void-trained detector sees only one void image per training cell
+(about 48 per round), which is what A1 fixed, and it's small. Ultralytics also applies
+albumentations by default (blur, CLAHE, to-gray, each at p = 0.01). CLAHE does touch contrast. At
+1% I'm leaving it, but it's written down here.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.
