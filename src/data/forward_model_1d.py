@@ -4,7 +4,7 @@ Why this exists
 ---------------
 Before I generate hundreds of gprMax (FDTD) B-scans of fossil-like targets, I want to be
 sure I actually understand the physics the papers describe. That means the polarity-triplet
-signature of buried bone from Peredo et al. (2024) and the dielectric contrasts I plan to
+signature of buried bone from Schettino et al. (2024) and the dielectric contrasts I plan to
 bake into the synthetic data. FDTD is the real thing but it is heavy. A 1D convolutional
 model runs in milliseconds and lets me check the core idea first.
 
@@ -28,12 +28,12 @@ What I'm checking
 1. A high-permittivity target (bone) and a low-permittivity target (air-filled cavity)
    reflect with opposite polarity. This matters, because our real dataset's anomalies are
    cavities, so to a detector bone is the polarity-flipped version of a cavity.
-2. A bone layer produces the positive-negative-positive triplet Peredo describes. How
+2. A bone layer produces the positive-negative-positive triplet Schettino describes. How
    strongly it shows up depends on layer thickness versus wavelength (tuning).
 
 Dielectric values (from the reading notes):
-    Fossilized/mineralized bone : eps ~ 7-12   (Peredo et al. 2024)
-    Dry sand / sediment         : eps ~ 3-5    (Peredo et al. 2024)
+    Fossilized/mineralized bone : eps ~ 7-12   (Schettino et al. 2024)
+    Dry sand / sediment         : eps ~ 3-5    (Schettino et al. 2024)
     Limestone matrix            : eps ~ 4-8    (generic range, no source in my notes. Garilli
                                                 et al. 2023 give no eps, but their hyperbola
                                                 velocities, 9.77-11.20 cm/ns, imply ~7.2-9.4)
@@ -83,7 +83,7 @@ def ricker_wavelet(center_freq_mhz: float, dt_ns: float, length_ns: float) -> np
     Parameters
     ----------
     center_freq_mhz:
-        Center frequency in MHz (e.g. 400 for Peredo's antenna, 2000 for Garilli).
+        Center frequency in MHz (e.g. 400 for Schettino's antenna, 2000 for Garilli).
     dt_ns:
         Sample interval in nanoseconds.
     length_ns:

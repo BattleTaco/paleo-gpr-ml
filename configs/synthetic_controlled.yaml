@@ -33,7 +33,7 @@ target:
   # model per r (r = 0 is written as "null"). Named points: porous bone r = +0.20, null r = 0,
   # mineralized bone r = -0.20. Delete sweep_r to get the old pilot's 4 fixed types back.
   sweep_r: [0.30, 0.20, 0.10, 0.05, 0.0, -0.05, -0.10, -0.20, -0.30]
-  bone_eps: 9.0          # pilot only (used when sweep_r is absent): mid of Peredo's 7-12 range
+  bone_eps: 9.0          # pilot only (used when sweep_r is absent): mid of Schettino's 7-12 range
   void_eps: 1.0
   radius_m: 0.05         # 10 cm diameter idealized cross-section (cylinder)
   host_sigma_s_m: 0.005  # mild ground loss; same for all target types

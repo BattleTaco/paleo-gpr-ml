@@ -38,7 +38,7 @@
 
 - [x] **Specimen photo track: env + foundation models** (2026-12-03, `docs/notes/13_specimen_photo_setup.md`, `src/vision/foundation_check.py`). Repo `.venv` with stable torch 2.14.1+cu130 on the 5090 (nightly no longer needed). SAM 2 (sam2.1-hiera-large) and DINOv2-large load and run: 0.036 s per SAM mask, ~690 DINOv2 images/s, 1.6 GB VRAM. Suite 34/34. Photos not in the repo yet, they go in `data/raw/specimen_photos/` (gitignored).
 - [x] **GBIF specimen photo pilot pipeline** (2026-12-03, `docs/notes/14_gbif_pilot_pipeline.md`, `configs/gbif_pilot.yaml`, `src/data/download_gbif_specimens.py`, `src/vision/filter_photo_type.py`, `src/vision/segment_specimens.py`, `src/vision/embed_specimens.py`). CC0 fossil photos from GBIF, 15 classes x 250, spread over 11 to 17 museums per class with a 50% cap. SigLIP 2 filter drops NHMUK register scans and label cards. Grounding DINO box prompt cut tiny SAM masks from 11 to 2 of 49 on the test run. Full pilot download in progress.
-- [x] **gprMax running on the 5090, pilot simulated, fidelity check run (did not pass)** (2026-12-03, `docs/notes/15_gprmax_on_5090.md`, `src/data/run_gprmax_models.py`, `src/data/check_gprmax_fidelity.py`, `results/figures/gprmax_fidelity_*.png`, `results/tables/gprmax_fidelity.csv`). gprMax 4.0.2 from a PyPI wheel into the repo `.venv`, GPU via OpenCL (pycuda can't build here: no MSVC, no CUDA toolkit, no admin). GPU matches CPU to ~6e-6, but on the 2D pilot grid the CPU is ~4x faster per B-scan (GPU wins past ~0.4M cells: 4x at 1.6M, 11x in 3D). 32 pilot B-scans simulated, merged, converted to images + YOLO labels (16 s per B-scan effective). Fidelity: 800 MHz cells pass polarity (bone vs void ~-0.98) and control magnitude (anti/bone 0.94-1.00); 400 MHz fails (10 cm target below tuning thickness); hyperbola velocity fit biased +10-17% (simulator velocity itself checks out within ~3%). **Peredo's + - + triplet is a low-eps porous-bone signature**, the opposite of my `bone` class. Suite 39/39.
+- [x] **gprMax running on the 5090, pilot simulated, fidelity check run (did not pass)** (2026-12-03, `docs/notes/15_gprmax_on_5090.md`, `src/data/run_gprmax_models.py`, `src/data/check_gprmax_fidelity.py`, `results/figures/gprmax_fidelity_*.png`, `results/tables/gprmax_fidelity.csv`). gprMax 4.0.2 from a PyPI wheel into the repo `.venv`, GPU via OpenCL (pycuda can't build here: no MSVC, no CUDA toolkit, no admin). GPU matches CPU to ~6e-6, but on the 2D pilot grid the CPU is ~4x faster per B-scan (GPU wins past ~0.4M cells: 4x at 1.6M, 11x in 3D). 32 pilot B-scans simulated, merged, converted to images + YOLO labels (16 s per B-scan effective). Fidelity: 800 MHz cells pass polarity (bone vs void ~-0.98) and control magnitude (anti/bone 0.94-1.00); 400 MHz fails (10 cm target below tuning thickness); hyperbola velocity fit biased +10-17% (simulator velocity itself checks out within ~3%). **Schettino's + - + triplet is a low-eps porous-bone signature**, the opposite of my `bone` class. Suite 39/39.
 
 ### Key results so far
 - Classification is trivially easy on this dataset (99.5%). Not the interesting problem.
@@ -55,7 +55,7 @@
 
 > **2026-12-03, gate before anything else (note 15):** the fidelity check did not pass, so no
 > synthetic B-scan gets used for training yet. In order:
-> 1. ~~Decide how to amend H1 for the Peredo finding.~~ Done 2026-12-03: amendment A1 (experiment_03
+> 1. ~~Decide how to amend H1 for the Schettino finding.~~ Done 2026-12-03: amendment A1 (experiment_03
 >    section 11, note 09). Bone becomes a sweep of r relative to each host (porous +0.20, null, mineralized
 >    -0.20), limestone 6 -> 8.4 from Garilli's velocities, 10 values x 2 hosts x 40 cells =
 >    800 B-scans (~3.6 h CPU). Sweep support in
@@ -66,11 +66,17 @@
 > 2. Decide what to do with 400 MHz on 10 cm targets: bigger targets, or report it as the tuning regime.
 > 3. Replace the limb-picking hyperbola fit (cross-correlation picks or a migration velocity scan).
 > 4. ~~Fix the Sicily citation everywhere: first author is V. Garilli, not Catanzariti.~~ Done 2026-12-03.
-> 5. Peredo re-run at A1 values: all bone-alone and porous variants give the expected signs, but
+> 5. Schettino re-run at A1 values: all bone-alone and porous variants give the expected signs, but
 >    eps 15 on the Mn layer gives - - + - instead of - + -. Decide whether the high-eps Mn variants
 >    are part of the A1 criterion, and whether - + - is even the right expectation for them (two
->    eps increases in a row read - - +). Until then `peredo_pass` is false.
-> 6. Re-run `check_gprmax_fidelity.py`. If it passes, generate the full set (about 80 min at pilot
+>    eps increases in a row read - - +). Until then `schettino_pass` is false.
+> 6. Work through the prioritized change list at the end of
+>    `docs/research/gpr_readout_and_transfer/report.md` (2026-12-03 literature sweep): known-sign flat
+>    references and a phase-based polarity estimator with an "undetermined" band for 400 MHz, an
+>    onset (AIC) picker, same-phase picks + fixed t0 + a migration-focus velocity scan for item 3,
+>    a 1 mm rerun of the Mn-layer cases (2 mm is under the lambda/10 rule at eps 65, likely why
+>    item 5 fails), and an exact-series 2D cylinder check.
+> 7. Re-run `check_gprmax_fidelity.py`. If it passes, generate the full set (about 80 min at pilot
 >    geometry on CPU, about 10 h for deeper scenes with CPU and GPU together, sizes in note 15).
 
 > **2026-06-10 reframe:** The thesis is now the falsifiable hypothesis **H1** in
@@ -92,7 +98,7 @@ Pre-registered in **`docs/experiments/experiment_03_transfer.md`**: the train x 
 
 | Parameter | Values |
 |---|---|
-| Bone permittivity | 7-12 (from Peredo et al. 2024) |
+| Bone permittivity | 7-12 (from Schettino et al. 2024) |
 | Sediment permittivity | 3-5 (dry sand), 10-25 (wet) |
 | Target shapes | Elliptical bone fragment, bone cluster, articulated skeleton approx |
 | Depths | 0.3-1.5 m |
@@ -107,7 +113,7 @@ Pre-registered in **`docs/experiments/experiment_03_transfer.md`**: the train x 
 4. Create `src/data/process_gprmax_output.py`, convert gprMax HDF5 output to 224x224 JPEG images matching my real data format. Generate corresponding YOLO annotation files from known target positions.
 5. **Validation checks before training**:
    - Visual plausibility: do synthetic B-scans look like real GPR data?
-   - Polarity triplet: verify bone targets produce the positive-negative-positive pattern from Peredo et al. (2026-12-03: that triplet belongs to low-eps bone, see note 15)
+   - Polarity triplet: verify bone targets produce the positive-negative-positive pattern from Schettino et al. (2026-12-03: that triplet belongs to low-eps bone, see note 15)
    - Hyperbola shape: compare synthetic bone hyperbolas with real utility hyperbolas
    - Add realistic noise to synthetic data
 6. Create `notebooks/05_synthetic_data_exploration.ipynb`, visualize and validate the synthetic data, compare with real data side by side.

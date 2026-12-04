@@ -129,7 +129,7 @@ Grad-CAM on the trained ResNet18 to see what spatial regions drive predictions
 ### What I learned
 
 - **The intersection of ML + GPR + fossils is genuinely empty.** Archaeological GPR detection with ML exists. Fossil detection with GPR exists (physics-based). Nobody has combined ML + GPR for fossil detection. This is the gap I'm filling.
-- **Fossilized bone produces a positive-negative-positive polarity triplet** in GPR traces (Peredo et al.). Permittivity of mineralized bone is ~7-12 vs. ~3-5 for dry sediment. This contrast is detectable.
+- **Fossilized bone produces a positive-negative-positive polarity triplet** in GPR traces (Schettino et al.). Permittivity of mineralized bone is ~7-12 vs. ~3-5 for dry sediment. This contrast is detectable.
 - **Hyperbolic signatures from bones look similar to utility hyperbolas.** The Sicily paper shows dinosaur bones producing diffraction hyperbolas that are geometrically similar to what pipes produce. This means my infrastructure GPR model might partially transfer.
 - **gprMax synthetic data is standard practice** in GPR ML research. Multiple groups use it to supplement scarce real data. This validates my planned synthetic data pipeline.
 - **Minimal annotations can work** if the architecture and augmentation are right. Knutsen achieved 0.96 Dice with only 18 annotated CT slices using UNet + EfficientNet-V2 + heavy augmentation.
@@ -139,7 +139,7 @@ Grad-CAM on the trained ResNet18 to see what spatial regions drive predictions
 
 - My research contribution is clear: first ML-based fossil detection from GPR data, bridging infrastructure GPR training data to paleontological targets via synthetic data.
 - Should compare YOLO with Faster R-CNN for detection (both used in GPR literature).
-- Synthetic data pipeline with gprMax should use dielectric values from Peredo et al. and reproduce the polarity triplet signature.
+- Synthetic data pipeline with gprMax should use dielectric values from Schettino et al. and reproduce the polarity triplet signature.
 - Include Hilbert transform / instantaneous amplitude as an input feature (already implemented, validated by Sicily paper).
 - Use Dice and IoU for evaluation if I do segmentation, not pixel accuracy.
 - Consider iterative annotation workflow from Knutsen for scaling up GPR annotations.

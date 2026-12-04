@@ -8,10 +8,10 @@
 
 ## What I set out to do
 
-Before I spend real compute generating FDTD (gprMax) B-scans of fossil-like targets, I wanted to confirm I actually understand the physics my papers describe, not just take Peredo's "polarity triplet" on faith. A full FDTD sim is heavy; a 1D convolutional forward model runs in milliseconds and lets me check the core reflection behaviour first. This is a de-risking step: if my mental model of the physics is wrong, I'd rather find out now than after 475 simulations.
+Before I spend real compute generating FDTD (gprMax) B-scans of fossil-like targets, I wanted to confirm I actually understand the physics my papers describe, not just take Schettino's "polarity triplet" on faith. A full FDTD sim is heavy; a 1D convolutional forward model runs in milliseconds and lets me check the core reflection behaviour first. This is a de-risking step: if my mental model of the physics is wrong, I'd rather find out now than after 475 simulations.
 
 Concretely, three questions:
-1. Does a buried bone produce the kind of reflection signature Peredo et al. (2024) describe?
+1. Does a buried bone produce the kind of reflection signature Schettino et al. (2024) describe?
 2. Are bone (high permittivity) and an air cavity (low permittivity) **polarity-inverted**? This matters a lot for me, my real dataset's anomalies are *cavities*, not bone.
 3. How does the signature change with depth?
 

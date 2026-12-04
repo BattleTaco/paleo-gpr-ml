@@ -119,5 +119,5 @@ gprMax scene generation is the expensive step and is driven by
 
 The infrastructure dataset is the published Morocco utilities/voids/intact set
 (2,239 images, Bestagini / El Mahdaoui et al., *Data in Brief*). Bone permittivity
-range follows Peredo et al. Full literature matrix in
+range follows Schettino et al. Full literature matrix in
 `docs/reference/literature_matrix.md`.
