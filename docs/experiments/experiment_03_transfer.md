@@ -472,3 +472,18 @@ for a polarity-tuned reader, and it's what a learned void detector gets compared
 
 **What did not change:** the primary metric, the thresholds, seeds, resamples, CV (A2) and the
 decision rules.
+
+### D4, 2026-12-04: a windowing bug in the gate readout, fixed before any training
+
+The full A1 set failed the gate on 4 of 64 gated cells, all one geometry (limestone, depth
+0.13 m, radius 0.05 m, every x), all on the rm030 variant. The cause was the readout, not the
+simulation. The record ends while a strong multiple is still arriving, the Hilbert envelope
+wrapped it to t = 0, and the forward half-amplitude search picked sample 0, so the top-echo
+window held empty trace (correlation 0.0, sign abstain).
+
+`_first_window` in `src/data/check_gprmax_fidelity.py` now zero-pads before the Hilbert transform
+and walks back from the chosen peak to its half-amplitude point. Thresholds and gate rules are
+unchanged. Every row of the sweep table was diffed against the pre-fix run: the 4 bug rows changed
+(correlation 0.0 to -0.976, sign abstain to -1, amplitude in line with the mirror pair), 16 rows
+moved in the fourth decimal, and no sign or verdict changed elsewhere. The gate then passed. No
+detector had been trained, so nothing downstream saw the old readout. Details in note 15.

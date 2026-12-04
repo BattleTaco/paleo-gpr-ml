@@ -814,6 +814,43 @@ The bigger point for the paper: polarity isn't the only thing that changes acros
 dense targets the strongest echo moves from the top to the base. A learned detector could fail on
 bone for either reason, and A4 plus the label audit are how I keep the two apart.
 
+## The full set failed the gate, and why it was the ruler (2026-12-04)
+
+All 800 B-scans finished at 12:32. The gate said no. Kinematics, the 1D check and the pair
+ratios on 60 of 64 cells were fine. The failures were four cells with one geometry: limestone,
+depth 0.13 m, radius 0.05 m, at all four x positions. In every one, a single variant broke:
+rm030, the densest target (eps 29). Correlation with the void was exactly 0.0, the sign
+abstained and the top amplitude was 87 where its mirror said about 165.
+
+An exact zero is a measurement smell, so I looked at the trace before touching anything. The
+physics was fine. The top echo sits at 3.4 ns with the right sign, and the thin-bed arc reading
+said −1 all along. What broke was the window. The record ends at 12 ns while a strong multiple
+off the focused base is still arriving. The Hilbert transform treats the trace as periodic, so
+that cut-off energy wraps around to t = 0. There the envelope was 86.9, a hair above half the
+top echo (166 / 2 = 83). The half-amplitude pick searched forward from sample 0, stopped
+there, and the "top echo" window was 1.25 ns of empty trace.
+
+Two changes to `_first_window`, both about the ruler and not the gate:
+
+1. The envelope is taken on a zero-padded trace (`hilbert(trace, N=2n)`), so nothing wraps.
+2. The half-amplitude point is found by walking back from the chosen peak, not forward from the
+   start of the record.
+
+A regression test builds the same situation (top echo, a stronger base echo, a multiple cut off
+at the end of the record). With only the walk-back, the strongest wrap still picked sample 0.
+Both together pick the top.
+
+Because I changed a gate measurement after seeing the gate fail, I diffed every row of the
+sweep table against the pre-fix run. Of 720 rows, the four bug rows changed: correlation 0.0 to
+−0.976, amplitude 87 to 166, sign abstain to −1. Sixteen others moved in the fourth decimal
+(a one-sample window shift from the padding), with no sign or verdict change anywhere. With
+that, the gate passes on the full set: signs and pairs at 800 MHz, kinematics from the
+full-space control, and the 1D check. No training had run, so nothing downstream saw the old
+numbers.
+
+Worth keeping in mind for the real data: any time window that cuts through a strong late echo
+will do this to a Hilbert envelope. Pad first.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.

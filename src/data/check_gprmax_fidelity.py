@@ -394,14 +394,20 @@ def _first_window(trace: np.ndarray, dt: float, freq_mhz: float) -> tuple[int, i
     the global max then skipped the top and read the base (found on the A1 sweep, note 15).
     """
     period = int(round(1.0 / (freq_mhz * 1e6) / dt))
-    env = np.abs(hilbert(trace))
+    env = np.abs(hilbert(trace, N=2 * trace.size))[: trace.size]  # padded: no wrap-around
     thr = FIRST_PEAK_REL * env.max()
     peak = int(np.argmax(env))
     for i in range(1, env.size - 1):
         if env[i] >= thr and env[i] >= env[i - 1] and env[i] > env[i + 1]:
             peak = i
             break
-    i0 = int(np.argmax(env[: peak + 1] >= 0.5 * env[peak]))
+    # Walk back from the peak to its own half-amplitude point. Searching forward from sample 0
+    # instead broke on the full A1 set: the record ends while a strong multiple is still arriving,
+    # the Hilbert transform wraps that energy round to t = 0, and the wrapped envelope there was
+    # above half the top echo, so the window landed on empty trace (note 15, 2026-12-04).
+    i0 = peak
+    while i0 > 0 and env[i0 - 1] >= 0.5 * env[peak]:
+        i0 -= 1
     return max(i0 - period // 2, 0), min(i0 + period, trace.size)
 
 
