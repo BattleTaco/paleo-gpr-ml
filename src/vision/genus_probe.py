@@ -11,8 +11,9 @@ Definitions are experiment 07 sections 1 and 2:
 - P1_class: the same on the same photos, grouped by class instead of genus; a museum counts in a
   class if it has at least 20 specimen groups there.
 - M2: P1_class - P1_genus, with one draw of group weights (strata genus and museum) for both.
-- G_genus: experiment 04's A_in - A_out with genus as the label; museums held out if they have
-  at least 50 analysis photos across at least 3 eligible genera.
+- G_genus: experiment 04's A_in - A_out with genus as the label, museum strata. A_in is 5-fold
+  CV on the analysis set; A_out trains on every analysis photo outside the held-out museum and
+  scores museums with at least 50 analysis photos across at least 3 eligible genera.
 
 Writes results/experiment_07/<backbone>.json and M4.json. --explore-normalised (exploratory,
 added after the result) writes explore_normalised.json.
@@ -111,36 +112,41 @@ def analyse(x, cls, gen, inst, groups, n_boot: int = N_BOOT, chunk: int = CHUNK)
     c_preds = museum_preds(x, inst, groups, c_cells)
     ones = np.ones(len(gen))
 
+    # M3: A_in is 5-fold CV on the whole analysis set; A_out trains on every analysis photo
+    # outside the held-out museum (LACM included) and scores only the held-out museums' photos
     museums = sorted(m for m in set(inst) if (inst == m).sum() >= MIN_HELDOUT_PHOTOS
                      and len(set(gen[inst == m])) >= MIN_HELDOUT_GENERA)
     ins = [oof_predict(x, gen, groups, s, "logreg") for s in FOLD_SEEDS]
-    keep_out = np.isin(inst, museums)
-    out, scored = lomo_predict(x[keep_out], gen[keep_out], inst[keep_out], museums, "logreg")
+    out, scored = lomo_predict(x, gen, inst, museums, "logreg")
     c_in = [p == gen for p in ins]
-    c_out = out == gen[keep_out]
+    c_out = out == gen
 
-    rng = np.random.default_rng(BOOT_SEED)
+    # section 5 strata: genus and museum for P1_genus and the paired M2 difference; class and
+    # museum for P1_class's own CI; museum for A_in and A_out. Separate generators, same seed.
+    rng, rng_c, rng_m = (np.random.default_rng(BOOT_SEED) for _ in range(3))
     strata = np.char.add(np.char.add(gen.astype(str), "|"), inst.astype(str))
-    b_g, b_c, b_in, b_out = [], [], [], []
+    strata_c = np.char.add(np.char.add(cls.astype(str), "|"), inst.astype(str))
+    b_g, b_c, b_c_own, b_in, b_out = [], [], [], [], []
     for start in range(0, n_boot, chunk):
-        w = group_weights(rng, min(chunk, n_boot - start), strata, groups)
+        b = min(chunk, n_boot - start)
+        w = group_weights(rng, b, strata, groups)
         b_g.append(p1_stat(w, inst, g_cells, g_preds))
         b_c.append(p1_stat(w, inst, c_cells, c_preds))
-        b_in.append(np.mean([balanced_acc(w, gen, c) for c in c_in], axis=0))
-        b_out.append(a_out_from(w[:, keep_out], gen[keep_out], inst[keep_out], c_out, scored,
-                                museums)[0])
-    b_g, b_c = np.concatenate(b_g), np.concatenate(b_c)
+        b_c_own.append(p1_stat(group_weights(rng_c, b, strata_c, groups), inst, c_cells, c_preds))
+        wm = group_weights(rng_m, b, inst, groups)
+        b_in.append(np.mean([balanced_acc(wm, gen, c) for c in c_in], axis=0))
+        b_out.append(a_out_from(wm, gen, inst, c_out, scored, museums)[0])
+    b_g, b_c, b_c_own = np.concatenate(b_g), np.concatenate(b_c), np.concatenate(b_c_own)
     b_in, b_out = np.concatenate(b_in), np.concatenate(b_out)
 
     p1g, p1c = float(p1_stat(ones, inst, g_cells, g_preds)), float(
         p1_stat(ones, inst, c_cells, c_preds))
     a_in = float(np.mean([balanced_acc(ones, gen, c) for c in c_in]))
-    a_out, per = a_out_from(np.ones(keep_out.sum()), gen[keep_out], inst[keep_out], c_out,
-                            scored, museums)
+    a_out, per = a_out_from(ones, gen, inst, c_out, scored, museums)
     res["museums_held_out"] = museums
     res["M1"] = {"P1_genus": p1g, "ci": ci(b_g), "n_genera": len(g_cells),
                  "verdict": verdict(p1g, ci(b_g)[0], M1_SUPPORT, M1_REFUTE)}
-    res["M2"] = {"P1_class": p1c, "P1_class_ci": ci(b_c), "n_classes": len(c_cells),
+    res["M2"] = {"P1_class": p1c, "P1_class_ci": ci(b_c_own), "n_classes": len(c_cells),
                  "diff": p1c - p1g, "ci": ci(b_c - b_g),
                  "verdict": m2_verdict(p1c - p1g, ci(b_c - b_g)[0])}
     g = a_in - float(a_out)
@@ -148,24 +154,27 @@ def analyse(x, cls, gen, inst, groups, n_boot: int = N_BOOT, chunk: int = CHUNK)
                  "G_genus": g, "ci": ci(b_in - b_out),
                  "verdict": verdict(g, ci(b_in - b_out)[0], M3_SUPPORT, M3_REFUTE),
                  "A_out_per_museum": {m: float(v) for m, v in per.items()},
-                 "chance_in": 1 / len(set(gen))}
+                 "chance_in": 1 / len(set(gen)), "scored_photos_out": int(scored.sum()),
+                 "held_out_photos": int(np.isin(inst, museums).sum())}
     # exploratory, labelled: per genus and per class museum excess (fold-seed mean)
     res["exploratory"] = {
         "P1_genus_per_genus": {n: float(p1_stat(ones, inst, [c], [[p[j]] for p in g_preds]))
                                for j, c in enumerate(g_cells) for n in [c[0]]},
         "P1_class_per_class": {n: float(p1_stat(ones, inst, [c], [[p[j]] for p in c_preds]))
                                for j, c in enumerate(c_cells) for n in [c[0]]},
-        "knn_G_genus": _knn_g(x, gen, inst, groups, museums, keep_out)}
+        "knn_G_genus": _g(x, gen, inst, groups, museums, "knn"),
+        # same photos, same held-out museums, class as the label: is the genus gap bigger?
+        "G_class_same_photos": _g(x, cls, inst, groups, museums, "logreg")}
     return res
 
 
-def _knn_g(x, gen, inst, groups, museums, keep_out) -> float:
-    ins = [oof_predict(x, gen, groups, s, "knn") for s in FOLD_SEEDS]
-    out, scored = lomo_predict(x[keep_out], gen[keep_out], inst[keep_out], museums, "knn")
-    a_in = float(np.mean([balanced_acc(np.ones(len(gen)), gen, p == gen) for p in ins]))
-    a_out = a_out_from(np.ones(keep_out.sum()), gen[keep_out], inst[keep_out],
-                       out == gen[keep_out], scored, museums)[0]
-    return a_in - float(a_out)
+def _g(x, y, inst, groups, museums, kind) -> float:
+    """A_in - A_out for label y with probe kind, same rules as M3 (exploratory)."""
+    ins = [oof_predict(x, y, groups, s, kind) for s in FOLD_SEEDS]
+    out, scored = lomo_predict(x, y, inst, museums, kind)
+    ones = np.ones(len(y))
+    a_in = float(np.mean([balanced_acc(ones, y, p == y) for p in ins]))
+    return a_in - float(a_out_from(ones, y, inst, out == y, scored, museums)[0])
 
 
 def load(data: Path, backbone: str):

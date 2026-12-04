@@ -68,3 +68,17 @@ def test_verdicts():
     a = {"M1": {"verdict": "supported"}, "M3": {"verdict": "supported"}}
     b = {"M1": {"verdict": "supported"}, "M3": {"verdict": "inconclusive"}}
     assert m4_verdict(a, a) == "supported" and m4_verdict(a, b) == "refuted"
+
+
+def test_museum_not_held_out_still_trains_a_out():
+    # m4 has one eligible genus, so it isn't held out; a1 lives only at m1 and m4, so a1 at m1 is
+    # scorable only if m4 stays in the training set when m1 is held out
+    cells = {(c, g, m): 30 for c, g in (("A", "a2"), ("B", "b1"), ("B", "b2"))
+             for m in ("m1", "m2", "m3")}
+    cells[("A", "a1", "m1")] = 30
+    cells[("A", "a1", "m4")] = 30
+    x, cls, gen, inst, groups = make(cells, museum_shift=1.0)
+    r = analyse(x, cls, gen, inst, groups, n_boot=200, chunk=100)
+    assert r["museums_held_out"] == ["m1", "m2", "m3"]
+    assert r["M3"]["held_out_photos"] == 300
+    assert r["M3"]["scored_photos_out"] == 300
