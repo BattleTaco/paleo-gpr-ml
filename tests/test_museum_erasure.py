@@ -76,3 +76,28 @@ def test_verdicts():
     assert l2_verdict(0.005, 0.001, 0.03) == "refuted"
     assert l3_verdict([0.02, 0.01]) == "supported"
     assert l3_verdict([0.02, -0.01]) == "refuted"
+
+
+def test_load_frozen_rejects_changed_metadata(tmp_path, monkeypatch):
+    import hashlib
+
+    import pytest
+
+    import src.vision.museum_erasure as me
+
+    x = np.eye(3, dtype=np.float32)
+    monkeypatch.setitem(me.FROZEN, "fake", hashlib.sha256(x.tobytes()).hexdigest())
+    (tmp_path / "_groups").mkdir()
+    (tmp_path / "_emb").mkdir()
+    (tmp_path / "_groups" / "groups.csv").write_text(
+        "file,group,group_size,label,institution,md5,use\n"
+        "a.jpg,g0,1,A,M1,x,True\nb.jpg,g1,1,A,M2,x,True\nc.jpg,g2,1,B,M1,x,True\n",
+        encoding="utf-8")
+    fields = dict(files=np.array(["a.jpg", "b.jpg", "c.jpg"]), labels=np.array(["A", "A", "B"]),
+                  institutions=np.array(["M1", "M2", "M1"]), groups=np.array(["g0", "g1", "g2"]))
+    np.savez(tmp_path / "_emb" / "fake_full_probe.npz", x=x, **fields)
+    assert me.load_frozen(tmp_path, "fake")[0].shape == (3, 3)
+    np.savez(tmp_path / "_emb" / "fake_full_probe.npz", x=x,
+             **{**fields, "groups": np.array(["g0", "g0", "g2"])})
+    with pytest.raises(AssertionError, match="groups"):
+        me.load_frozen(tmp_path, "fake")

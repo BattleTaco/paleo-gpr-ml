@@ -4,7 +4,9 @@
 **Pre-registration**: `docs/experiments/experiment_06_museum_erasure.md` (code checks, result and
 the exploratory check are in its section 8 log)
 **Code**: `src/vision/museum_erasure.py`, output in `results/experiment_06/`, logs
-`results/logs/exp06_erasure.log` and `results/logs/exp06_knn_museum_explore.log`
+`results/logs/exp06_erasure.log`. The exploratory kNN check is
+`python -m src.vision.museum_erasure --data-dir ... --explore-knn`, output in
+`results/experiment_06/explore_knn_museum.json`
 
 ## Question
 
@@ -16,7 +18,8 @@ varies inside a class, and see whether the class probe then does better on a mus
 
 Same frozen experiment 04 vectors (hashes checked), same probe, folds and bootstrap. LEACE,
 written in numpy, fit on within-class residuals against the (class, museum) one-hot, so it
-removes museum-within-class directions and leaves class-mean directions alone. Refit on the
+targets museum-within-class directions. It does not guarantee that class-mean differences
+survive: where they overlap a museum direction, they go too. Refit on the
 training photos in every fold; the held-out museum never touches it. Control: the same number of
 random directions erased, five draws. Rank of the eraser: 51 to 57 per held-out museum, 62 to 66
 per A_in fold, out of 1024 (DINOv2) and 1152 (SigLIP 2) dimensions.
@@ -60,6 +63,14 @@ Class balanced accuracy, 95% CI over specimen groups. Chance 0.067 (A_in), 0.071
    0.298 on SigLIP 2. Linear erasure removed about a third to a half of what kNN can find, and the
    rest sits in the neighbourhood structure. The kNN class probe's A_out did not rise either
    (0.442 to 0.427 and 0.396 to 0.403).
+5. **No class gains much, and the losses are uneven.** Per-class recall on unseen museums, erased
+   minus raw: on DINOv2 Merostomata drops most (-0.152; 125 of its 198 photos are YPM, so the
+   museum and the class overlap heavily there), and only four classes gain at all, by
+   0.034 at most. On SigLIP 2 Gastropoda (-0.111), Trilobita (-0.083) and Elasmobranchii (-0.081)
+   drop most, while Echinoidea (+0.070), Cephalopoda and Anthozoa (+0.057) gain. The classes
+   don't line up across the two backbones, so I read these as noise around a small average
+   change, not as a class-specific effect. Exploratory, in
+   `results/experiment_06/<backbone>.json` under `per_class_recall_out`.
 
 ## Limits
 

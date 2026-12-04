@@ -171,5 +171,58 @@
       "USNM": 0.4765048031087351,
       "YPM": 0.4631776955688545
     }
+  },
+  "per_class_recall_out": {
+    "raw": {
+      "Anthozoa": 0.5655737704918032,
+      "Bivalvia": 0.5282258064516129,
+      "Cephalopoda": 0.7125506072874493,
+      "Crinoidea": 0.1322314049586777,
+      "Echinoidea": 0.36065573770491804,
+      "Elasmobranchii": 0.47435897435897434,
+      "Gastropoda": 0.6296296296296297,
+      "Insecta": 0.38934426229508196,
+      "Magnoliopsida": 0.6625,
+      "Malacostraca": 0.43548387096774194,
+      "Mammalia": 0.6016260162601627,
+      "Merostomata": 0.46464646464646464,
+      "Polypodiopsida": 0.6666666666666666,
+      "Rhynchonellata": 0.48068669527896996,
+      "Trilobita": 0.6536585365853659
+    },
+    "erased": {
+      "Anthozoa": 0.5532786885245902,
+      "Bivalvia": 0.5362903225806451,
+      "Cephalopoda": 0.7327935222672065,
+      "Crinoidea": 0.11570247933884298,
+      "Echinoidea": 0.3319672131147541,
+      "Elasmobranchii": 0.43162393162393164,
+      "Gastropoda": 0.6337448559670782,
+      "Insecta": 0.36885245901639346,
+      "Magnoliopsida": 0.6375,
+      "Malacostraca": 0.39919354838709675,
+      "Mammalia": 0.5691056910569106,
+      "Merostomata": 0.31313131313131315,
+      "Polypodiopsida": 0.6374269005847953,
+      "Rhynchonellata": 0.5150214592274678,
+      "Trilobita": 0.6292682926829268
+    },
+    "random": {
+      "Anthozoa": 0.5663934426229509,
+      "Bivalvia": 0.5298387096774193,
+      "Cephalopoda": 0.7093117408906883,
+      "Crinoidea": 0.1256198347107438,
+      "Echinoidea": 0.36803278688524593,
+      "Elasmobranchii": 0.47435897435897434,
+      "Gastropoda": 0.6296296296296297,
+      "Insecta": 0.3688524590163934,
+      "Magnoliopsida": 0.65,
+      "Malacostraca": 0.4112903225806452,
+      "Mammalia": 0.5951219512195122,
+      "Merostomata": 0.4292929292929292,
+      "Polypodiopsida": 0.6807017543859649,
+      "Rhynchonellata": 0.48412017167381977,
+      "Trilobita": 0.6546341463414634
+    }
   }
 }

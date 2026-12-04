@@ -24,6 +24,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.model_selection import StratifiedGroupKFold
 
+from src.vision.embed_specimens import probe_rows
 from src.vision.shortcut_probe import (
     BACKBONES,
     BOOT_SEED,
@@ -191,12 +192,23 @@ def l3_verdict(gains: list[float]) -> str:
 
 # ---------- run ----------
 
-def run_backbone(data: Path, backbone: str, out_dir: Path) -> dict:
+def load_frozen(data: Path, backbone: str):
+    """Experiment 04's vectors, checked by hash, with every row-aligned field checked against
+    the frozen probe set (_groups/groups.csv, use = True, in that order)."""
     z = np.load(data / "_emb" / f"{backbone}_full_probe.npz", allow_pickle=False)
     x = z["x"]
     sha = hashlib.sha256(np.ascontiguousarray(x).tobytes()).hexdigest()
     assert sha == FROZEN[backbone], f"{backbone}: vectors differ from the experiment 04 freeze"
-    y, inst, groups = z["labels"], z["institutions"], z["groups"]
+    rows = probe_rows(data)
+    for field, col in (("files", "file"), ("labels", "label"), ("institutions", "institution"),
+                       ("groups", "group")):
+        want = np.array([r[col] for r in rows])
+        assert np.array_equal(z[field], want), f"{backbone}: {field} differ from groups.csv"
+    return x, z["labels"], z["institutions"], z["groups"]
+
+
+def run_backbone(data: Path, backbone: str, out_dir: Path) -> dict:
+    x, y, inst, groups = load_frozen(data, backbone)
     museums = sorted(set(inst))
     ones = np.ones(len(y))
 
@@ -274,6 +286,11 @@ def run_backbone(data: Path, backbone: str, out_dir: Path) -> dict:
         v: {m: float(a) for m, a in a_out_from(ones, y, inst, out[i] == y, scored,
                                                museums)[1].items()}
         for v, i in (("raw", 0), ("erased", 1))}
+    # per-class recall on scored held-out-museum photos; random averaged over its draws
+    res["per_class_recall_out"] = {
+        v: {c: float(np.mean([(p[(y == c) & scored] == c).mean() for p in preds]))
+            for c in np.unique(y)}
+        for v, preds in (("raw", [out[0]]), ("erased", [out[1]]), ("random", out[2]))}
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / f"{backbone}.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     return res
@@ -297,11 +314,44 @@ def summary(r: dict) -> str:
     return "\n".join(lines)
 
 
+def explore_knn_museum(data: Path, out_dir: Path) -> dict:
+    """EXPLORATORY, added after the L1 to L3 run and not part of any decision (experiment 06,
+    section 8). Museum predicted within each eligible class with kNN instead of logistic
+    regression, raw vs erased, fold seed 0 only, eraser fit as in p1_erased."""
+    res = {"note": "exploratory, post hoc, fold seed 0, not part of L1 to L3"}
+    for b in BACKBONES:
+        x, y, inst, groups = load_frozen(data, b)
+        ex: dict = {"raw": {}, "erased": {}}
+        for c, rows, k in p1_cells(y, inst):
+            pr = {v: np.empty(len(rows), inst.dtype) for v in ex}
+            cv = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=0)
+            for tr, te in cv.split(rows, inst[rows], groups[rows]):
+                fit = np.setdiff1d(np.arange(len(y)), rows[te])
+                er = museum_eraser(x[fit], y[fit], inst[fit])
+                for v, f in (("raw", lambda a: a), ("erased", er)):
+                    pr[v][te] = make_probe("knn").fit(f(x[rows[tr]]), inst[rows[tr]]).predict(
+                        f(x[rows[te]]))
+            for v in ex:
+                ex[v][c] = float(balanced_acc(np.ones(len(rows)), inst[rows],
+                                              pr[v] == inst[rows]) - 1 / k)
+        res[b] = {v: {"mean_excess": float(np.mean(list(e.values()))), "per_class": e}
+                  for v, e in ex.items()}
+        print(b, {v: round(r["mean_excess"], 3) for v, r in res[b].items()}, flush=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "explore_knn_museum.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    return res
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", required=True)
     ap.add_argument("--out-dir", default="results/experiment_06")
+    ap.add_argument("--explore-knn", action="store_true",
+                    help="run only the post-hoc exploratory kNN museum check")
     a = ap.parse_args()
+    if a.explore_knn:
+        explore_knn_museum(Path(a.data_dir), Path(a.out_dir))
+        return
     res = [run_backbone(Path(a.data_dir), b, Path(a.out_dir)) for b in BACKBONES]
     for r in res:
         print(summary(r), flush=True)
