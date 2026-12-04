@@ -307,3 +307,20 @@ def test_update_schettino_summary_recomputes_gate():
     assert old["gate"]["pass"] is True  # input left alone
     ok = update_schettino_summary(old, {"schettino_pass": True})
     assert ok["gate"]["pass"] is True
+
+
+
+def test_first_window_ignores_energy_wrapped_from_a_truncated_record():
+    # Full A1 set, limestone eps 29 target: the record ends during a strong late multiple, the
+    # Hilbert envelope wrapped it to t = 0, and the pick landed on empty trace at sample 0.
+    from src.data.check_gprmax_fidelity import _first_window
+
+    w = ricker_wavelet(FREQ, DT * 1e9, 6.0)  # 601 samples, peak at 300
+    x = np.zeros(2000)
+    x[:601] = w  # top echo, peak at sample 300
+    x[700:1301] = 2.0 * w  # stronger lens-focused base echo
+    k = int(601 * 0.4)
+    x[-k:] = 2.0 * w[:k]  # a multiple cut off by the end of the record
+    a0, a1 = _first_window(x, DT, FREQ)
+    assert 150 < a0 < 300 < a1
+    assert aligned_corr(x, -x, DT, FREQ) < -0.99
