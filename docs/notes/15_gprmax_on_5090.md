@@ -920,6 +920,33 @@ which echo do we box, and does that change depth estimates?
 Caveat I'm not hiding: Cnull is 0.54 false positives per null image at 0.25 confidence. The A4
 null negatives already charge for that in every AP, but it's high.
 
+## A5: take the sign away and nothing changes (2026-12-04)
+
+**Status: preliminary**, same as above: point estimates final, intervals from 50 resamples
+until the 10,000-resample run lands. Registered in experiment_03 (A5) and pushed (fa696b2)
+before any envelope image existed.
+
+I rebuilt every image as the envelope (|hilbert| down each trace, padded), so the detector can't
+see reflection sign at all, and trained void and rm020 detectors on it (50 more models, same
+folds and seeds). Column hit, 800 MHz:
+
+| | signed input | envelope input |
+|---|---|---|
+| mirror-pair D | 0.061 | 0.039 [0.022, 0.052] |
+| H1a | 0.075 | 0.070 [0.054, 0.089] |
+| box top shift at r = -0.3, dry sand / limestone | 0.42 / 0.61 | 0.50 / 0.63 |
+| IoU 0.5 verdict | box-confounded | box-confounded |
+
+The rule I wrote down: if the residual were sign, the envelope arm would push D and H1a under
+0.03 with intervals touching zero. Neither does. A detector with no access to sign shows the
+same asymmetry and slides its box onto the base echo just the same (a little more, in fact). So
+the residual is echo geometry: a weaker top echo and a lens-focused base echo, not polarity. The
+IoU prediction held too.
+
+Put together with the main arms: on the controlled set, reflection sign is not what limits
+void-to-bone transfer for a YOLO detector. Where the echo energy sits is. Our report found no GPR
+deep-learning study that had tested a sign-free input for transfer, so this is a new result.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.

@@ -182,7 +182,9 @@ Catch-up entry. Between March and now the work lived in notes 08 to 17 and in
 ### What confused me
 
 - How much of the residual 0.06 asymmetry at column hit is sign and how much is the weaker top
-  echo at r = -0.3. The input-representation arms (A5) are meant to separate them.
+  echo at r = -0.3. Answered by A5 the same day (preliminary intervals): a sign-free envelope
+  detector keeps the asymmetry (D 0.039, H1a 0.070, both clear of zero) and the same base-echo
+  box slide. The residual is echo geometry, not sign (note 15).
 
 ### Decisions made
 
