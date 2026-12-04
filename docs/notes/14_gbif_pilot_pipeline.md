@@ -158,6 +158,84 @@ I decided to keep one photo of each identical set and drop the other 74, logged 
 before any probe. That leaves 3407 photos in 3392 groups. The plant classes come out smallest
 (Magnoliopsida 160, ferns 171) because the filter dropped many of their label-only shots.
 
+## Mask gate, first try: failed
+
+The cutout view (P3) only means something if SAM's masks cover the fossil. I can't draw 50
+reference masks with confidence, so three AI judges rated 50 random masks good, partial or bad
+from a side-by-side image: Qwen3-VL-8B, Pixtral-12B and Claude Sonnet, 2 of 3 vote, gate at 80%
+good.
+
+The vote said 50 of 50 good. That was wrong. Qwen and Pixtral answered "good" to every single
+image, including one where the mask sat on a paper label card and missed the crinoid next to it.
+Two judges that always say yes outvote the third every time, so the rule could only pass. Sonnet
+was the only judge that discriminated: 32 good, 10 partial, 8 bad, which is 0.64 and a fail. I
+checked its bad calls by eye and agreed with them. I logged the first gate as invalid and a fail.
+
+Where the bad masks came from:
+
+- **The center click.** All 7 masks in the sample that fell back to the click were partial or
+  bad. On a plain white or black backdrop the click lands on the backdrop and SAM masks the whole
+  thing. Across the probe set 310 photos (9%) fell back to the click, 243 of them YPM or NHMUK.
+  That is the worst kind of error for this experiment: mask quality tied to museum, which is the
+  thing P3 measures.
+- **Labels and whole slabs.** A box on a label card, or a fern slab that fills the frame with
+  the ruler and label inside the mask.
+
+What changed (segmentation v2):
+
+1. If no fossil box clears 0.25, try 0.15 before giving up on the detector.
+2. Then a contrast box: take the backdrop colour from a thin strip around the border, blank out
+   ruler and label boxes, and box the largest region that differs from it. This finds amber on
+   white card and small specimens on black.
+3. Only then the center click.
+4. Of SAM's three candidate masks, take the best one that touches fewer than 3 borders and isn't
+   mostly inside a ruler or label box. If none qualifies the photo is flagged and left out of the
+   cutout comparison.
+5. Grounding DINO sometimes names one box "fossil ruler". On the gate sample that was the
+   specimen once and the label once, so those boxes are ignored.
+
+On the 50 first-gate photos this fixed the amber, the crinoid next to its label, and the spine on
+black. Two are still wrong: a fern slab where the fallback picks the label strip, and a row of six
+specimen jars that no single mask can handle. I stopped tuning there, because those 50 photos are
+now my development set and anything more would be fitting to them.
+
+The second gate is pre-registered in experiment 04 before its sample was drawn: 50 new photos
+that were never part of tuning, plus 10 control images whose mask is deliberately inverted. A
+judge whose ratings count has to call at least 8 of those 10 partial or bad. Each judge also has
+to say what the green covers before rating it. There is no third try.
+
+Lesson: an AI judge needs a test it can fail before its vote counts. Rating 50 real masks without
+a single known bad one in the set told me nothing about Qwen or Pixtral until I looked myself.
+
+## Mask gate, second try: failed too, P3 is off
+
+Segmentation v2 on the whole pilot did what it was meant to: click fallbacks went from 513 to 31,
+and only 27 of the 3407 probe photos (0.8%) have no acceptable mask, spread evenly enough across
+museums (worst NHMUK at 1.4%).
+
+The control images caught Qwen straight away. It rated all 10 inverted masks good, so its vote
+was thrown out. Pixtral passed the check, but only by rating nearly everything "partial": 39 of
+the 50 real masks and all 10 controls. Its sentences show it can't see the mask. On a control
+where the green covered everything except the shell, it wrote that the green covered the shell
+and part of the background. Sonnet called all 10 controls bad and was the only judge that both
+passed and discriminated.
+
+By the rule the two valid judges had to agree on good, which happened for 11 of 50 (0.22). Sonnet
+alone gives 38 of 50 good (0.76, CI 0.63 to 0.86). Both are under 0.80, so the result doesn't
+depend on how much I trust Pixtral. The pre-registration allowed no third try, so P3, the cutout
+test, is reported as not testable with these masks. P1, P2 and P4 use full photos and go ahead.
+
+What I take from it:
+
+- Off-the-shelf 8B to 12B vision models are not usable as mask judges here. One says yes to
+  everything, the other says partial to everything. Neither can tell the green overlay from the
+  photo underneath. Sonnet can.
+- The masks got clearly better (Sonnet: 0.64 to 0.76), but slabs, impressions in matrix and
+  specimens in jars are still hard for a single box prompt. Getting past 0.80 likely needs either
+  several prompts per photo or a segmenter tuned on fossil photos.
+- If I want the cutout comparison later, it needs a fresh pre-registration and a judge setup
+  that has already passed a control check, not one I check after the fact.
+
 ## Next
 
 1. Finish the full pilot download (15 x 250) and look at per-class and per-museum counts.
