@@ -83,7 +83,10 @@ def test_bbox_deeper_target_lower_in_image():
 def test_bbox_contains_the_top_echo_peak_after_source_delay():
     """Regression (note 15, 2026-12-04): the box ignored gprMax's Ricker delay sqrt(2)/f and
     sat a whole wavelet ahead of the data. The top echo's peak must fall inside the box."""
-    for freq, depth, radius, eps in (("400.0", "0.1", "0.05", "4.0"), ("800.0", "0.2", "0.04", "8.4")):
+    for freq, depth, radius, eps in (
+        ("400.0", "0.1", "0.05", "4.0"),
+        ("800.0", "0.2", "0.04", "8.4"),
+    ):
         row = _row(freq_mhz=freq, depth_m=depth, radius_m=radius, host_eps=eps)
         _, _, cy, _, h = bbox_yolo(row, N_SAMPLES, DT_S)
         v = 0.2998 / np.sqrt(float(eps))

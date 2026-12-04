@@ -76,7 +76,12 @@ def main() -> None:
         w.writeheader()
         w.writerows(rows)
     for r in rows:
-        print({k: r[k] for k in ("host", "r", "n", "dy_top", "dy_bot", "h_ratio", "iou", "hit", "score")})
+        print(
+            {
+                k: r[k]
+                for k in ("host", "r", "n", "dy_top", "dy_bot", "h_ratio", "iou", "hit", "score")
+            }
+        )
 
 
 if __name__ == "__main__":

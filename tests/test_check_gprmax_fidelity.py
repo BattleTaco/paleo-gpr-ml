@@ -309,7 +309,6 @@ def test_update_schettino_summary_recomputes_gate():
     assert ok["gate"]["pass"] is True
 
 
-
 def test_first_window_ignores_energy_wrapped_from_a_truncated_record():
     # Full A1 set, limestone eps 29 target: the record ends during a strong late multiple, the
     # Hilbert envelope wrapped it to t = 0, and the pick landed on empty trace at sample 0.
