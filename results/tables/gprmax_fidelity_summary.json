@@ -1,0 +1,136 @@
+{
+  "n_cells": 8,
+  "n_sweep_cells": 0,
+  "sweep_sign_pass_all": null,
+  "sweep_pair_pass_all": null,
+  "sweep_cells": {},
+  "peredo_pass": false,
+  "polarity_pass_all": false,
+  "amp_match_pass_all": false,
+  "hyperbola_pass_all": false,
+  "thresholds": {
+    "amp_ratio": [
+      0.8,
+      1.25
+    ],
+    "v_tol_frac": 0.05,
+    "zc_tol_m": 0.01,
+    "x0_tol_m": 0.004
+  },
+  "peredo": {
+    "porous_e2p5_sequence": [
+      [
+        "+",
+        7.42,
+        0.001
+      ],
+      [
+        "-",
+        8.18,
+        -0.001
+      ],
+      [
+        "+",
+        8.92,
+        0.001
+      ]
+    ],
+    "porous_e2p5_pass": true,
+    "porous_e2p5_mn_sequence": [
+      [
+        "+",
+        7.26,
+        0.002
+      ],
+      [
+        "-",
+        7.99,
+        -0.005
+      ],
+      [
+        "+",
+        8.78,
+        0.005
+      ]
+    ],
+    "porous_e2p5_mn_pass": true,
+    "bone_e9_sequence": [
+      [
+        "-",
+        7.55,
+        -0.002
+      ],
+      [
+        "+",
+        8.37,
+        0.002
+      ],
+      [
+        "-",
+        9.22,
+        -0.001
+      ]
+    ],
+    "bone_e9_pass": true,
+    "bone_e9_mn_sequence": [
+      [
+        "-",
+        8.26,
+        -0.003
+      ],
+      [
+        "+",
+        9.09,
+        0.005
+      ],
+      [
+        "-",
+        9.89,
+        -0.002
+      ]
+    ],
+    "bone_e9_mn_pass": true,
+    "bone_e15_sequence": [
+      [
+        "-",
+        7.6,
+        -0.003
+      ],
+      [
+        "+",
+        8.54,
+        0.003
+      ],
+      [
+        "-",
+        9.48,
+        -0.001
+      ]
+    ],
+    "bone_e15_pass": true,
+    "bone_e15_mn_sequence": [
+      [
+        "-",
+        7.47,
+        -0.002
+      ],
+      [
+        "-",
+        8.56,
+        -0.002
+      ],
+      [
+        "+",
+        9.34,
+        0.005
+      ],
+      [
+        "-",
+        10.18,
+        -0.003
+      ]
+    ],
+    "bone_e15_mn_pass": false,
+    "peredo_pass": false
+  }
+}

@@ -1,0 +1,834 @@
+"""Fidelity check for the controlled gprMax B-scans (experiment_03 section 3.2).
+
+What I check, and why
+---------------------
+Before any synthetic B-scan is used for training I need to know the simulator is giving me the
+physics I think it is. Every scene in the controlled set has a ``null`` twin with the exact same
+geometry and the target eps set equal to the host, so ``target - null`` is the field scattered by
+the target alone (the direct wave and everything else cancel exactly). All checks below run on
+that scattered field.
+
+1. **Polarity.** I don't trust "positive" or "negative" in the abstract, because the sign of a
+   recorded pulse depends on the source and the receiver. Air in sand or limestone has r > 0 for
+   certain, so the void's top reflection at the apex trace defines "positive" and bone and
+   anti_bone are read against it with an aligned correlation. Separately, two flat interfaces
+   (host over air, host over eps 9) must come out opposite, as a plane-interface sanity check.
+   Expected: anti_bone positive, bone negative, in every scene cell.
+   (My first version compared the cylinders to the flat-interface pulse instead. In 2D a plane
+   reflection and a curved-target diffraction differ in pulse phase, so that read side lobes.
+   Logged in note 15.)
+2. **Magnitude match of the control.** anti_bone is built to have the same |r| as bone at the
+   target's top. Expected: anti_bone / bone first-arrival amplitude within [0.8, 1.25].
+3. **Hyperbola shape.** I pick the first arrival in every trace and fit the travel-time curve of
+   a buried cylinder (center x0, center depth zc, velocity v, known radius). Expected: fitted v
+   within 5% of c / sqrt(eps_host), zc within 1 cm, x0 within one trace step (4 mm).
+4. **Peredo triplet.** Peredo et al. (2024) report a + - + spike triplet over the Ica whale bones.
+   Reading the paper closely (note 15), that triplet comes from low-eps porous bone sitting on a
+   thin Mn-oxide layer (eps 60-70), not from an isolated high-eps bone. So I simulate that
+   stratigraphy directly (low-eps bone slab over a 1 cm Mn layer) next to bone-alone controls,
+   deconvolve the trace with the simulator's own reference wavelet, and read the spike signs.
+   Under amendment A1 the porous bone is eps 2.5 (it was 2.2 in the pilot run), and the same slab
+   at eps 9 (fluorapatite) and 15 (iron-mineralized) must give the mirror - + -.
+
+A1 sweep cells (void plus one target per signed r, see generate_gprmax_models) get the sweep
+version of checks 1 and 2, as written in experiment_03 section 3.2 under A1: every target with
+|r| >= 0.10 must correlate with void with the sign of r, and each mirror pair (+|r|, -|r|) with
+|r| >= 0.10 must have a top-amplitude ratio in the same [0.8, 1.25] window. The |r| = 0.05 points
+are reported, not gated. Check 3 (hyperbola) isn't run on sweep cells while the readout is still
+an open question.
+
+I wrote the thresholds in 2 and 3 down before looking at any fitted numbers. They are my own
+operational version of "report the match" from section 3.2, not part of the original
+pre-registration, and note 15 says so.
+
+Run (after run_gprmax_models.py has produced the merged B-scans):
+    python -m src.data.check_gprmax_fidelity
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy.optimize import least_squares
+from scipy.signal import hilbert
+
+from src.config import PROCESSED_DATA_DIR, RESULTS_DIR
+from src.data.forward_model_1d import C_M_PER_NS, reflection_coefficient
+from src.data.process_gprmax_output import read_merged_bscan, time_gain
+
+FIG_DIR = RESULTS_DIR / "figures"
+TABLE_DIR = RESULTS_DIR / "tables"
+
+# Thresholds, fixed before looking at the fitted numbers (see module docstring).
+AMP_RATIO_RANGE = (0.8, 1.25)
+V_TOL_FRAC = 0.05
+ZC_TOL_M = 0.01
+X0_TOL_M = 0.004
+
+
+# ---------------------------------------------------------------------------------------------
+# Small gprMax helpers
+# ---------------------------------------------------------------------------------------------
+
+
+def run_gprmax(in_path: Path, threads: int = 8) -> Path:
+    """Run a single-trace gprMax model and return the output .h5 path."""
+    env = dict(os.environ, OMP_NUM_THREADS=str(threads))
+    cmd = [sys.executable, "-m", "gprMax", in_path.name, "--hide-progress-bars"]
+    log = in_path.with_suffix(".log")
+    with log.open("w") as fh:
+        subprocess.run(
+            cmd, cwd=in_path.parent, env=env, stdout=fh, stderr=subprocess.STDOUT, check=True
+        )
+    return in_path.with_suffix(".h5")
+
+
+def read_ascan(path: Path) -> tuple[np.ndarray, float]:
+    import h5py
+
+    with h5py.File(path, "r") as f:
+        return np.asarray(f["rxs"]["rx1"]["Ez"][()], dtype=float), float(f.attrs["dt"])
+
+
+def layered_in(
+    title: str,
+    width: float,
+    ground: float,
+    air: float,
+    dx: float,
+    time_window_ns: float,
+    freq_mhz: float,
+    src_x: float,
+    rx_x: float,
+    host_eps: float,
+    host_sigma: float,
+    boxes: list[tuple[float, float, float, float, float, float]],
+) -> str:
+    """A 2D single-trace model: host half-space plus rectangular inclusions.
+
+    ``boxes`` holds (x0, y_top_depth, x1, y_bottom_depth, eps, sigma), with depths measured down
+    from the surface. Later boxes overwrite earlier ones, same as gprMax.
+    """
+    surface = ground
+    lines = [
+        f"#title: {title}",
+        f"#domain: {width:.3f} {ground + air:.3f} {dx:.3f}",
+        f"#dx_dy_dz: {dx:.3f} {dx:.3f} {dx:.3f}",
+        f"#time_window: {time_window_ns * 1e-9:.3e}",
+        f"#material: {host_eps:.4g} {host_sigma:.4g} 1 0 host",
+    ]
+    for i, (_, _, _, _, eps, sig) in enumerate(boxes):
+        lines.append(f"#material: {eps:.4g} {sig:.4g} 1 0 m{i}")
+    lines += [
+        f"#waveform: ricker 1 {freq_mhz * 1e6:.4g} my_ricker",
+        f"#hertzian_dipole: z {src_x:.3f} {surface:.3f} 0 my_ricker",
+        f"#rx: {rx_x:.3f} {surface:.3f} 0",
+        f"#box: 0 0 0 {width:.3f} {surface:.3f} {dx:.3f} host",
+    ]
+    for i, (x0, d_top, x1, d_bot, _, _) in enumerate(boxes):
+        y0, y1 = max(surface - d_bot, 0.0), surface - d_top
+        lines.append(f"#box: {x0:.3f} {y0:.3f} 0 {x1:.3f} {y1:.3f} {dx:.3f} m{i}")
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------------------------------------
+# Signal readouts
+# ---------------------------------------------------------------------------------------------
+
+
+def envelope_pick(trace: np.ndarray, frac: float = 0.5) -> int:
+    """Index of the first local envelope max after the envelope crosses ``frac`` of its max."""
+    env = np.abs(hilbert(trace))
+    i = int(np.argmax(env >= frac * env.max()))
+    while i + 1 < env.size and env[i + 1] >= env[i]:
+        i += 1
+    return i
+
+
+def wiener_deconvolve(trace: np.ndarray, wavelet: np.ndarray, noise: float = 0.02) -> np.ndarray:
+    """Spike deconvolution with a known wavelet (frequency-domain Wiener filter).
+
+    This is the FDTD analogue of Peredo's trace modeling: they fit a sum of shifted wavelets to a
+    trace and read the spikes. Here the wavelet is the simulator's own reflection off a flat
+    interface, so the spikes come out in units of that reference reflection.
+    """
+    n = trace.size + wavelet.size
+    W = np.fft.rfft(wavelet, n)
+    S = np.fft.rfft(trace, n)
+    reg = noise * np.max(np.abs(W)) ** 2
+    spikes = np.fft.irfft(S * np.conj(W) / (np.abs(W) ** 2 + reg), n)
+    return spikes[: trace.size]
+
+
+# ---------------------------------------------------------------------------------------------
+# The checks
+# ---------------------------------------------------------------------------------------------
+
+
+def apex_index(row: dict) -> int:
+    mid0 = (float(row["src_x0_m"]) + float(row["rx_x0_m"])) / 2.0
+    return int(math.floor((float(row["target_x_m"]) - mid0) / float(row["trace_step_m"]) + 0.5))
+
+
+def reference_wavelets(row: dict, cfg: dict, work: Path, depth: float = 0.15) -> dict:
+    """Simulate empty / host-over-air / host-over-eps9 A-scans at the apex antenna position."""
+    d, t = cfg["domain"], cfg["target"]
+    i = apex_index(row)
+    src_x = float(row["src_x0_m"]) + i * float(row["trace_step_m"])
+    rx_x = float(row["rx_x0_m"]) + i * float(row["trace_step_m"])
+    common = dict(
+        width=float(d["width_m"]),
+        ground=float(d["ground_depth_m"]),
+        air=float(d["air_gap_m"]),
+        dx=float(d["dx_m"]),
+        time_window_ns=float(cfg["antenna"]["time_window_ns"]),
+        freq_mhz=float(row["freq_mhz"]),
+        src_x=src_x,
+        rx_x=rx_x,
+        host_eps=float(row["host_eps"]),
+        host_sigma=float(t["host_sigma_s_m"]),
+    )
+    tag = f"{row['host_name']}_f{int(float(row['freq_mhz'])):04d}"
+    out = {}
+    ground = float(d["ground_depth_m"])
+    for name, boxes in {
+        "empty": [],
+        "pos": [(0.0, depth, common["width"], ground, 1.0, 0.0)],
+        "neg": [(0.0, depth, common["width"], ground, 9.0, 0.0)],
+    }.items():
+        p = work / f"ref_{tag}_{name}.in"
+        h5 = p.with_suffix(".h5")
+        if not h5.exists():
+            p.write_text(layered_in(f"ref_{tag}_{name}", boxes=boxes, **common))
+            run_gprmax(p)
+        out[name], out["dt"] = read_ascan(h5)
+    out["pos_s"] = out["pos"] - out["empty"]
+    out["neg_s"] = out["neg"] - out["empty"]
+    out["depth"] = depth
+    out["src_x"], out["rx_x"] = src_x, rx_x
+    return out
+
+
+FIRST_PEAK_REL = 0.2  # an envelope peak counts as an arrival from this fraction of the max
+
+
+def _first_window(trace: np.ndarray, dt: float, freq_mhz: float) -> tuple[int, int]:
+    """Sample range covering the first strong arrival: half a period before the envelope pick
+    to one period after it. This is the target's top reflection, before any bottom echo.
+
+    The pick is the half-amplitude point of the *first* envelope peak above FIRST_PEAK_REL of
+    the trace max, not of the global max. A high-eps cylinder focuses energy onto its base like a
+    lens, and the base echo (opposite sign) can be over twice the top reflection. Picking against
+    the global max then skipped the top and read the base (found on the A1 sweep, note 15).
+    """
+    period = int(round(1.0 / (freq_mhz * 1e6) / dt))
+    env = np.abs(hilbert(trace))
+    thr = FIRST_PEAK_REL * env.max()
+    peak = int(np.argmax(env))
+    for i in range(1, env.size - 1):
+        if env[i] >= thr and env[i] >= env[i - 1] and env[i] > env[i + 1]:
+            peak = i
+            break
+    i0 = int(np.argmax(env[: peak + 1] >= 0.5 * env[peak]))
+    return max(i0 - period // 2, 0), min(i0 + period, trace.size)
+
+
+def aligned_corr(trace: np.ndarray, template: np.ndarray, dt: float, freq_mhz: float) -> float:
+    """Normalized correlation of two first arrivals after aligning their envelope picks.
+
+    Each first arrival is cut out (see _first_window), and the correlation is taken at the best
+    lag within +/- a quarter period. A quarter period is short enough that a flipped pulse can't
+    line up with a shifted copy of itself, so the sign of the result is the relative polarity.
+    """
+    a0, a1 = _first_window(trace, dt, freq_mhz)
+    b0, b1 = _first_window(template, dt, freq_mhz)
+    a, b = trace[a0:a1], template[b0:b1]
+    n = min(a.size, b.size)
+    a, b = a[:n], b[:n]
+    q = max(int(round(0.25 / (freq_mhz * 1e6) / dt)), 1)
+    best = 0.0
+    for lag in range(-q, q + 1):
+        x = a[max(lag, 0) : n + min(lag, 0)]
+        y = b[max(-lag, 0) : n - max(lag, 0)]
+        c = float(np.dot(x, y) / (np.linalg.norm(x) * np.linalg.norm(y) + 1e-30))
+        if abs(c) > abs(best):
+            best = c
+    return best
+
+
+def top_amplitude(trace: np.ndarray, dt: float, freq_mhz: float) -> float:
+    """Peak envelope of the first arrival (the top reflection)."""
+    a0, a1 = _first_window(trace, dt, freq_mhz)
+    return float(np.abs(hilbert(trace))[a0:a1].max())
+
+
+def fit_hyperbola(scat: np.ndarray, dt: float, row: dict) -> dict:
+    """Pick first arrivals across the B-scan and fit a buried-cylinder travel-time curve.
+
+    Model (bistatic, nearest point on the cylinder from each antenna):
+        t = (|tx - c| + |rx - c| - 2R) / v + tau
+    Free parameters: x0, zc, v, and tau (the wavelet delay). Fitting tau is the usual hyperbola
+    fitting setup, the same idea as the synthetic hyperbola method in the Sicily paper.
+    Everything is in metres and nanoseconds so the optimizer sees well-scaled numbers.
+    """
+    n_tr = scat.shape[1]
+    step = float(row["trace_step_m"])
+    xs = float(row["src_x0_m"]) + step * np.arange(n_tr)
+    xr = float(row["rx_x0_m"]) + step * np.arange(n_tr)
+    env_max = np.abs(hilbert(scat, axis=0)).max(axis=0)
+    keep = env_max >= 0.25 * env_max.max()
+    picks = np.array([envelope_pick(scat[:, j]) * dt * 1e9 for j in range(n_tr)])  # ns
+    radius = float(row["radius_m"])
+
+    def model(p, xs_, xr_):
+        x0, zc, v, tau = p
+        return (np.hypot(xs_ - x0, zc) + np.hypot(xr_ - x0, zc) - 2 * radius) / v + tau
+
+    v0 = C_M_PER_NS / math.sqrt(float(row["host_eps"]))  # m/ns
+    res = least_squares(
+        lambda p: model(p, xs[keep], xr[keep]) - picks[keep],
+        x0=[0.2, 0.15, v0 * 0.8, 1.0],
+        bounds=([0.0, radius + 0.005, 0.2 * v0, -5.0], [0.5, 0.3, 3.0 * v0, 10.0]),
+        x_scale=[0.05, 0.05, 0.02, 0.5],
+    )
+    x0, zc, v, tau = res.x
+    return {
+        "x0_m": float(x0),
+        "zc_m": float(zc),
+        "v_m_per_ns": float(v),
+        "tau_ns": float(tau),
+        "v_true_m_per_ns": v0,
+        "zc_true_m": float(row["depth_m"]),
+        "x0_true_m": float(row["target_x_m"]),
+        "n_picks": int(keep.sum()),
+        "rms_resid_ns": float(np.sqrt(np.mean(res.fun**2))),
+        "picks_ns": picks.tolist(),
+        "keep": keep.tolist(),
+        "model_ns": model(res.x, xs, xr).tolist(),
+    }
+
+
+def check_cell(scene_id: str, rows: dict, raw_dir: Path, cfg: dict, work: Path) -> dict:
+    """Run checks 1-3 on one scene cell (void, bone, anti_bone, null with the same geometry)."""
+    null, dt = read_merged_bscan(raw_dir / f"{scene_id}__null_merged.h5")
+    r0 = rows["bone"]
+    freq = float(r0["freq_mhz"])
+    ref = reference_wavelets(r0, cfg, work)
+    # The flat references: host-over-air and host-over-eps9 must come out opposite. That is the
+    # plane-interface sign check. I do NOT use them as the polarity template for the cylinders,
+    # because in 2D a plane reflection and a curved-target diffraction differ in pulse phase
+    # (my first version did that and it read side lobes, see note 15).
+    ref_xc = aligned_corr(ref["neg_s"], ref["pos_s"], dt, freq)
+
+    v_host = C_M_PER_NS / math.sqrt(float(r0["host_eps"]))  # m/ns
+    ia = apex_index(r0)
+    out = {
+        "scene_id": scene_id,
+        "host": r0["host_name"],
+        "freq_mhz": freq,
+        "depth_m": float(r0["depth_m"]),
+        "flat_ref_neg_vs_pos_corr": ref_xc,
+        "ref_neg_is_opposite": bool(ref_xc < 0),
+    }
+    scattered = {}
+    for ttype in ("void", "bone", "anti_bone"):
+        b, _ = read_merged_bscan(raw_dir / f"{scene_id}__{ttype}_merged.h5")
+        scattered[ttype] = b - null
+    # Polarity anchor: void. Air in sand or limestone has r > 0 for certain, so the void top
+    # reflection defines "positive". Bone and anti_bone are read relative to it.
+    void_apex = scattered["void"][:, ia]
+    for ttype in ("void", "bone", "anti_bone"):
+        scat = scattered[ttype]
+        xc = aligned_corr(scat[:, ia], void_apex, dt, freq)
+        out[f"{ttype}_corr_vs_void"] = xc
+        out[f"{ttype}_polarity"] = int(math.copysign(1.0, xc))
+        out[f"{ttype}_amp"] = top_amplitude(scat[:, ia], dt, freq)
+        out[f"{ttype}_r_theory"] = reflection_coefficient(
+            float(r0["host_eps"]), float(rows[ttype]["eps_target"])
+        )
+        fit = fit_hyperbola(scat, dt, rows[ttype])
+        for k in ("x0_m", "zc_m", "v_m_per_ns", "rms_resid_ns", "n_picks"):
+            out[f"{ttype}_{k}"] = fit[k]
+        out[f"{ttype}_fit"] = fit
+    out["v_true_m_per_ns"] = v_host
+    out["anti_over_bone_amp"] = out["anti_bone_amp"] / out["bone_amp"]
+    out["void_over_bone_amp"] = out["void_amp"] / out["bone_amp"]
+    out["void_over_bone_r"] = abs(out["void_r_theory"] / out["bone_r_theory"])
+
+    pol_ok = (
+        out["void_polarity"] == 1
+        and out["anti_bone_polarity"] == 1
+        and out["bone_polarity"] == -1
+        and out["ref_neg_is_opposite"]
+    )
+    amp_ok = AMP_RATIO_RANGE[0] <= out["anti_over_bone_amp"] <= AMP_RATIO_RANGE[1]
+    hyp_ok = all(
+        abs(out[f"{t}_v_m_per_ns"] / out["v_true_m_per_ns"] - 1) <= V_TOL_FRAC
+        and abs(out[f"{t}_zc_m"] - out["depth_m"]) <= ZC_TOL_M
+        and abs(out[f"{t}_x0_m"] - float(r0["target_x_m"])) <= X0_TOL_M
+        for t in ("void", "bone", "anti_bone")
+    )
+    out.update({"polarity_pass": pol_ok, "amp_match_pass": amp_ok, "hyperbola_pass": hyp_ok})
+    out["_scattered"], out["_null"], out["_dt"], out["_ref"], out["_apex"] = (
+        scattered,
+        null,
+        dt,
+        ref,
+        ia,
+    )
+    return out
+
+
+SWEEP_GATE_ABS_R = 0.10  # A1: points with |r| below this are reported, not gated
+
+
+def sweep_verdict(points: dict[str, dict]) -> dict:
+    """Pass/fail for one A1 sweep cell from per-target readouts.
+
+    *points* maps target_type to {"r": signed r, "corr": aligned corr vs void, "amp": top
+    amplitude}. ``void`` and ``null`` are ignored here (void is the template, null has no
+    reflection). Mirror pairs are found by name: ``rpXXX`` with ``rmXXX``.
+    """
+    sign_rows, pair_rows = [], []
+    for tt, p in sorted(points.items(), key=lambda kv: -kv[1]["r"]):
+        if tt in ("void", "null"):
+            continue
+        gated = abs(p["r"]) >= SWEEP_GATE_ABS_R - 1e-9
+        ok = int(math.copysign(1.0, p["corr"])) == int(math.copysign(1.0, p["r"]))
+        sign_rows.append(
+            {"target_type": tt, "r": p["r"], "corr": p["corr"], "gated": gated, "sign_ok": ok}
+        )
+    for tt, p in points.items():
+        if not tt.startswith("rp"):
+            continue
+        mirror = "rm" + tt[2:]
+        if mirror not in points:
+            continue
+        ratio = p["amp"] / points[mirror]["amp"]
+        gated = abs(p["r"]) >= SWEEP_GATE_ABS_R - 1e-9
+        ok = AMP_RATIO_RANGE[0] <= ratio <= AMP_RATIO_RANGE[1]
+        pair_rows.append(
+            {
+                "pair": f"{tt}/{mirror}",
+                "abs_r": abs(p["r"]),
+                "amp_ratio": ratio,
+                "gated": gated,
+                "amp_ok": ok,
+            }
+        )
+    pair_rows.sort(key=lambda d: d["abs_r"])
+    return {
+        "signs": sign_rows,
+        "pairs": pair_rows,
+        "sign_pass": all(d["sign_ok"] for d in sign_rows if d["gated"]),
+        "pair_pass": all(d["amp_ok"] for d in pair_rows if d["gated"]),
+        "n_gated_signs": sum(d["gated"] for d in sign_rows),
+        "n_gated_pairs": sum(d["gated"] for d in pair_rows),
+    }
+
+
+def check_sweep_cell(scene_id: str, rows: dict, raw_dir: Path) -> dict:
+    """Sweep versions of checks 1-2 on one A1 cell (void, null and the r targets)."""
+    null, dt = read_merged_bscan(raw_dir / f"{scene_id}__null_merged.h5")
+    r0 = rows["void"]
+    freq = float(r0["freq_mhz"])
+    ia = apex_index(r0)
+    traces = {}
+    for tt in rows:
+        if tt == "null":
+            continue
+        b, _ = read_merged_bscan(raw_dir / f"{scene_id}__{tt}_merged.h5")
+        traces[tt] = (b - null)[:, ia]
+    void_apex = traces["void"]
+    points = {
+        tt: {
+            "r": float(rows[tt]["r_target"]),
+            "eps": float(rows[tt]["eps_target"]),
+            "corr": aligned_corr(tr, void_apex, dt, freq),
+            "amp": top_amplitude(tr, dt, freq),
+        }
+        for tt, tr in traces.items()
+    }
+    v = sweep_verdict(points)
+    return {
+        "scene_id": scene_id,
+        "host": r0["host_name"],
+        "host_eps": float(r0["host_eps"]),
+        "freq_mhz": freq,
+        "depth_m": float(r0["depth_m"]),
+        "points": points,
+        **v,
+        "_traces": traces,
+        "_dt": dt,
+    }
+
+
+def plot_sweep_cell(cell: dict, out_png: Path) -> None:
+    """Correlation with void and top amplitude against signed r for one sweep cell."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    pts = {k: p for k, p in cell["points"].items() if k != "void"}
+    r = np.array([p["r"] for p in pts.values()])
+    c = np.array([p["corr"] for p in pts.values()])
+    a = np.array([p["amp"] for p in pts.values()])
+    o = np.argsort(r)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 3.8))
+    ax1.axvspan(-SWEEP_GATE_ABS_R, SWEEP_GATE_ABS_R, color="0.92", label="not gated")
+    ax1.plot(r[o], c[o], "o-", color="tab:blue")
+    ax1.axhline(0, color="k", lw=0.5)
+    ax1.axvline(0, color="k", lw=0.5)
+    ax1.set_xlabel("signed r (host -> target)")
+    ax1.set_ylabel("aligned corr vs void")
+    ax1.legend(fontsize=8)
+    ax2.plot(r[o], a[o], "o-", color="tab:red", label="top amplitude")
+    ax2.plot(-r[o], a[o], "x", color="tab:red", alpha=0.4, label="mirrored")
+    ax2.set_xlabel("signed r")
+    ax2.set_ylabel("top amplitude (scattered)")
+    ax2.legend(fontsize=8)
+    verdict = f"signs {'PASS' if cell['sign_pass'] else 'FAIL'}, pairs " + (
+        "PASS" if cell["pair_pass"] else "FAIL"
+    )
+    fig.suptitle(f"{cell['scene_id']} (host eps {cell['host_eps']:g}): {verdict}")
+    fig.tight_layout()
+    fig.savefig(out_png, dpi=120)
+    plt.close(fig)
+
+
+# Peredo check variants (A1): name -> (slab eps, on a Mn-oxide layer?, expected spike signs).
+# The eps is in the name so a cached .h5 from an older eps can never be picked up by mistake.
+PEREDO_VARIANTS: dict[str, tuple[float, bool, str]] = {
+    "porous_e2p5": (2.5, False, "+ - +"),
+    "porous_e2p5_mn": (2.5, True, "+ - +"),
+    "bone_e9": (9.0, False, "- + -"),
+    "bone_e9_mn": (9.0, True, "- + -"),
+    "bone_e15": (15.0, False, "- + -"),
+    "bone_e15_mn": (15.0, True, "- + -"),
+}
+PEREDO_LABELS = {
+    "porous_e2p5": "porous bone eps 2.5",
+    "porous_e2p5_mn": "porous bone eps 2.5 + 1 cm Mn oxide (eps 65)",
+    "bone_e9": "fluorapatite bone eps 9",
+    "bone_e9_mn": "fluorapatite bone eps 9 + 1 cm Mn oxide",
+    "bone_e15": "iron-mineralized bone eps 15",
+    "bone_e15_mn": "iron-mineralized bone eps 15 + 1 cm Mn oxide",
+}
+
+
+def peredo_scenes(work: Path, freq_mhz: float = 400.0) -> dict:
+    """Check 4: the Ica-style stratigraphy, as a set of single A-scans over a buried slab.
+
+    Host is diatomaceous sediment (eps 4.5, Peredo's value). Bone is a 4 cm slab at 30 cm depth,
+    alone or on a 1 cm Mn-oxide layer (eps 65). Variants and expected signs: ``PEREDO_VARIANTS``.
+    """
+    width, ground, air, dx = 0.60, 0.60, 0.04, 0.002
+    host_eps, host_sig = 4.5, 0.005
+    top, thick, mn = 0.30, 0.04, 0.01
+    common = dict(
+        width=width,
+        ground=ground,
+        air=air,
+        dx=dx,
+        time_window_ns=20.0,
+        freq_mhz=freq_mhz,
+        src_x=0.28,
+        rx_x=0.32,
+        host_eps=host_eps,
+        host_sigma=host_sig,
+    )
+    slab = lambda eps: (0.10, top, 0.50, top + thick, eps, 0.0)  # noqa: E731
+    mn_layer = (0.10, top + thick, 0.50, top + thick + mn, 65.0, 0.01)
+    variants = {
+        "empty": [],
+        "ref_pos": [(0.0, top, width, ground, 1.0, 0.0)],
+    }
+    for name, (eps, on_mn, _) in PEREDO_VARIANTS.items():
+        variants[name] = [slab(eps), mn_layer] if on_mn else [slab(eps)]
+    traces = {}
+    for name, boxes in variants.items():
+        p = work / f"peredo_{name}.in"
+        h5 = p.with_suffix(".h5")
+        if not h5.exists():
+            p.write_text(layered_in(f"peredo_{name}", boxes=boxes, **common))
+            run_gprmax(p)
+        traces[name], dt = read_ascan(h5)
+    scat = {k: v - traces["empty"] for k, v in traces.items() if k != "empty"}
+
+    # Reference wavelet: the flat host-over-air reflection, cut around its main pulse and scaled
+    # so one unit of spike = a reflection with r_ref.
+    r_ref = reflection_coefficient(host_eps, 1.0)
+    ref = scat["ref_pos"]
+    pk = int(np.argmax(np.abs(ref)))
+    half = int(round(1.5 / (freq_mhz * 1e6) / dt))
+    wav = np.zeros_like(ref)
+    wav[: 2 * half] = ref[pk - half : pk + half]
+    lag = half  # the spike for a wavelet starting at index s sits at s + half
+
+    out = {"dt": dt, "r_ref": r_ref, "freq_mhz": freq_mhz, "traces": scat, "spikes": {}}
+    for name, (_, _, expected) in PEREDO_VARIANTS.items():
+        spikes = wiener_deconvolve(scat[name], wav) * r_ref
+        spikes = np.roll(spikes, lag)
+        out["spikes"][name] = spikes
+        seq = spike_sequence(spikes, dt)
+        out[f"{name}_sequence"] = seq
+        out[f"{name}_pass"] = " ".join(sg for sg, _, _ in seq) == expected
+    out["peredo_pass"] = all(out[f"{n}_pass"] for n in PEREDO_VARIANTS)
+    return out
+
+
+def spike_sequence(spikes: np.ndarray, dt: float, rel: float = 0.25, min_sep_ns: float = 0.6):
+    """Signs and times of the strong spikes, in time order (strong = >= rel of the max)."""
+    a = np.abs(spikes)
+    thr = rel * a.max()
+    min_sep = int(round(min_sep_ns * 1e-9 / dt))
+    peaks = []
+    for i in np.argsort(a)[::-1]:
+        if a[i] < thr:
+            break
+        if all(abs(i - j) >= min_sep for j in peaks):
+            peaks.append(int(i))
+    peaks.sort()
+    return [
+        ("+" if spikes[i] > 0 else "-", round(i * dt * 1e9, 2), round(float(spikes[i]), 3))
+        for i in peaks
+    ]
+
+
+# ---------------------------------------------------------------------------------------------
+# Figures
+# ---------------------------------------------------------------------------------------------
+
+
+def plot_cell(cell: dict, out_png: Path) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    dt_ns = cell["_dt"] * 1e9
+    scat, null, ia = cell["_scattered"], cell["_null"], cell["_apex"]
+    n_s, n_tr = null.shape
+    ext = [0, n_tr - 1, n_s * dt_ns, 0]
+    fig, axes = plt.subplots(2, 4, figsize=(17, 8.5))
+
+    raw = {"null": null}
+    raw.update({k: v + null for k, v in scat.items()})
+    for ax, k in zip(axes[0], ("void", "bone", "anti_bone", "null")):
+        img = time_gain(raw[k])
+        lim = np.percentile(np.abs(img), 99)
+        ax.imshow(img, aspect="auto", cmap="gray", extent=ext, vmin=-lim, vmax=lim)
+        ax.set_title(f"{k} (raw, time gain)")
+        ax.set_xlabel("trace")
+    axes[0, 0].set_ylabel("time (ns)")
+
+    lim = max(np.abs(s).max() for s in scat.values())
+    for ax, k in zip(axes[1, :3], ("void", "bone", "anti_bone")):
+        ax.imshow(scat[k], aspect="auto", cmap="seismic", extent=ext, vmin=-lim, vmax=lim)
+        fit = cell[f"{k}_fit"]
+        tr = np.arange(n_tr)
+        keep = np.array(fit["keep"])
+        ax.plot(tr[keep], np.array(fit["picks_ns"])[keep], ".", ms=3, color="k", label="picks")
+        ax.plot(tr, fit["model_ns"], "-", lw=1, color="lime", label="cylinder fit")
+        ax.set_title(
+            f"{k} minus null\nv={fit['v_m_per_ns']:.4f} m/ns (true {cell['v_true_m_per_ns']:.4f}),"
+            f" zc={fit['zc_m'] * 100:.1f} cm",
+            fontsize=9,
+        )
+        ax.set_xlabel("trace")
+        ax.set_ylim(n_s * dt_ns, 0)
+    axes[1, 0].set_ylabel("time (ns)")
+    axes[1, 0].legend(fontsize=7, loc="lower left")
+
+    ax = axes[1, 3]
+    t = np.arange(n_s) * dt_ns
+    ref = cell["_ref"]
+    norm = np.abs(ref["pos_s"]).max()
+    ax.plot(t, ref["pos_s"] / norm, color="0.6", lw=1, label="flat ref, r>0")
+    ax.plot(t, ref["neg_s"] / norm, color="0.6", lw=1, ls="--", label="flat ref, r<0")
+    norm_t = max(np.abs(s[:, ia]).max() for s in scat.values())
+    for k, c in (("void", "tab:blue"), ("bone", "tab:red"), ("anti_bone", "tab:green")):
+        ax.plot(t, scat[k][:, ia] / norm_t, color=c, lw=1.3, label=f"{k} apex")
+    ax.set_xlabel("time (ns)")
+    ax.set_title("apex trace vs flat-interface references", fontsize=9)
+    ax.legend(fontsize=7)
+    fig.suptitle(
+        f"{cell['scene_id']}: polarity {'PASS' if cell['polarity_pass'] else 'FAIL'}, "
+        f"anti/bone amp {cell['anti_over_bone_amp']:.2f}, "
+        f"hyperbola {'PASS' if cell['hyperbola_pass'] else 'FAIL'}"
+    )
+    fig.tight_layout()
+    fig.savefig(out_png, dpi=120)
+    plt.close(fig)
+
+
+def plot_peredo(p: dict, out_png: Path) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    dt_ns = p["dt"] * 1e9
+    names = tuple(PEREDO_VARIANTS)
+    labels = PEREDO_LABELS
+    fig, axes = plt.subplots(len(names), 1, figsize=(9, 2.6 * len(names)), sharex=True)
+    for ax, n in zip(axes, names):
+        tr = p["traces"][n]
+        t = np.arange(tr.size) * dt_ns
+        sp = p["spikes"][n]
+        ax.plot(t, tr / np.abs(tr).max(), color="0.3", lw=1, label="FDTD trace (minus empty)")
+        ax.vlines(t, 0, sp / np.abs(sp).max(), color="tab:red", lw=1, label="deconvolved spikes")
+        seq = " ".join(s for s, _, _ in p[f"{n}_sequence"])
+        ax.set_title(f"{labels[n]}:  strong spikes {seq}", fontsize=10)
+        ax.set_xlim(4, 14)
+        ax.axhline(0, color="k", lw=0.5)
+    axes[0].legend(fontsize=8, loc="upper right")
+    axes[-1].set_xlabel("time (ns)")
+    fig.suptitle("Peredo-style check, 400 MHz, 4 cm slab at 30 cm in eps 4.5 sediment")
+    fig.tight_layout()
+    fig.savefig(out_png, dpi=120)
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------------------------------------
+
+
+def main() -> None:
+    import yaml
+
+    base = PROCESSED_DATA_DIR / "synthetic" / "controlled"
+    ap = argparse.ArgumentParser(description="Fidelity check for controlled gprMax B-scans.")
+    ap.add_argument("--raw-dir", type=Path, default=base)
+    ap.add_argument("--config", type=Path, default=Path("configs/synthetic_controlled.yaml"))
+    ap.add_argument("--work-dir", type=Path, default=PROCESSED_DATA_DIR / "synthetic" / "fidelity")
+    ap.add_argument(
+        "--tag",
+        default="",
+        help="suffix for the summary JSON, so a run on another set (e.g. a1) keeps the pilot's",
+    )
+    a = ap.parse_args()
+    cfg = yaml.safe_load(a.config.open())
+    a.work_dir.mkdir(parents=True, exist_ok=True)
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
+    TABLE_DIR.mkdir(parents=True, exist_ok=True)
+
+    rows = list(csv.DictReader((a.raw_dir / "manifest.csv").open()))
+    cells: dict[str, dict] = {}
+    for r in rows:
+        cells.setdefault(r["scene_id"], {})[r["target_type"]] = r
+
+    results, sweep_results = [], []
+    for scene_id, cell_rows in cells.items():
+        if not all((a.raw_dir / f"{scene_id}__{t}_merged.h5").exists() for t in cell_rows):
+            print(f"[skip] {scene_id}: not all B-scans of the cell are merged yet")
+            continue
+        if not {"void", "bone", "anti_bone", "null"} <= set(cell_rows):
+            sw = check_sweep_cell(scene_id, cell_rows, a.raw_dir)
+            plot_sweep_cell(sw, FIG_DIR / f"gprmax_fidelity_sweep_{scene_id}.png")
+            sweep_results.append(sw)
+            print(
+                f"{scene_id} (sweep): signs {sw['sign_pass']} ({sw['n_gated_signs']} gated), "
+                f"mirror amps {sw['pair_pass']} ("
+                + ", ".join(f"{d['pair']} {d['amp_ratio']:.2f}" for d in sw["pairs"])
+                + ")"
+            )
+            continue
+        if not all((a.raw_dir / f"{scene_id}__{t}_merged.h5").exists() for t in cell_rows):
+            print(f"[skip] {scene_id}: not all four B-scans are merged yet")
+            continue
+        res = check_cell(scene_id, cell_rows, a.raw_dir, cfg, a.work_dir)
+        plot_cell(res, FIG_DIR / f"gprmax_fidelity_{scene_id}.png")
+        results.append(res)
+        print(
+            f"{scene_id}: polarity v/b/a = {res['void_polarity']:+d}/{res['bone_polarity']:+d}/"
+            f"{res['anti_bone_polarity']:+d}, anti/bone amp {res['anti_over_bone_amp']:.2f}, "
+            f"v fit bone {res['bone_v_m_per_ns']:.4f} vs {res['v_true_m_per_ns']:.4f}, "
+            f"zc bone {res['bone_zc_m']:.3f} vs {res['depth_m']:.3f}"
+        )
+
+    flat = [
+        {k: v for k, v in r.items() if not k.startswith("_") and not k.endswith("_fit")}
+        for r in results
+    ]
+    if sweep_results:
+        sweep_rows = [
+            {
+                "scene_id": sw["scene_id"],
+                "host": sw["host"],
+                "host_eps": sw["host_eps"],
+                "freq_mhz": sw["freq_mhz"],
+                "depth_m": sw["depth_m"],
+                "target_type": tt,
+                "r": round(p["r"], 4),
+                "eps": p["eps"],
+                "corr_vs_void": round(p["corr"], 4),
+                "top_amp": p["amp"],
+            }
+            for sw in sweep_results
+            for tt, p in sorted(sw["points"].items(), key=lambda kv: -kv[1]["r"])
+        ]
+        with (TABLE_DIR / "gprmax_fidelity_sweep.csv").open("w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(sweep_rows[0].keys()))
+            w.writeheader()
+            w.writerows(sweep_rows)
+    if flat:
+        with (TABLE_DIR / "gprmax_fidelity.csv").open("w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(flat[0].keys()))
+            w.writeheader()
+            w.writerows(flat)
+
+    per = peredo_scenes(a.work_dir)
+    plot_peredo(per, FIG_DIR / "gprmax_fidelity_peredo_triplet.png")
+    peredo_summary = {
+        k: v for k, v in per.items() if k.endswith(("_sequence", "_pass")) and k != "peredo_pass"
+    }
+    peredo_summary["peredo_pass"] = per["peredo_pass"]
+    for k, v in peredo_summary.items():
+        print(f"peredo {k}: {v}")
+
+    summary = {
+        "n_cells": len(flat),
+        "n_sweep_cells": len(sweep_results),
+        "sweep_sign_pass_all": all(s["sign_pass"] for s in sweep_results)
+        if sweep_results
+        else None,
+        "sweep_pair_pass_all": all(s["pair_pass"] for s in sweep_results)
+        if sweep_results
+        else None,
+        "sweep_cells": {
+            s["scene_id"]: {
+                "sign_pass": s["sign_pass"],
+                "pair_pass": s["pair_pass"],
+                "pairs": s["pairs"],
+            }
+            for s in sweep_results
+        },
+        "peredo_pass": per["peredo_pass"],
+        "polarity_pass_all": all(r["polarity_pass"] for r in flat) if flat else None,
+        "amp_match_pass_all": all(r["amp_match_pass"] for r in flat) if flat else None,
+        "hyperbola_pass_all": all(r["hyperbola_pass"] for r in flat) if flat else None,
+        "thresholds": {
+            "amp_ratio": AMP_RATIO_RANGE,
+            "v_tol_frac": V_TOL_FRAC,
+            "zc_tol_m": ZC_TOL_M,
+            "x0_tol_m": X0_TOL_M,
+        },
+        "peredo": peredo_summary,
+    }
+    (TABLE_DIR / f"gprmax_fidelity_summary{'_' + a.tag if a.tag else ''}.json").write_text(
+        json.dumps(summary, indent=2)
+    )
+    print(json.dumps({k: v for k, v in summary.items() if k != "peredo"}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

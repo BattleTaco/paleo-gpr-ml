@@ -4,6 +4,10 @@
 **Purpose**: Everything I need to do on my personal machine to run the synthetic data step, set
 up in advance so I do not have to figure it out in the moment.
 
+> **Update 2026-12-03 (gprMax)**: section 2 is out of date. gprMax 4.0.2 installs from PyPI as a
+> prebuilt wheel (`pip install "gprMax[opencl]==4.0.2"`), and the GPU runs through OpenCL with
+> `-opencl`, no CUDA toolkit or compiler needed. On my 2D models the CPU is actually faster. See note 15.
+
 > **Update 2026-12-03**: nightly is no longer needed. Stable `torch 2.14.1+cu130` runs on the 5090
 > (sm_120 kernels included): `pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130`.
 > The current env is `.venv/` in the repo root. Details in note 13.

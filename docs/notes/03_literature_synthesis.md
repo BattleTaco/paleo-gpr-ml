@@ -11,7 +11,7 @@ There are three active research threads that my project sits at the intersection
 
 **Thread 1: ML for GPR interpretation.** This is mostly in civil engineering and archaeology. People use CNNs (R-CNN, YOLO, ResNet) and segmentation models (U-Net) to detect buried infrastructure, graves, and archaeological features in B-scans and C-scans. The methods work well when you have enough labeled data. Synthetic data from gprMax is commonly used to fill the gap. Best results: ~94% accuracy for grave detection (Green), 92% Dice for archaeological segmentation (Kücükdemirci).
 
-**Thread 2: GPR for fossil detection.** This is much thinner. Two papers actually detect fossils with GPR: a whale skeleton in Peru (Peredo, 2024) and dinosaur bones in Sicily (Catanzariti, 2023). Both use physics-based interpretation, not ML. They confirm that GPR can physically detect buried fossils through dielectric contrast, but the interpretation requires expert human judgment.
+**Thread 2: GPR for fossil detection.** This is much thinner. Two papers actually detect fossils with GPR: a whale skeleton in Peru (Peredo, 2024) and dinosaur bones in Sicily (Garilli, 2023). Both use physics-based interpretation, not ML. They confirm that GPR can physically detect buried fossils through dielectric contrast, but the interpretation requires expert human judgment.
 
 **Thread 3: DL for paleontological image analysis.** Mostly CT segmentation. Yu et al. (2022) and Knutsen (2024) both use U-Net variants to segment fossils from CT scans. The methods work well within-domain but fail to generalize across taxa. Data scarcity and annotation cost are the universal bottlenecks.
 

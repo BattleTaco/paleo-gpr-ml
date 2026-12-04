@@ -25,7 +25,7 @@ from src.data.forward_model_1d import (
     synthesize_trace,
 )
 
-# Dielectric values from the reading notes (Peredo 2024, Catanzariti 2023).
+# Dielectric values from the reading notes (Peredo 2024, Garilli 2023).
 EPS = {
     "dry sand": 4.0,
     "limestone": 6.0,

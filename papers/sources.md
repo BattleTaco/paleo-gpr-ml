@@ -24,7 +24,7 @@ These are the backbone of the literature review. Reading notes are in `papers/re
 |---|---|---|---|---|
 | 1 | Yu et al., *AI in Paleontology* (review) | `references/AI_in_Paleontology.pdf` | `reading_notes/01_ai_in_paleontology.md` | The big-picture map of where ML is (and isn't) used in paleo. Shows data scarcity is the field's bottleneck. |
 | 2 | Peredo et al., *GPR Vertebrate Skeleton Detection* (2024) | `references/GPR_Vertebrate_Skeleton_Detection_2024.pdf` | `reading_notes/02_gpr_vertebrate_skeleton_detection.md` | Proof that GPR physically detects large vertebrate bones. Forward modeling + polarity triplet analysis, my physics anchor for synthetic targets. |
-| 3 | Catanzariti et al., *GPR Dinosaur Bones, Sicily* (2023) | `references/GPR_Dinosaur_Bones_Sicily_2023.pdf` | `reading_notes/03_gpr_dinosaur_bones_sicily.md` | **The dinosaur one.** Theropod bones found with 2 GHz GPR + Kirchhoff migration + Hilbert transform. My "this is real for dinosaurs" justification. |
+| 3 | Garilli et al., *Ground Penetrating Radar to detect dinosaur bones within a Cretaceous hard limestone in Sicily*, Cretaceous Research 150, 105582 (2023), doi:10.1016/j.cretres.2023.105582 | `references/GPR_Dinosaur_Bones_Sicily_2023.pdf` | `reading_notes/03_gpr_dinosaur_bones_sicily.md` | **The dinosaur one.** Theropod bones found with 2 GHz GPR + Kirchhoff migration + Hilbert transform. My "this is real for dinosaurs" justification. |
 | 4 | Kücükdemirci & Sarris, *GPR AI Review* (2022) | `references/GPR_AI_Review_2022.pdf` | `reading_notes/04_gpr_ai_review_2022.md` | How ML is actually applied to GPR (R-CNN, U-Net, ResNet, gprMax synthetic data), but for archaeology/infrastructure, not fossils. Methods menu. |
 | 5 | Yu et al., *Fossil CT Segmentation* (2022) | `references/Fossil_CT_Segmentation_2022.pdf` | `reading_notes/05_fossil_ct_segmentation_2022.md` | DeepLab v3+ for fossil-vs-rock segmentation. Architecture reference + shows the CV-in-paleo side. |
 | 6 | Knutsen & Konovalov, *Fossil CT Acceleration* (2024) | `references/Fossil_CT_Acceleration_2024.pdf` | `reading_notes/06_fossil_ct_acceleration_2024.md` | UNet + EfficientNet-V2-XL, 0.96 Dice from only 18 slices. Lessons on training under extreme data scarcity (my situation too). |
@@ -103,7 +103,7 @@ Found while pressure-testing the hypothesis (2026-06-10). These establish that m
 ### Real-fossil GPR figures to digitize (H1d test anchor, TODO)
 
 Per the plan, build a small *real* fossil-GPR test set by digitizing B-scan figures from these (cite + seek permission; log crops + provenance here as I extract them):
-- Catanzariti et al. 2023 (theropod, Sicily), `references/GPR_Dinosaur_Bones_Sicily_2023.pdf`
+- Garilli et al. 2023 (theropod, Sicily), `references/GPR_Dinosaur_Bones_Sicily_2023.pdf`
 - Peredo et al. 2024 (whale skeleton, Peru), `references/GPR_Vertebrate_Skeleton_Detection_2024.pdf`
 - Bargiano fossil-GPR FDTD paper (Italy), link in the gap-validation section above.
 

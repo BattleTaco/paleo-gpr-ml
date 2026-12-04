@@ -30,8 +30,10 @@ From Peredo et al. (2024) - Vertebrate Skeleton GPR:
 - Wet sediment permittivity: ~10-25
 - The contrast ratio matters more than absolute values
 
-From Catanzariti et al. (2023) - Dinosaur Bones Sicily:
-- Limestone matrix permittivity: ~4-8
+From Garilli et al. (2023) - Dinosaur Bones Sicily:
+- Limestone matrix permittivity: the paper gives no eps. Its hyperbola-fit velocities (9.77 to
+  11.20 cm/ns) imply eps of about 7.2 to 9.4. (Correction 2026-12-03: this line used to say ~4-8
+  and credit this paper. That range is generic and has no source in my notes.)
 - The 2 GHz frequency resolves features at centimeter scale
 - Bone in limestone produces clear diffraction hyperbolas
 
