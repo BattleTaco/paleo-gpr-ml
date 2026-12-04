@@ -943,8 +943,8 @@ null negatives already charge for that in every AP, but it's high.
 
 ## A5: take the sign away and nothing changes (2026-12-04)
 
-**Status: preliminary**, same as above: point estimates final, intervals from 50 resamples
-until the 10,000-resample run lands. Registered in experiment_03 (A5) and pushed (fa696b2)
+**Status: final** (10,000 resamples; summary `results/tables/transfer_h1_summary_env.json`,
+figures `results/figures/transfer_vs_r_{iou05,hit}_env.png`). Registered in experiment_03 (A5) and pushed (fa696b2)
 before any envelope image existed.
 
 I rebuilt every image as the envelope (|hilbert| down each trace, padded), so the detector can't
@@ -953,8 +953,8 @@ folds and seeds). Column hit, 800 MHz:
 
 | | signed input | envelope input |
 |---|---|---|
-| mirror-pair D | 0.061 | 0.039 [0.022, 0.052] |
-| H1a | 0.075 | 0.070 [0.054, 0.089] |
+| mirror-pair D | 0.061 [0.042, 0.075] | 0.039 [0.023, 0.053] |
+| H1a | 0.075 [0.054, 0.093] | 0.070 [0.053, 0.084] |
 | box top shift at r = -0.3, dry sand / limestone | 0.42 / 0.61 | 0.50 / 0.63 |
 | IoU 0.5 verdict | box-confounded | box-confounded |
 
@@ -967,6 +967,30 @@ IoU prediction held too.
 Put together with the main arms: on the controlled set, reflection sign is not what limits
 void-to-bone transfer for a YOLO detector. Where the echo energy sits is. Our report found no GPR
 deep-learning study that had tested a sign-free input for transfer, so this is a new result.
+
+## The bootstrap went from 3.7 hours to 100 seconds (2026-12-04)
+
+One H1 analysis took about 3.7 hours on one core. Every one of the 10,000 cell draws re-ran box
+matching on every image, and that matching doesn't depend on the draw at all. `APMetric` in
+`src/models/transfer_stats.py` matches each run once, sorts its detections once, and turns a draw
+into a vector of cell counts. AP for all draws is then one weighted cumulative sum. Same draws
+(same seed), same estimator.
+
+How I checked it, since a faster wrong answer is worse than a slow right one:
+
+- Tests compare it against the per-draw loop on random data with nulls, empty images and all
+  three thresholds (IoU 0.5, IoU 0.3, column hit), for the plain bootstrap, paired differences,
+  mirror D and the hinge fit. They agree to 1e-12.
+- On the real predictions I reran the full 10,000-resample analysis and diffed every number in
+  the summary against the committed one. No verdict, flag or point estimate changed. The largest
+  difference was 0.0005 in one interval bound (IoU 0.3, limestone hinge), from exact score ties
+  between cells. YOLO's float32 scores do tie, and no AP definition says which tied detection
+  comes first.
+
+Time: 1 minute 40 seconds for the main analysis, about 130 times faster. The A5 final numbers
+above came from it. Writing these tests also caught a latent crash: an image with no apex point
+(`gt_pts=None`) broke the column-hit branch. Real records always carry an empty array, so it
+never fired, but it's fixed.
 
 ## Things that bit me (for future-me)
 

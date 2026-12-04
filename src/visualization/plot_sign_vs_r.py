@@ -40,7 +40,13 @@ def physics_series(rows: list[dict], y: str = "corr_vs_void") -> dict:
     out = {}
     for key, by_r in acc.items():
         out[key] = [
-            (rv, float(np.median(v)), float(np.percentile(v, 10)), float(np.percentile(v, 90)), len(v))
+            (
+                rv,
+                float(np.median(v)),
+                float(np.percentile(v, 10)),
+                float(np.percentile(v, 90)),
+                len(v),
+            )
             for rv, v in sorted(by_r.items())
         ]
     return out
@@ -83,7 +89,15 @@ def plot(
                 continue
             r, m, lo, hi, n = (np.array(c) for c in zip(*pts))
             ax.fill_between(r, lo, hi, color=color, alpha=0.18, lw=0)
-            ax.plot(r, m, "o-", color=color, ms=4, lw=1.4, label=host if n.max() <= 1 else f"{host} (n/pt {int(n.max())})")
+            ax.plot(
+                r,
+                m,
+                "o-",
+                color=color,
+                ms=4,
+                lw=1.4,
+                label=host if n.max() <= 1 else f"{host} (n/pt {int(n.max())})",
+            )
         ax.axvline(0, color="k", lw=0.8, ls=":")
         if zero_line:
             ax.axhline(0, color="k", lw=0.6)
@@ -116,8 +130,14 @@ def main() -> None:
             print(f"{k[1]:10s} {k[0]:5.0f} MHz: sign agreement at |r| >= 0.10: {v}")
     else:
         s = metric_series(_rows(a.metric))
-        plot(s, a.ylabel or "mAP@0.5 (void-trained)", "Transfer vs signed r", a.out, zero_line=False,
-             ylim=(0.0, 1.02))
+        plot(
+            s,
+            a.ylabel or "mAP@0.5 (void-trained)",
+            "Transfer vs signed r",
+            a.out,
+            zero_line=False,
+            ylim=(0.0, 1.02),
+        )
     print(f"wrote {a.out}")
 
 

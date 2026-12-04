@@ -286,7 +286,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--out-dir", type=Path, default=PROCESSED_DATA_DIR / "synthetic" / "images")
     p.add_argument("--image-size", type=int, default=416)
     p.add_argument(
-        "--representation", choices=("signed", "envelope"), default="signed",
+        "--representation",
+        choices=("signed", "envelope"),
+        default="signed",
         help="signed amplitude map (default) or sign-free envelope (amendment A5)",
     )
     return p.parse_args()

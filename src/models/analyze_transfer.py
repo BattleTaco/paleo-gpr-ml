@@ -33,15 +33,16 @@ import numpy as np
 
 from src.config import RESULTS_DIR
 from src.models.transfer_stats import (
-    HIT,
-    cluster_bootstrap,
     H1_MIN_EFFECT,
+    HIT,
     N_BOOT,
-    ImageResult,
+    APMetric,
     Estimate,
+    ImageResult,
     _cells_draws,
     _seed_mean,
-    ap50,
+    _seed_means,
+    cluster_bootstrap,
     h1b_mirror_difference,
     h1b_shape,
     paired_difference,
@@ -92,7 +93,11 @@ def select(runs: list[list[dict]], **eq) -> list[list[ImageResult]]:
     for run in runs:
         hits = [r for r in run if _matches(r, eq) and r["target_type"] != "null"]
         cells = {r["cell"] for r in hits}
-        nulls = [r for r in run if r["target_type"] == "null" and r["cell"] in cells and _matches(r, rest)]
+        nulls = [
+            r
+            for r in run
+            if r["target_type"] == "null" and r["cell"] in cells and _matches(r, rest)
+        ]
         out.append(to_results(hits + nulls))
     return out
 
@@ -111,7 +116,14 @@ def ratio_estimate(num_a, num_b, den_a, den_b, metric, n_boot, seed=0) -> Estima
         return n / d if abs(d) > 1e-9 else np.nan
 
     point = val(range(len(cells)))
-    boots = np.array([val(d) for d in _cells_draws(cells, n_boot, seed)])
+    draws = _cells_draws(cells, n_boot, seed)
+    sm = {
+        k: _seed_means(metric, v, cells, draws)
+        for k, v in (("na", num_a), ("nb", num_b), ("da", den_a), ("db", den_b))
+    }
+    d = sm["da"] - sm["db"]
+    with np.errstate(all="ignore"):
+        boots = np.where(np.abs(d) > 1e-9, (sm["na"] - sm["nb"]) / d, np.nan)
     lo, hi = np.nanpercentile(boots, [2.5, 97.5])
     return Estimate(float(point), float(lo), float(hi))
 
@@ -121,21 +133,30 @@ def ap_curve(runs: list[list[dict]], iou: float, n_boot: int) -> list[dict]:
 
     r = 0 (null) has no ground truth and is skipped; void is reported with r = "void".
     """
-    metric = lambda ims: ap50(ims, iou_thr=iou)  # noqa: E731
+    metric = APMetric(iou)
     rows = []
     for host, freq, rr in sorted({(r["host"], r["freq_mhz"], _r_of(r)) for r in runs[0]}):
         if rr == 0.0:
             continue
         sel = []
         for run in runs:  # this r's images plus the same cells' nulls as negatives (A4)
-            hits = [r for r in run if r["host"] == host and r["freq_mhz"] == freq and _r_of(r) == rr]
+            hits = [
+                r for r in run if r["host"] == host and r["freq_mhz"] == freq and _r_of(r) == rr
+            ]
             cells = {r["cell"] for r in hits}
             nulls = [r for r in run if r["target_type"] == "null" and r["cell"] in cells]
             sel.append(to_results(hits + nulls))
         est = cluster_bootstrap(sel, metric, n_boot=n_boot)
         rows.append(
-            {"iou": iou, "host": host, "freq_mhz": freq, "r": rr if rr != 9.0 else "void",
-             "point": est.point, "lo": est.lo, "hi": est.hi}
+            {
+                "iou": iou,
+                "host": host,
+                "freq_mhz": freq,
+                "r": rr if rr != 9.0 else "void",
+                "point": est.point,
+                "lo": est.lo,
+                "hi": est.hi,
+            }
         )
     return rows
 
@@ -149,7 +170,7 @@ def analyze(root: Path, n_boot: int = N_BOOT, suffix: str = "") -> dict:
     out: dict = {"n_seeds": {c: len(v) for c, v in runs.items()}, "iou": {}}
     curve_rows = []
     for iou in THRESHOLDS:
-        metric = lambda ims, t=iou: ap50(ims, iou_thr=t)  # noqa: E731
+        metric = APMetric(iou)
         res: dict = {}
         # Curve: void-trained AP per host, freq, r (and void itself).
         curve_rows += ap_curve(runs["void"], iou, n_boot)
@@ -182,9 +203,14 @@ def analyze(root: Path, n_boot: int = N_BOOT, suffix: str = "") -> dict:
                 res["H1c_recovery"] = {**rec.__dict__, "supported": rec.point >= 0.5 and rec.lo > 0}
         out["iou"][str(iou)] = res
     # Cnull: false positives per image (score >= 0.25) of the void-trained detector at r = 0.
-    nulls = [[r for r in run if r["target_type"] == "null" and r["freq_mhz"] == 800.0] for run in runs["void"]]
+    nulls = [
+        [r for r in run if r["target_type"] == "null" and r["freq_mhz"] == 800.0]
+        for run in runs["void"]
+    ]
     out["Cnull_fp_per_image_at_0.25"] = float(
-        np.mean([np.mean([sum(s >= 0.25 for s in r["scores"]) for r in run]) for run in nulls if run])
+        np.mean(
+            [np.mean([sum(s >= 0.25 for s in r["scores"]) for r in run]) for run in nulls if run]
+        )
     )
     # A3 + A4: IoU 0.5 is primary. It counts as support only if the column-hit check (box
     # height and which echo it sits on don't matter) agrees; IoU 0.3 is reported alongside.
@@ -192,8 +218,13 @@ def analyze(root: Path, n_boot: int = N_BOOT, suffix: str = "") -> dict:
         if all(k in out["iou"][t] for t in ("0.5", HIT)):
             a, pt = out["iou"]["0.5"][k]["supported"], out["iou"][HIT][k]["supported"]
             out[f"{k}_verdict"] = (
-                "supported" if a and pt else "box-confounded" if a else
-                "hit-only" if pt else "not supported"
+                "supported"
+                if a and pt
+                else "box-confounded"
+                if a
+                else "hit-only"
+                if pt
+                else "not supported"
             )
     out["min_effect"] = H1_MIN_EFFECT
     out["_curve"] = curve_rows
@@ -217,7 +248,9 @@ def main() -> None:
             w = csv.DictWriter(fh, fieldnames=list(rows[0]))
             w.writeheader()
             w.writerows(rows)
-    (tables / f"transfer_h1_summary{a.suffix}.json").write_text(json.dumps(res, indent=2, default=float))
+    (tables / f"transfer_h1_summary{a.suffix}.json").write_text(
+        json.dumps(res, indent=2, default=float)
+    )
     print(json.dumps({k: v for k, v in res.items() if k != "iou"}, indent=2, default=float))
 
 

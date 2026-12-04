@@ -184,7 +184,10 @@ Catch-up entry. Between March and now the work lived in notes 08 to 17 and in
 - How much of the residual 0.06 asymmetry at column hit is sign and how much is the weaker top
   echo at r = -0.3. Answered by A5 the same day (preliminary intervals): a sign-free envelope
   detector keeps the asymmetry (D 0.039, H1a 0.070, both clear of zero) and the same base-echo
-  box slide. The residual is echo geometry, not sign (note 15).
+  box slide. The residual is echo geometry, not sign (note 15). Final at 10,000 resamples:
+  D 0.039 [0.023, 0.053], H1a 0.070 [0.053, 0.084].
+- Analysis latency: the cell bootstrap is now batched (`APMetric`), 3.7 h to 100 s, verified
+  against the old path to 1e-12 in tests and to 0.0005 on the real data (score ties).
 
 ### Decisions made
 

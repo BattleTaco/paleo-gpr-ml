@@ -1338,7 +1338,8 @@ def main() -> None:
         "kinematics_fullspace_3b": fsc["pass"],
         "schettino_vs_1d": per["schettino_pass"],
         "tuning_regime_report": {
-            s["scene_id"]: {"sign_pass": s["sign_pass"], "pair_pass": s["pair_pass"]} for s in tuning
+            s["scene_id"]: {"sign_pass": s["sign_pass"], "pair_pass": s["pair_pass"]}
+            for s in tuning
         },
     }
     gate["pass"] = (
@@ -1351,7 +1352,8 @@ def main() -> None:
             and gate["schettino_vs_1d"]
         )
     )
-    print(f"GATE (D1-D3): {json.dumps({k: v for k, v in gate.items() if k != 'tuning_regime_report'})}")
+    brief = {k: v for k, v in gate.items() if k != "tuning_regime_report"}
+    print(f"GATE (D1-D4): {json.dumps(brief)}")
 
     summary = {
         "gate": gate,

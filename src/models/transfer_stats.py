@@ -57,7 +57,9 @@ class ImageResult:
     gt_pts: np.ndarray | None = None  # (n_gt, 2) apex points (x, y), for the column-hit metric
 
 
-HIT = "hit"  # pass as iou_thr: column hit (A4): box contains the apex column and overlaps the label box in time
+# Pass as iou_thr for the column hit (A4): the box contains the apex column and overlaps the
+# label box in time.
+HIT = "hit"
 
 
 def box_iou(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -85,11 +87,18 @@ def _match(images: Sequence[ImageResult], iou_thr: float):
         boxes = np.asarray(im.boxes, float).reshape(-1, 4)[order]
         used = np.zeros(len(gt), bool)
         if iou_thr == HIT:
-            pts = np.asarray(im.gt_pts, float).reshape(-1, 2)
+            pts = (
+                np.zeros((0, 2))
+                if im.gt_pts is None
+                else np.asarray(im.gt_pts, float).reshape(-1, 2)
+            )
             ious = (
                 (boxes[:, None, 0] <= pts[None, :, 0])
                 & (pts[None, :, 0] <= boxes[:, None, 2])
-                & (np.minimum(boxes[:, None, 3], gt[None, :, 3]) > np.maximum(boxes[:, None, 1], gt[None, :, 1]))
+                & (
+                    np.minimum(boxes[:, None, 3], gt[None, :, 3])
+                    > np.maximum(boxes[:, None, 1], gt[None, :, 1])
+                )
             ).astype(float)
             thr = 0.5
         else:
@@ -172,6 +181,88 @@ def _seed_mean(metric, runs: Sequence[Sequence[ImageResult]], cells, pick) -> fl
     return float(np.nanmean(vals))
 
 
+class APMetric:
+    """``ap50`` at one threshold, plus a batched path for cell-bootstrap draws.
+
+    Matching (``_match``) is per image, so it doesn't depend on which cells a draw picks. Each run
+    is matched once, its detections sorted by score once, and a draw becomes a vector of cell
+    multiplicities. AP for every draw is then one weighted cumulative sum over that sorted list.
+    Calling it on an image list is exactly ``ap50``. The batched values equal ``ap50`` on the
+    resampled list (tests/test_transfer_stats.py), except that exact score ties between two
+    different cells can be ordered differently, which no metric definition pins down anyway.
+    """
+
+    CHUNK = 256  # draws per block: bounds memory at CHUNK x n_detections floats
+
+    def __init__(self, iou_thr: float | str = 0.5):
+        self.iou_thr = iou_thr
+
+    def __call__(self, images: Sequence[ImageResult]) -> float:
+        return ap50(images, iou_thr=self.iou_thr)
+
+    def _prep(self, run: Sequence[ImageResult], cells: list[str]):
+        bc = _by_cell(run)
+        tps, cidx, scores = [], [], []
+        n_gt = np.zeros(len(cells))
+        for ci, c in enumerate(cells):
+            s, t, n = _match(bc.get(c, []), self.iou_thr)
+            scores.append(s)
+            tps.append(t)
+            cidx.append(np.full(len(s), ci))
+            n_gt[ci] = n
+        s = np.concatenate(scores) if scores else np.zeros(0)
+        order = np.argsort(-s, kind="stable")  # same tie rule as ap50
+        tp = np.concatenate(tps).astype(float)[order] if tps else np.zeros(0)
+        ci = np.concatenate(cidx)[order] if cidx else np.zeros(0, int)
+        return tp, ci, n_gt
+
+    def batch(
+        self, run: Sequence[ImageResult], cells: list[str], weights: np.ndarray
+    ) -> np.ndarray:
+        """AP for each row of *weights* (draws x cells, cell multiplicities)."""
+        tp, ci, n_gt_cell = self._prep(run, cells)
+        n_gt = weights @ n_gt_cell
+        out = np.full(len(weights), np.nan)
+        if tp.size == 0:
+            out[n_gt > 0] = 0.0
+            return out
+        fp = 1.0 - tp
+        for a in range(0, len(weights), self.CHUNK):
+            w = weights[a : a + self.CHUNK][:, ci]
+            ctp = np.cumsum(w * tp, axis=1)
+            cfp = np.cumsum(w * fp, axis=1)
+            ng = n_gt[a : a + self.CHUNK, None]
+            recall = ctp / np.where(ng > 0, ng, 1.0)
+            precision = ctp / np.maximum(ctp + cfp, 1.0)
+            b = len(w)
+            mrec = np.hstack([np.zeros((b, 1)), recall, np.ones((b, 1))])
+            mpre = np.hstack([np.zeros((b, 1)), precision, np.zeros((b, 1))])
+            mpre = np.maximum.accumulate(mpre[:, ::-1], axis=1)[:, ::-1]
+            ap = np.sum(np.diff(mrec, axis=1) * mpre[:, 1:], axis=1)
+            out[a : a + self.CHUNK] = np.where(ng[:, 0] > 0, ap, np.nan)
+        return out
+
+
+def _weights(draws: np.ndarray, n_cells: int) -> np.ndarray:
+    w = np.zeros((len(draws), n_cells))
+    np.add.at(w, (np.repeat(np.arange(len(draws)), draws.shape[1]), draws.ravel()), 1.0)
+    return w
+
+
+def _seed_means(
+    metric, runs: Sequence[Sequence[ImageResult]], cells, draws: np.ndarray
+) -> np.ndarray:
+    """``_seed_mean`` for every draw at once; batched when *metric* is an ``APMetric``."""
+    if not isinstance(metric, APMetric):
+        return np.array([_seed_mean(metric, runs, cells, d) for d in draws])
+    w = _weights(draws, len(cells))
+    vals = np.vstack([metric.batch(run, cells, w) for run in runs])
+    with np.errstate(all="ignore"):
+        allnan = np.all(np.isnan(vals), axis=0)
+        m = np.nanmean(np.where(allnan[None, :], 0.0, vals), axis=0)
+    return np.where(allnan, np.nan, m)
+
+
 @dataclass(frozen=True)
 class Estimate:
     point: float
@@ -197,7 +288,7 @@ def cluster_bootstrap(
     cells = sorted({im.cell for im in runs[0]})
     point = _seed_mean(metric, runs, cells, range(len(cells)))
     draws = _cells_draws(cells, n_boot, seed)
-    boots = np.array([_seed_mean(metric, runs, cells, d) for d in draws])
+    boots = _seed_means(metric, runs, cells, draws)
     lo, hi = np.nanpercentile(boots, [100 * alpha / 2, 100 * (1 - alpha / 2)])
     return Estimate(point, float(lo), float(hi))
 
@@ -221,9 +312,7 @@ def paired_difference(
     full = range(len(cells))
     point = _seed_mean(metric, runs_a, cells, full) - _seed_mean(metric, runs_b, cells, full)
     draws = _cells_draws(cells, n_boot, seed)
-    boots = np.array(
-        [_seed_mean(metric, runs_a, cells, d) - _seed_mean(metric, runs_b, cells, d) for d in draws]
-    )
+    boots = _seed_means(metric, runs_a, cells, draws) - _seed_means(metric, runs_b, cells, draws)
     lo, hi = np.nanpercentile(boots, [100 * alpha / 2, 100 * (1 - alpha / 2)])
     return Estimate(point, float(lo), float(hi))
 
@@ -265,7 +354,15 @@ def h1b_mirror_difference(
         )
 
     point = d_of(range(len(cells)))
-    boots = np.array([d_of(d) for d in _cells_draws(cells, n_boot, seed)])
+    draws = _cells_draws(cells, n_boot, seed)
+    boots = np.mean(
+        [
+            _seed_means(metric, runs_by_r[a], cells, draws)
+            - _seed_means(metric, runs_by_r[-a], cells, draws)
+            for a in abs_rs
+        ],
+        axis=0,
+    )
     lo, hi = np.nanpercentile(boots, [100 * alpha / 2, 100 * (1 - alpha / 2)])
     return Estimate(point, float(lo), float(hi))
 
@@ -304,7 +401,9 @@ def h1b_shape(
         return hinge_fit(np.array(rs), np.array(ys))
 
     a, bp, bn = fit(range(len(cells)))
-    boots = np.array([fit(d) for d in _cells_draws(cells, n_boot, seed)])
+    draws = _cells_draws(cells, n_boot, seed)
+    ys = np.vstack([_seed_means(metric, runs_by_r[r], cells, draws) for r in rs])  # r x draws
+    boots = np.array([hinge_fit(np.array(rs), ys[:, k]) for k in range(ys.shape[1])])
     q = [100 * alpha / 2, 100 * (1 - alpha / 2)]
     bp_ci = tuple(float(v) for v in np.nanpercentile(boots[:, 1], q))
     bn_ci = tuple(float(v) for v in np.nanpercentile(boots[:, 2], q))

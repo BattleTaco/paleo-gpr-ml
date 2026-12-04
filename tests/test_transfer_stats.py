@@ -200,14 +200,108 @@ def test_physics_series_and_sign_agreement(tmp_path):
     for cell in range(3):
         for r in (0.3, 0.1, 0.05, 0.0, -0.05, -0.1, -0.3):
             rows.append(
-                {"target_type": "x", "freq_mhz": "800", "host": "dry_sand", "r": str(r),
-                 "corr_vs_void": str(np.sign(r) * 0.9 + 0.01 * cell)}
+                {
+                    "target_type": "x",
+                    "freq_mhz": "800",
+                    "host": "dry_sand",
+                    "r": str(r),
+                    "corr_vs_void": str(np.sign(r) * 0.9 + 0.01 * cell),
+                }
             )
-    rows.append({"target_type": "void", "freq_mhz": "800", "host": "dry_sand", "r": "0.33",
-                 "corr_vs_void": "1"})
+    rows.append(
+        {
+            "target_type": "void",
+            "freq_mhz": "800",
+            "host": "dry_sand",
+            "r": "0.33",
+            "corr_vs_void": "1",
+        }
+    )
     s = physics_series(rows)
     assert len(s[(800.0, "dry_sand")]) == 7
     assert sign_agreement(s)[(800.0, "dry_sand")] == 1.0
     out = tmp_path / "f.png"
     plot(s, "y", "t", out)
     assert out.stat().st_size > 0
+
+
+# --- batched bootstrap (APMetric) must equal the per-draw loop -------------------------------
+
+
+def _random_runs(n_cells=12, n_seeds=3, seed=0, shift=0.0):
+    from src.models.transfer_stats import ImageResult
+
+    rng = np.random.default_rng(seed)
+    runs = []
+    for _ in range(n_seeds):
+        run = []
+        for c in range(n_cells):
+            gt = np.array([[100.0, 100.0, 200.0, 180.0]])
+            nb = rng.integers(0, 5)
+            boxes = gt + rng.normal(shift, 25.0, size=(nb, 4))
+            run.append(
+                ImageResult(
+                    f"t{c}",
+                    f"cell{c:02d}",
+                    gt,
+                    boxes,
+                    rng.random(nb),
+                    gt_pts=np.array([[150.0, 120.0]]),
+                )
+            )
+            nn = rng.integers(0, 3)  # a null image: false positives only
+            run.append(
+                ImageResult(
+                    f"n{c}",
+                    f"cell{c:02d}",
+                    np.zeros((0, 4)),
+                    rng.uniform(0, 400, size=(nn, 4)),
+                    rng.random(nn) * 0.6,
+                )
+            )
+        runs.append(run)
+    return runs
+
+
+@pytest.mark.parametrize("thr", [0.5, 0.3, "hit"])
+def test_batched_bootstrap_matches_loop(thr):
+    from src.models.transfer_stats import (
+        APMetric,
+        ap50,
+        cluster_bootstrap,
+        h1b_mirror_difference,
+        h1b_shape,
+        paired_difference,
+    )
+
+    loop = lambda ims: ap50(ims, iou_thr=thr)  # noqa: E731  (old path: one ap50 per draw)
+    fast = APMetric(thr)
+    a, b = _random_runs(seed=1), _random_runs(seed=2, shift=15.0)
+    e1, e2 = cluster_bootstrap(a, loop, n_boot=300), cluster_bootstrap(a, fast, n_boot=300)
+    assert np.allclose([e1.point, e1.lo, e1.hi], [e2.point, e2.lo, e2.hi], atol=1e-12)
+    p1, p2 = paired_difference(a, b, loop, n_boot=300), paired_difference(a, b, fast, n_boot=300)
+    assert np.allclose([p1.point, p1.lo, p1.hi], [p2.point, p2.lo, p2.hi], atol=1e-12)
+    by_r = {
+        r: _random_runs(seed=10 + i, shift=5.0 * i)
+        for i, r in enumerate((0.1, -0.1, 0.2, -0.2, 0.3, -0.3))
+    }
+    m1 = h1b_mirror_difference(by_r, metric=loop, n_boot=200)
+    m2 = h1b_mirror_difference(by_r, metric=fast, n_boot=200)
+    assert np.allclose([m1.point, m1.lo, m1.hi], [m2.point, m2.lo, m2.hi], atol=1e-12)
+    s1, s2 = h1b_shape(by_r, loop, n_boot=200), h1b_shape(by_r, fast, n_boot=200)
+    for k in ("a", "b_pos", "b_neg"):
+        assert abs(s1[k] - s2[k]) < 1e-12
+    assert np.allclose(s1["b_pos_ci"] + s1["b_neg_ci"], s2["b_pos_ci"] + s2["b_neg_ci"], atol=1e-12)
+    assert (s1["sharp"], s1["gradual"]) == (s2["sharp"], s2["gradual"])
+
+
+def test_batched_ap_handles_no_detections_and_no_gt():
+    from src.models.transfer_stats import APMetric, ImageResult
+
+    cells = ["c0", "c1"]
+    run = [
+        ImageResult("a", "c0", np.array([[0, 0, 10, 10.0]]), np.zeros((0, 4)), np.zeros(0)),
+        ImageResult("b", "c1", np.zeros((0, 4)), np.zeros((0, 4)), np.zeros(0)),
+    ]
+    out = APMetric(0.5).batch(run, cells, np.array([[1.0, 1.0], [0.0, 2.0]]))
+    assert out[0] == 0.0 and np.isnan(out[1])

@@ -96,8 +96,12 @@ def build_dataset(
     """Write the YOLO data.yaml for one round; return it and the test entries (all types)."""
     spec = CONDITIONS[cond]
     split = fold_split(folds, test_fold)
-    train = [e for e in index if split[e["cell"]] == "train" and e["target_type"] in spec["train_types"]]
-    val = [e for e in index if split[e["cell"]] == "val" and e["target_type"] in spec["train_types"]]
+    train = [
+        e for e in index if split[e["cell"]] == "train" and e["target_type"] in spec["train_types"]
+    ]
+    val = [
+        e for e in index if split[e["cell"]] == "val" and e["target_type"] in spec["train_types"]
+    ]
     test = [e for e in index if split[e["cell"]] == "test"]
     train_imgs = [e["image"] for e in train]
     if spec["flip"]:
@@ -150,7 +154,9 @@ def train_and_predict(
             txt = e["label"].read_text().strip()
             for line in txt.splitlines():
                 _, cx, cy, bw, bh = map(float, line.split())
-                gt.append([(cx - bw / 2) * w, (cy - bh / 2) * h, (cx + bw / 2) * w, (cy + bh / 2) * h])
+                gt.append(
+                    [(cx - bw / 2) * w, (cy - bh / 2) * h, (cx + bw / 2) * w, (cy + bh / 2) * h]
+                )
             fh.write(
                 json.dumps(
                     {
@@ -161,7 +167,9 @@ def train_and_predict(
                         "host": e["host"],
                         "freq_mhz": e["freq_mhz"],
                         "gt": gt,
-                        "gt_pts": [] if e["apex"] is None else [[e["apex"][0] * w, e["apex"][1] * h]],
+                        "gt_pts": []
+                        if e["apex"] is None
+                        else [[e["apex"][0] * w, e["apex"][1] * h]],
                         "boxes": res.boxes.xyxy.cpu().numpy().round(2).tolist(),
                         "scores": res.boxes.conf.cpu().numpy().round(5).tolist(),
                     }
@@ -184,7 +192,8 @@ def main() -> None:
     p.add_argument("--model", default="yolov8n.pt")
     p.add_argument("--out", type=Path, default=RESULTS_DIR / "transfer_cv")
     p.add_argument(
-        "--suffix", default="",
+        "--suffix",
+        default="",
         help="appended to each condition's output dir, e.g. _env for the A5 envelope arm",
     )
     a = p.parse_args()

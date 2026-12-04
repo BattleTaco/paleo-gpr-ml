@@ -17,8 +17,12 @@ import numpy as np
 
 from src.config import PROCESSED_DATA_DIR, RESULTS_DIR
 
-TARGETS = (("void", "void (r = +0.49)"), ("rp020", "r = +0.20"), ("rm020", "r = -0.20"),
-           ("rm030", "r = -0.30"))
+TARGETS = (
+    ("void", "void (r = +0.49)"),
+    ("rp020", "r = +0.20"),
+    ("rm020", "r = -0.20"),
+    ("rm030", "r = -0.30"),
+)
 
 
 def main() -> None:
@@ -32,8 +36,9 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--cell", default="limestone_d013_r050_x23_f0800")
     p.add_argument("--cond", default="void")
-    p.add_argument("--images", type=Path,
-                   default=PROCESSED_DATA_DIR / "synthetic" / "a1_full_images")
+    p.add_argument(
+        "--images", type=Path, default=PROCESSED_DATA_DIR / "synthetic" / "a1_full_images"
+    )
     p.add_argument("--out", type=Path, default=RESULTS_DIR / "figures" / "lens_example.png")
     a = p.parse_args()
     recs = {}
@@ -48,14 +53,32 @@ def main() -> None:
         ax.imshow(img, cmap="gray", vmin=0, vmax=255)
         rec = recs[tt]
         g = np.asarray(rec["gt"], float).reshape(-1, 4)[0]
-        ax.add_patch(Rectangle(g[:2], g[2] - g[0], g[3] - g[1], fill=False, ec="tab:green",
-                               lw=1.6, label="label box"))
+        ax.add_patch(
+            Rectangle(
+                g[:2],
+                g[2] - g[0],
+                g[3] - g[1],
+                fill=False,
+                ec="tab:green",
+                lw=1.6,
+                label="label box",
+            )
+        )
         if rec["scores"]:
             k = int(np.argmax(rec["scores"]))
             b = np.asarray(rec["boxes"], float).reshape(-1, 4)[k]
-            ax.add_patch(Rectangle(b[:2], b[2] - b[0], b[3] - b[1], fill=False, ec="tab:red",
-                                   lw=1.6, ls="--",
-                                   label=f"void-trained top box ({rec['scores'][k]:.2f})"))
+            ax.add_patch(
+                Rectangle(
+                    b[:2],
+                    b[2] - b[0],
+                    b[3] - b[1],
+                    fill=False,
+                    ec="tab:red",
+                    lw=1.6,
+                    ls="--",
+                    label=f"void-trained top box ({rec['scores'][k]:.2f})",
+                )
+            )
         ax.set_title(title, fontsize=10)
         ax.set_xticks([])
         ax.set_yticks([])
