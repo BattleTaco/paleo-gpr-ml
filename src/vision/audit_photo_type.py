@@ -10,9 +10,13 @@ the audit cannot drift toward agreeing with the filter.
 page on http://127.0.0.1:8765. Keys 1 to 5 pick a type and move on, Backspace goes back one. Every
 answer is written to disk right away, so closing the page and coming back later is fine.
 
-`score` joins my labels with `_filter/photo_type.csv` and checks the pre-registered gate:
+`score` joins the labels with `_filter/photo_type.csv` and checks the pre-registered gate:
 of the photos the filter keeps, at least 95% are specimens (with or without label), and the
-filter keeps at least 90% of the photos I called specimens.
+filter keeps at least 90% of the photos labelled specimens. It refuses to score unless every
+photo of the sample has a label and a filter result. Photos labelled "no_consensus" (the AI vote
+in annotate_consensus.py) count as filter errors on both sides for the decision, and the scores
+without them are printed as well (amendment to section 3.2). `--sample` names the sample a
+derived label file belongs to, e.g. `--name audit_1_clipens_exact --sample audit_1`.
 
 The re-audit allowed by the pre-registration (150 fresh photos, seed 8) is
 `--name audit_2 --n 150 --seed 8`. It never draws a photo already in another audit sample.
@@ -57,7 +61,7 @@ small{color:#999}
 const TYPES = __TYPES__;
 const NAMES = {specimen:"1 specimen", specimen_with_label:"2 specimen + label",
   ledger:"3 ledger / register page", label:"4 label only", other:"5 other"};
-let items = [], labels = {}, i = 0;
+let items = [], labels = {}, i = 0, saving = false;
 const btns = document.getElementById("btns");
 TYPES.forEach((t, k) => { const b = document.createElement("button"); b.textContent = NAMES[t];
   b.onclick = () => pick(t); b.id = "b_" + t; btns.appendChild(b); });
@@ -80,13 +84,23 @@ function show() {
   if (i + 1 < items.length) new Image().src = "img/" + encodeURIComponent(items[i + 1]);
 }
 async function pick(t) {
-  if (i >= items.length) return;
+  // one save at a time: a second key press while a save is pending is ignored, so it can't
+  // move past a photo that was never labelled
+  if (saving || i >= items.length) return;
+  saving = true;
   const f = items[i];
-  const r = await fetch("api/label", {method: "POST", body: JSON.stringify({file: f, type: t})});
-  if (!r.ok) { alert("save failed, label not recorded"); return; }
-  labels[f] = t; i += 1; show();
+  try {
+    const r = await fetch("api/label", {method: "POST", body: JSON.stringify({file: f, type: t})});
+    if (!r.ok) { alert("save failed, label not recorded"); return; }
+    labels[f] = t; i = items.indexOf(f) + 1; show();
+  } catch (err) {
+    alert("save failed, label not recorded");
+  } finally {
+    saving = false;
+  }
 }
 document.addEventListener("keydown", e => {
+  if (saving) { e.preventDefault(); return; }
   const k = parseInt(e.key);
   if (k >= 1 && k <= TYPES.length) pick(TYPES[k - 1]);
   else if (e.key === "Backspace" && i > 0) { e.preventDefault(); i -= 1; show(); }
@@ -198,39 +212,69 @@ def cmd_label(args: argparse.Namespace) -> None:
     srv.serve_forever()
 
 
+def gate_scores(files: list[str], hand: dict[str, str],
+                filt: dict[str, dict]) -> tuple[float, float, int, int]:
+    """Precision of kept and recall of specimens. A no_consensus photo the filter keeps counts as
+    a wrong keep, and one it drops counts as a missed specimen. Returns precision, recall and the
+    number of photos in each denominator."""
+    kept = [f for f in files if filt[f]["keep"] == "True"]
+    spec = [f for f in files if hand[f] in SPECIMEN]
+    unsure_dropped = [f for f in files if hand[f] == "no_consensus"
+                      and filt[f]["keep"] != "True"]
+    precision = sum(hand[f] in SPECIMEN for f in kept) / max(len(kept), 1)
+    recall_den = len(spec) + len(unsure_dropped)
+    recall = sum(filt[f]["keep"] == "True" for f in spec) / max(recall_den, 1)
+    return precision, recall, len(kept), recall_den
+
+
 def cmd_score(args: argparse.Namespace) -> None:
     data = Path(args.data_dir)
     _, labels_p = audit_paths(data, args.name)
+    sample_p, _ = audit_paths(data, args.sample or args.name)
     hand = load_labels(labels_p)
     with open(data / "_filter" / "photo_type.csv", encoding="utf-8", newline="") as f:
         filt = {r["file"]: r for r in csv.DictReader(f)}
-    files = [f for f in hand if f in filt]
-    if not files:
-        raise SystemExit("no labelled photos that the filter has scored")
-    kept = [f for f in files if filt[f]["keep"] == "True"]
-    spec = [f for f in files if hand[f] in SPECIMEN]
-    precision = sum(hand[f] in SPECIMEN for f in kept) / max(len(kept), 1)
-    recall = sum(filt[f]["keep"] == "True" for f in spec) / max(len(spec), 1)
+    if not sample_p.exists():
+        raise SystemExit(f"no gate decision: {sample_p.name} not found (pass --sample)")
+    with open(sample_p, encoding="utf-8", newline="") as f:
+        files = [r["file"] for r in csv.DictReader(f)]
+    unlabelled = [f for f in files if f not in hand]
+    unscored = [f for f in files if f not in filt]
+    stray = [f for f in hand if f not in set(files)]
+    if unlabelled or unscored or stray:
+        raise SystemExit(f"no gate decision: {len(unlabelled)} sample photos unlabelled, "
+                         f"{len(unscored)} without a filter result, {len(stray)} labels for "
+                         f"photos outside {sample_p.name}")
+    precision, recall, n_kept, n_spec = gate_scores(files, hand, filt)
+    unsure = [f for f in files if hand[f] == "no_consensus"]
 
-    print(f"{args.name}: {len(files)} labelled photos")
+    print(f"{args.name}: {len(files)} labelled photos, {len(unsure)} without consensus")
     cols = ["specimen", "ledger", "label", "scale_only"]
-    print(f"{'hand label / filter':<22}" + "".join(f"{c:>12}" for c in cols) + f"{'kept':>8}")
-    for t in TYPES:
+    print(f"{'label / filter':<22}" + "".join(f"{c:>12}" for c in cols) + f"{'kept':>8}")
+    for t in TYPES + (["no_consensus"] if unsure else []):
         fs = [f for f in files if hand[f] == t]
         c = Counter(filt[f]["photo_type"] for f in fs)
         print(f"{t:<22}" + "".join(f"{c.get(p, 0):>12}" for p in cols)
               + f"{sum(filt[f]['keep'] == 'True' for f in fs):>8}")
     ok_p, ok_r = precision >= PRECISION_GATE, recall >= RECALL_GATE
-    print(f"precision of kept: {precision:.3f}  (gate {PRECISION_GATE}, "
+    print(f"precision of kept: {precision:.3f} of {n_kept}  (gate {PRECISION_GATE}, "
           f"{'pass' if ok_p else 'FAIL'})")
-    print(f"recall of specimens: {recall:.3f}  (gate {RECALL_GATE}, {'pass' if ok_r else 'FAIL'})")
+    print(f"recall of specimens: {recall:.3f} of {n_spec}  (gate {RECALL_GATE}, "
+          f"{'pass' if ok_r else 'FAIL'})")
+    if unsure:
+        sure = [f for f in files if hand[f] != "no_consensus"]
+        p2, r2, _, _ = gate_scores(sure, hand, filt)
+        print(f"without the {len(unsure)} no-consensus photos (reported, not the decision): "
+              f"precision {p2:.3f}, recall {r2:.3f}")
     print("GATE PASSED" if ok_p and ok_r else "GATE FAILED, see experiment 04 section 3.2")
+    kept = [f for f in files if filt[f]["keep"] == "True"]
+    spec = [f for f in files if hand[f] in SPECIMEN or hand[f] == "no_consensus"]
     wrong = [f for f in kept if hand[f] not in SPECIMEN] + [f for f in spec
                                                            if filt[f]["keep"] != "True"]
     if wrong:
         print("disagreements:")
         for f in wrong:
-            print(f"  {f}  hand={hand[f]}  filter={filt[f]['photo_type']} keep={filt[f]['keep']}")
+            print(f"  {f}  label={hand[f]}  filter={filt[f]['photo_type']} keep={filt[f]['keep']}")
 
 
 def main() -> None:
@@ -241,6 +285,7 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=300)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--sample", help="sample the labels belong to (default: --name)")
     args = ap.parse_args()
     (cmd_label if args.command == "label" else cmd_score)(args)
 

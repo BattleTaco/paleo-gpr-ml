@@ -3,11 +3,17 @@
     python -m src.vision.annotate_consensus blind     --data-dir D   # anonymised copies
     python -m src.vision.annotate_consensus qwen      --data-dir D   # annotator A
     python -m src.vision.annotate_consensus clipens   --data-dir D   # annotator B
-    (annotator C, Claude Sonnet, writes _audit/blind/annot_sonnet.csv: id,type)
+    (annotator C, Claude Sonnet, writes <blind dir>/annot_sonnet.csv: id,type)
     python -m src.vision.annotate_consensus consensus --data-dir D   # 2 of 3 vote
 
-All annotators see only _audit/blind/<id>.jpg: random ids, longest side 768 px, no class, museum,
-URL or filter output. The id -> file key stays in _audit/blind_key.csv, which no annotator reads.
+Every command takes --name (default audit_1). Each audit gets its own folder, so a re-audit can
+never pick up an earlier audit's annotations: _audit/<name>/blind/ and _audit/<name>/blind_key.csv.
+audit_1 predates that and keeps its original paths, _audit/blind/ and _audit/blind_key.csv.
+
+All annotators see only <blind dir>/<id>.jpg: random ids, longest side 768 px, no class, museum,
+URL or filter output. The id -> file key stays in the key file, which no annotator reads.
+consensus refuses to run unless the key matches <name>_sample.csv photo for photo and every
+annotator has rated every id.
 
 Annotator B is a zero-shot prompt-probe ensemble. The deciding version is Meta Perception
 Encoder (PE-Core-L/14-336) + SigLIP v1. SigLIP 2 is left out of it on purpose, because SigLIP 2
@@ -69,8 +75,17 @@ PROMPTS = {
 }
 
 
-def blind_dir(data: Path) -> Path:
-    return data / "_audit" / "blind"
+def audit_dir(data: Path, name: str) -> Path:
+    # audit_1 was run before audits had their own folders, so it keeps the old paths
+    return data / "_audit" if name == "audit_1" else data / "_audit" / name
+
+
+def blind_dir(data: Path, name: str = "audit_1") -> Path:
+    return audit_dir(data, name) / "blind"
+
+
+def key_path(data: Path, name: str) -> Path:
+    return audit_dir(data, name) / "blind_key.csv"
 
 
 def read_csv(p: Path) -> list[dict]:
@@ -85,8 +100,8 @@ def write_csv(p: Path, header: list[str], rows: list[list]) -> None:
         w.writerows(rows)
 
 
-def ids(data: Path) -> list[str]:
-    return [r["id"] for r in read_csv(data / "_audit" / "blind_key.csv")]
+def ids(data: Path, name: str) -> list[str]:
+    return [r["id"] for r in read_csv(key_path(data, name))]
 
 
 def cmd_blind(data: Path, name: str) -> None:
@@ -94,7 +109,9 @@ def cmd_blind(data: Path, name: str) -> None:
     rng = random.Random(1234)
     order = list(range(len(files)))
     rng.shuffle(order)
-    out = blind_dir(data)
+    out = blind_dir(data, name)
+    if out.exists() and any(out.glob("annot_*.csv")):
+        raise SystemExit(f"{out} already has annotations; use a new --name")
     out.mkdir(parents=True, exist_ok=True)
     key = []
     for k, i in enumerate(order):
@@ -103,7 +120,7 @@ def cmd_blind(data: Path, name: str) -> None:
         img.thumbnail((768, 768))
         img.save(out / f"{pid}.jpg", quality=90)
         key.append([pid, files[i]])
-    write_csv(data / "_audit" / "blind_key.csv", ["id", "file"], key)
+    write_csv(key_path(data, name), ["id", "file"], key)
     print(f"{len(key)} anonymised photos in {out}")
 
 
@@ -116,16 +133,16 @@ def parse_type(text: str) -> str:
 
 
 @torch.inference_mode()
-def cmd_qwen(data: Path) -> None:
+def cmd_qwen(data: Path, name: str) -> None:
     from transformers import AutoModelForImageTextToText, AutoProcessor
 
     proc = AutoProcessor.from_pretrained(QWEN_ID, revision=QWEN_REV)
     model = AutoModelForImageTextToText.from_pretrained(
         QWEN_ID, revision=QWEN_REV, dtype=torch.bfloat16).to("cuda").eval()
     rows = []
-    for k, pid in enumerate(ids(data)):
+    for k, pid in enumerate(ids(data, name)):
         msgs = [{"role": "user", "content": [
-            {"type": "image", "image": str(blind_dir(data) / f"{pid}.jpg")},
+            {"type": "image", "image": str(blind_dir(data, name) / f"{pid}.jpg")},
             {"type": "text", "text": DEFINITIONS + "\n\nAnswer with exactly one word from: "
              + ", ".join(TYPES) + "."}]}]
         inp = proc.apply_chat_template(msgs, tokenize=True, add_generation_prompt=True,
@@ -135,7 +152,7 @@ def cmd_qwen(data: Path) -> None:
         rows.append([pid, parse_type(text), text.strip()[:60]])
         if (k + 1) % 50 == 0:
             print(f"  qwen {k + 1}", flush=True)
-    write_csv(blind_dir(data) / "annot_qwen.csv", ["id", "type", "raw"], rows)
+    write_csv(blind_dir(data, name) / "annot_qwen.csv", ["id", "type", "raw"], rows)
     print("qwen:", Counter(r[1] for r in rows))
 
 
@@ -143,15 +160,20 @@ def _vec(o) -> torch.Tensor:
     return o if isinstance(o, torch.Tensor) else o.pooler_output
 
 
-def _probe_probs(name: str, pids: list[str], data: Path) -> np.ndarray:
+def _probe_probs(name: str, pids: list[str], data: Path, audit: str) -> np.ndarray:
     """Softmax over the five types for one model, prompts averaged per type."""
     loader, mid, rev = PROBE_MODELS[name]
-    paths = [blind_dir(data) / f"{p}.jpg" for p in pids]
+    paths = [blind_dir(data, audit) / f"{p}.jpg" for p in pids]
     norm = torch.nn.functional.normalize
     if loader == "open_clip":
         import open_clip
-        model, _, prep = open_clip.create_model_and_transforms(mid)
-        tok = open_clip.get_tokenizer(mid)
+        from huggingface_hub import snapshot_download
+
+        # open_clip's hf-hub: loader always takes the hub head, so fetch the pinned revision
+        # myself and load it from disk
+        local = snapshot_download(mid.removeprefix("hf-hub:"), revision=rev)
+        model, _, prep = open_clip.create_model_and_transforms(f"local-dir:{local}")
+        tok = open_clip.get_tokenizer(f"local-dir:{local}")
         model = model.to("cuda").eval()
 
         def text_vecs(prompts: list[str]) -> torch.Tensor:
@@ -181,11 +203,11 @@ def _probe_probs(name: str, pids: list[str], data: Path) -> np.ndarray:
 
 
 @torch.inference_mode()
-def cmd_clipens(data: Path) -> None:
-    pids = ids(data)
+def cmd_clipens(data: Path, audit: str) -> None:
+    pids = ids(data, audit)
     per = {}
     for name in PROBE_MODELS:
-        per[name] = _probe_probs(name, pids, data)
+        per[name] = _probe_probs(name, pids, data, audit)
         gc.collect()
         torch.cuda.empty_cache()  # the model is gone once _probe_probs returns
         print(f"  {name}: {dict(Counter(TYPES[int(i)] for i in per[name].argmax(1)))}", flush=True)
@@ -193,7 +215,7 @@ def cmd_clipens(data: Path) -> None:
         probs = sum(per[m] for m in members) / len(members)
         rows = [[p, TYPES[int(pr.argmax())], *[round(float(x), 4) for x in pr]]
                 for p, pr in zip(pids, probs)]
-        write_csv(blind_dir(data) / f"annot_{ens}.csv",
+        write_csv(blind_dir(data, audit) / f"annot_{ens}.csv",
                   ["id", "type", *[f"p_{t}" for t in TYPES]], rows)
         print(f"{ens} ({' + '.join(members)}): {dict(Counter(r[1] for r in rows))}")
 
@@ -207,14 +229,18 @@ def kappa(a: list[str], b: list[str]) -> float:
 
 
 def cmd_consensus(data: Path, name: str, b: str = "clipens") -> None:
-    key = {r["id"]: r["file"] for r in read_csv(data / "_audit" / "blind_key.csv")}
+    key = {r["id"]: r["file"] for r in read_csv(key_path(data, name))}
+    sample = {r["file"] for r in read_csv(data / "_audit" / f"{name}_sample.csv")}
+    if set(key.values()) != sample or len(key) != len(sample):
+        raise SystemExit(f"{key_path(data, name)} does not match {name}_sample.csv")
     ann = {}
     for who in ("qwen", b, "sonnet"):
-        ann[who] = {r["id"]: r["type"].strip() for r in read_csv(blind_dir(data) /
+        ann[who] = {r["id"]: r["type"].strip() for r in read_csv(blind_dir(data, name) /
                                                                   f"annot_{who}.csv")}
     missing = {w: len(set(key) - set(a)) for w, a in ann.items()}
-    if any(missing.values()):
-        raise SystemExit(f"annotations missing: {missing}")
+    extra = {w: len(set(a) - set(key)) for w, a in ann.items()}
+    if any(missing.values()) or any(extra.values()):
+        raise SystemExit(f"annotations missing: {missing}, ids not in this audit: {extra}")
     rows, cons = [], {}
     for pid, f in key.items():
         votes = Counter(ann[w][pid] for w in ann)
@@ -244,8 +270,8 @@ def main() -> None:
                     help="annotator B variant; clipens decides, clipens_exact is the check")
     a = ap.parse_args()
     data = Path(a.data_dir)
-    {"blind": lambda: cmd_blind(data, a.name), "qwen": lambda: cmd_qwen(data),
-     "clipens": lambda: cmd_clipens(data),
+    {"blind": lambda: cmd_blind(data, a.name), "qwen": lambda: cmd_qwen(data, a.name),
+     "clipens": lambda: cmd_clipens(data, a.name),
      "consensus": lambda: cmd_consensus(data, a.name, a.b)}[a.command]()
 
 
