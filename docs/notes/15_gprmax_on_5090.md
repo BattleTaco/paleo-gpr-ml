@@ -851,6 +851,75 @@ numbers.
 Worth keeping in mind for the real data: any time window that cuts through a strong late echo
 will do this to a Hilbert envelope. Pad first.
 
+## First H1 readout: the detector finds the bone, then boxes the wrong echo (2026-12-04)
+
+**Status: preliminary.** Point estimates are final (75 detectors: 3 conditions x 5 folds x 5
+seeds, grouped CV per A2). The intervals below come from 50 cell resamples. The pre-registered
+10,000-resample run (experiment_03 section 1, A2) is still going and replaces them when it
+lands. Verdicts follow A4: IoU 0.5 counts only if the column-hit check agrees.
+
+Void-trained detector, 800 MHz, AP with the same cells' nulls as negatives:
+
+| r | IoU 0.5, dry sand / limestone | column hit, dry sand / limestone |
+|---|---|---|
+| void | 0.98 / 0.99 | 0.98 / 0.99 |
+| +0.2 | 0.98 / 0.96 | 0.98 / 0.96 |
+| +0.05 | 0.33 / 0.50 | 0.73 / 0.78 |
+| -0.05 | 0.33 / 0.35 | 0.74 / 0.76 |
+| -0.2 | 0.24 / 0.29 | 0.97 / 0.87 |
+| -0.3 | 0.15 / 0.13 | 0.77 / 0.87 |
+
+| Test | IoU 0.5 | Column hit | Verdict |
+|---|---|---|---|
+| H1a, rm020-trained minus void-trained at r = -0.2 | 0.75 | 0.075 | box-confounded |
+| H1b, mirror-pair D | 0.71 | 0.061 | box-confounded |
+| H1b, hinge shape (both hosts) | sharp | neither | |
+| H1c, recovery from flip augmentation | -0.01 | 0.37 | not supported |
+| Cnull, false positives per null image at 0.25 | 0.54 | | |
+
+At IoU 0.5 this is the cliff H1 predicted. The column hit says the void-trained detector finds
+dense targets in the right column nearly as well as voids. The leftover asymmetry (0.06 to 0.075,
+intervals clear of zero) is under the 0.10 minimum effect I committed to, and it sits mostly at
+r = -0.3 in dry sand. The dip at |r| = 0.05 is symmetric: weak echoes on both sides.
+
+So why does IoU collapse? Not the label: under A3 the label box is geometry only and the same for
+every r in a cell. It's where the detector puts its box. `src/models/box_placement.py` measures
+the top-scoring box against the label (`results/tables/box_placement_void.csv`, medians over 160
+images per row):
+
+| | void | +0.2 | -0.2 | -0.3 |
+|---|---|---|---|---|
+| top edge shift / label height, dry sand | 0.00 | -0.01 | 0.28 | 0.42 |
+| top edge shift / label height, limestone | 0.00 | -0.01 | 0.48 | 0.61 |
+| height ratio, both hosts | 1.0 | 1.0 to 1.05 | 1.03 to 1.18 | 1.06 to 1.18 |
+| column hit | 1 | 1 | 1 | 1 |
+| top score | 0.89 | 0.87 | 0.84 to 0.87 | 0.76 to 0.79 |
+
+The detector fires on dense targets with nearly void-level confidence and a normal-sized box,
+then slides the box down onto the base echo. The slide grows with |r| and is bigger in
+limestone, where the denser target delays the base echo more. That's the cylindrical lens from
+the research report ("The negative end of the A1 sweep is a cylindrical lens focused on the
+base", `docs/research/gpr_readout_and_transfer/report.md`): back focus at about 1.08R for
+r = -0.3, so the base echo gets focused and outgrows the top. The closest experimental analogue
+is backscatter enhancement from microwave photonic jets (Zhao & Ong 2009,
+doi:10.1063/1.3151706). A detector trained on voids learned "box the strongest echo", which for
+a void is the top. For a dense cylinder it's the base.
+
+Flipping image polarity in training (void_flip) doesn't fix the box (recovery -0.01 at IoU 0.5).
+That's what you'd expect if the problem is which echo, not which sign. The report notes that no
+GPR deep-learning study it found tests sign-flip augmentation for transfer, so this negative is
+new. The one clear sim-to-real benchmark (Kang et al. 2025, arXiv:2506.06311) is about texture
+and system response, not sign, so there's nothing to contradict.
+
+What this means for H1, as pre-registered: "polarity breaks void-to-bone transfer" is not
+supported on the controlled set. The IoU version of it is real but box-confounded, and the cause
+is echo geometry from the lens, not reflection sign. That's a cleaner story than the one I
+started with, and it moves the real-data question (H1d) toward localization: on a real fossil,
+which echo do we box, and does that change depth estimates?
+
+Caveat I'm not hiding: Cnull is 0.54 false positives per null image at 0.25 confidence. The A4
+null negatives already charge for that in every AP, but it's high.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.

@@ -183,6 +183,10 @@ def main() -> None:
     p.add_argument("--imgsz", type=int, default=416)
     p.add_argument("--model", default="yolov8n.pt")
     p.add_argument("--out", type=Path, default=RESULTS_DIR / "transfer_cv")
+    p.add_argument(
+        "--suffix", default="",
+        help="appended to each condition's output dir, e.g. _env for the A5 envelope arm",
+    )
     a = p.parse_args()
     folds = load_folds(a.folds)
     index = [e for e in image_index(a.images, a.manifest) if e["cell"] in folds]
@@ -190,7 +194,7 @@ def main() -> None:
     for cond in a.conditions:
         for f in a.test_folds:
             for s in a.seeds:
-                run_dir = a.out / cond / f"fold{f}" / f"seed{s}"
+                run_dir = a.out / f"{cond}{a.suffix}" / f"fold{f}" / f"seed{s}"
                 if (run_dir / "predictions.jsonl").exists():
                     print(f"[skip] {run_dir}")
                     continue
