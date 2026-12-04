@@ -23,6 +23,8 @@ result.
   the AI-consensus audits, specimen groups, and the two failed mask gates.
 - `16_museum_shortcut_results.md` experiment 04 results: museum identity is strongly decodable from
   frozen fossil photo embeddings, and class accuracy drops about 0.3 on an unseen museum.
+- `18_edge_blanking_results.md` experiment 05 results: the museum style fills the outer band of the
+  photo, but blanking it doesn't help on an unseen museum, and the museum stays readable from the middle.
 
 The experiment specs these notes refer to live in `../experiments/`. The active to-do list is
 `../planning/next_steps_todo.md`. The runnable notebook for the synthetic step is
