@@ -189,7 +189,7 @@ Catch-up entry. Between March and now the work lived in notes 08 to 17 and in
 ### Decisions made
 
 - Report H1 as not supported on the controlled set, with the IoU result as a box confound.
-- Status: point estimates final, 10,000-resample intervals pending (note 15).
+- Status: final for the main arms (10,000 resamples, same verdicts as the preview). Physics reader (Cbase) read sign right on 576 of 576 images at 800 MHz, so sign is readable; the detector just does not use it.
 
 ---
 

@@ -853,10 +853,11 @@ will do this to a Hilbert envelope. Pad first.
 
 ## First H1 readout: the detector finds the bone, then boxes the wrong echo (2026-12-04)
 
-**Status: preliminary.** Point estimates are final (75 detectors: 3 conditions x 5 folds x 5
-seeds, grouped CV per A2). The intervals below come from 50 cell resamples. The pre-registered
-10,000-resample run (experiment_03 section 1, A2) is still going and replaces them when it
-lands. Verdicts follow A4: IoU 0.5 counts only if the column-hit check agrees.
+**Status: final** (updated 17:05 the same day). 75 detectors: 3 conditions x 5 folds x 5 seeds,
+grouped CV per A2. Intervals are the pre-registered cell-cluster bootstrap, 10,000 resamples over
+the 64 cells at 800 MHz, averaged over 5 seeds. A 50-resample preview I logged earlier gave the
+same verdicts and the same point estimates; the intervals shifted a little (most by under 0.02, the widest IoU 0.3 recovery bound by 0.06). Verdicts follow A4: IoU 0.5 counts only if the
+column-hit check agrees. Summary: `results/tables/transfer_h1_summary.json`.
 
 Void-trained detector, 800 MHz, AP with the same cells' nulls as negatives:
 
@@ -871,11 +872,31 @@ Void-trained detector, 800 MHz, AP with the same cells' nulls as negatives:
 
 | Test | IoU 0.5 | Column hit | Verdict |
 |---|---|---|---|
-| H1a, rm020-trained minus void-trained at r = -0.2 | 0.75 | 0.075 | box-confounded |
-| H1b, mirror-pair D | 0.71 | 0.061 | box-confounded |
+| H1a, rm020-trained minus void-trained at r = -0.2 | 0.75 [0.70, 0.78] | 0.075 [0.054, 0.093] | box-confounded |
+| H1b, mirror-pair D | 0.71 [0.67, 0.73] | 0.061 [0.042, 0.075] | box-confounded |
 | H1b, hinge shape (both hosts) | sharp | neither | |
-| H1c, recovery from flip augmentation | -0.01 | 0.37 | not supported |
+| H1c, recovery from flip augmentation | -0.01 [-0.08, 0.03] | 0.37 [0.09, 0.61] | not supported |
 | Cnull, false positives per null image at 0.25 | 0.54 | | |
+
+Figures: `results/figures/transfer_vs_r_iou05.png` and `transfer_vs_r_hit.png` (both on a 0
+to 1 axis; the first auto-scaled hit plot ran 0.7 to 1.0 and made a 0.06 effect look like a
+cliff, so I pinned it). `results/figures/lens_example.png` shows one limestone cell: label box and
+the void-trained top box on void, +0.2, -0.2 and -0.3.
+
+That figure shows one more thing I need to say plainly. The label box (A3) is geometry only and
+puts the target base at the host velocity, because it deliberately doesn't know the target's
+permittivity. A dense target is slower inside, so its real base echo arrives later than that, and
+the label box ends above it. So the IoU confound is partly a label convention: the detector boxes
+an echo the label leaves out. That's also why in-box energy for dense targets in limestone was
+the lowest group in the audit (0.72 mean, 0.35 worst). It doesn't change any verdict (column hit
+doesn't care about box height), but a paper must not describe the detector as simply wrong.
+
+**Cbase, the physics reader, on the same 64 cells.** Its polarity readout was right on 576 of 576
+target images at 800 MHz (no wrong calls, no abstentions). At 400 MHz, 54 right, 32 wrong, 58
+abstain, which is why 400 MHz is the tuning regime (D1). Column-hit AP: blind 1.00 at every r;
+void-gated 1.00 for r > 0 and 0.00 for r < 0. So sign is perfectly readable from these B-scans by
+physics, and the learned void detector simply doesn't depend on it. That contrast is the
+cleanest sentence in this experiment.
 
 At IoU 0.5 this is the cliff H1 predicted. The column hit says the void-trained detector finds
 dense targets in the right column nearly as well as voids. The leftover asymmetry (0.06 to 0.075,
