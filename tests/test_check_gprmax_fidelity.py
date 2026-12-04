@@ -251,3 +251,59 @@ def test_arc_sign(theta, expected):
     from src.data.check_gprmax_fidelity import arc_sign
 
     assert arc_sign(theta) == expected
+
+
+def test_gprmax_cmd_backends():
+    from src.data.check_gprmax_fidelity import gprmax_cmd
+
+    assert "-opencl" in gprmax_cmd("m.in", "opencl")
+    assert "-gpu" in gprmax_cmd("m.in", "cuda")
+    cpu = gprmax_cmd("m.in")
+    assert "-opencl" not in cpu and "-gpu" not in cpu
+    assert cpu[-2:] == ["m.in", "--hide-progress-bars"]
+
+
+def test_schettino_full_width_twins():
+    """Note 17: every finite slab has a twin spanning the whole domain, otherwise identical."""
+    from src.data.check_gprmax_fidelity import (
+        SCHETTINO_GEOMETRY,
+        SCHETTINO_VARIANTS,
+        schettino_variant_boxes,
+    )
+
+    g = SCHETTINO_GEOMETRY
+    boxes = schettino_variant_boxes()
+    assert boxes["empty"] == []
+    assert boxes["ref_pos"] == [(0.0, g["top"], g["width"], g["ground"], 1.0, 0.0)]
+    for name, (eps, on_mn, _) in SCHETTINO_VARIANTS.items():
+        finite, full = boxes[name], boxes[f"{name}_fullwidth"]
+        assert len(finite) == len(full) == (2 if on_mn else 1)
+        for f, w in zip(finite, full):
+            assert (f[0], f[2]) == (g["x0"], g["x1"])
+            assert (w[0], w[2]) == (0.0, g["width"])
+            assert f[1:2] + f[3:] == w[1:2] + w[3:]  # same depths and materials
+        assert finite[0][4] == eps
+    assert not any(k.endswith("_fullwidth") for k in schettino_variant_boxes(full_width=False))
+
+
+def test_update_schettino_summary_recomputes_gate():
+    from src.data.check_gprmax_fidelity import update_schettino_summary
+
+    old = {
+        "gate": {
+            "sweep_signs": True,
+            "sweep_pairs": True,
+            "kinematics_fullspace_3b": True,
+            "schettino_vs_1d": True,
+            "pass": True,
+        },
+        "schettino_pass": True,
+        "schettino": {"schettino_pass": True},
+        "n_cells": 3,
+    }
+    new = update_schettino_summary(old, {"bone_e9_width_gain": 1.3, "schettino_pass": False})
+    assert new["gate"]["schettino_vs_1d"] is False and new["gate"]["pass"] is False
+    assert new["schettino"]["bone_e9_width_gain"] == 1.3 and new["n_cells"] == 3
+    assert old["gate"]["pass"] is True  # input left alone
+    ok = update_schettino_summary(old, {"schettino_pass": True})
+    assert ok["gate"]["pass"] is True

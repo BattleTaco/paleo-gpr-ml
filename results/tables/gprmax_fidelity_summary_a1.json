@@ -349,6 +349,9 @@
     "porous_e2p5_corr_1d": 0.9840090984126385,
     "porous_e2p5_amp_ratio_1d": 1.3001576534288548,
     "porous_e2p5_pass": true,
+    "porous_e2p5_corr_1d_fullwidth": 0.9912261242269771,
+    "porous_e2p5_amp_ratio_1d_fullwidth": 0.9859551061215857,
+    "porous_e2p5_width_gain": 1.3186783509273925,
     "porous_e2p5_mn_sequence": [
       [
         "+",
@@ -370,6 +373,9 @@
     "porous_e2p5_mn_corr_1d": 0.9899473329704995,
     "porous_e2p5_mn_amp_ratio_1d": 1.2253147500663761,
     "porous_e2p5_mn_pass": true,
+    "porous_e2p5_mn_corr_1d_fullwidth": 0.9960104489725615,
+    "porous_e2p5_mn_amp_ratio_1d_fullwidth": 0.9615049368224986,
+    "porous_e2p5_mn_width_gain": 1.274371771938784,
     "bone_e9_sequence": [
       [
         "-",
@@ -391,6 +397,9 @@
     "bone_e9_corr_1d": 0.9811898347143593,
     "bone_e9_amp_ratio_1d": 1.3103830531865266,
     "bone_e9_pass": true,
+    "bone_e9_corr_1d_fullwidth": 0.9994147226665904,
+    "bone_e9_amp_ratio_1d_fullwidth": 1.0262308133079734,
+    "bone_e9_width_gain": 1.276889210686055,
     "bone_e9_mn_sequence": [
       [
         "-",
@@ -412,6 +421,9 @@
     "bone_e9_mn_corr_1d": 0.9778004216632481,
     "bone_e9_mn_amp_ratio_1d": 1.1887930158050168,
     "bone_e9_mn_pass": true,
+    "bone_e9_mn_corr_1d_fullwidth": 0.996028550394815,
+    "bone_e9_mn_amp_ratio_1d_fullwidth": 0.9796985941955919,
+    "bone_e9_mn_width_gain": 1.213427295750187,
     "bone_e15_sequence": [
       [
         "-",
@@ -433,6 +445,9 @@
     "bone_e15_corr_1d": 0.9838074225153315,
     "bone_e15_amp_ratio_1d": 1.3059795704467958,
     "bone_e15_pass": true,
+    "bone_e15_corr_1d_fullwidth": 0.9984584195349946,
+    "bone_e15_amp_ratio_1d_fullwidth": 1.0330343845836971,
+    "bone_e15_width_gain": 1.2642169417943363,
     "bone_e15_mn_sequence": [
       [
         "-",
@@ -459,6 +474,9 @@
     "bone_e15_mn_corr_1d": 0.961070932755039,
     "bone_e15_mn_amp_ratio_1d": 1.1847541150605483,
     "bone_e15_mn_pass": true,
+    "bone_e15_mn_corr_1d_fullwidth": 0.9956396258702341,
+    "bone_e15_mn_amp_ratio_1d_fullwidth": 1.0008334289812562,
+    "bone_e15_mn_width_gain": 1.1837675288948974,
     "schettino_pass": true
   }
 }
