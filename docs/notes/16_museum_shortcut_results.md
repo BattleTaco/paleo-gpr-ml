@@ -58,8 +58,10 @@ get masks good enough to trust.
 
 So what I can say is narrower and still useful: frozen embeddings of museum fossil photos carry
 strong museum identity, and a classifier trained on them loses about 0.3 balanced accuracy on a
-museum it hasn't seen. Anyone using these models on a new collection, or on my own photos, should
-expect a drop of that size until shown otherwise. Why it happens is still open.
+museum it hasn't seen, across these six museums and this mix of taxa. I haven't measured how
+far that carries to other collections or to my own photos; it is a reason to check before
+trusting these models there, not a prediction of the size of the drop. Why it happens is still
+open.
 
 SigLIP 2 shows more of everything (P1 and G). Its standard preprocessing keeps the photo edges,
 where rulers and labels sit, while DINOv2's center crop throws them away. I logged that before
