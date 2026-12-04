@@ -236,6 +236,19 @@ What I take from it:
 - If I want the cutout comparison later, it needs a fresh pre-registration and a judge setup
   that has already passed a control check, not one I check after the fact.
 
+## Embeddings frozen
+
+Both backbones are embedded on the 3407 probe photos, full view only, and hashed into the
+experiment 04 log before any probe. `embed_specimens.py` no longer runs a kNN probe on its own,
+so nothing can be peeked at before milestone 6.
+
+One thing I didn't expect: two Yale coral photos came out with identical DINOv2 vectors although
+the files differ. The difference is a thin strip of text near the bottom edge, and DINOv2's
+standard preprocessing center-crops to 224 x 224, so it never sees the edges. SigLIP 2 squashes
+the whole photo instead. Rulers and labels often sit near the edges, so the two models get
+different amounts of museum setup to look at. I logged that before running any probe, so if the
+backbones disagree later I can't invent the explanation after the fact.
+
 ## Next
 
 1. Finish the full pilot download (15 x 250) and look at per-class and per-museum counts.
