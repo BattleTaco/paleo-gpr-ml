@@ -699,6 +699,31 @@ Times 10 sweep values times 2 hosts gives 800 B-scans. Why this split:
 - A regular grid, not random draws, so every cell is reproducible from the config alone and the
   pairing across sweep values is exact.
 
+## Analysis tooling, built while the full set simulates (2026-12-04)
+
+Three pieces so training can start the moment the 800 B-scans land:
+
+- `src/data/build_synthetic_splits.py`: splits by geometry cell, stratified by host and frequency,
+  seed 42. All 10 sweep values of a cell go to the same split. The table is committed as
+  `results/tables/a1_full_splits.csv`: per host, 22 / 5 / 5 cells at 800 MHz and 6 / 1 / 1 at 400.
+- `src/models/transfer_stats.py`: AP at IoU 0.5 and recall at 0.1 false positives per image,
+  computed from boxes so the test set can be resampled. The bootstrap resamples geometry cells,
+  not images, because one cell's images are paired across the sweep. Every draw averages over the
+  training seeds, and differences use the same draw on both sides. H1b's mirror-pair D and the
+  hinge-fit "sharp" reading are coded exactly as section 1 states them. The sign test for H1d is
+  there too.
+- `src/visualization/plot_sign_vs_r.py`: the H1 figure, readout against signed r per host, 800 MHz
+  next to 400 MHz. First use on the A1 pilot physics (`results/figures/sign_vs_r_physics_a1_pilot.png`):
+  at 800 MHz the apex correlation with void steps from -1 to +1 right at r = 0 in both hosts. At
+  400 MHz sand flips back at r = -0.20 and -0.30 and limestone sits near 0 at -0.05 and -0.10,
+  which is the tuning regime from D1.
+
+One thing that worries me: with 5 test cells per host at 800 MHz, the H1 intervals will be wide,
+because the cell is the resampling unit. The fix I'd make before training is grouped 5-fold
+cross-validation over cells, so all 32 cells per host take a turn as test and the bootstrap runs
+over 64 cells instead of 10. That changes the analysis plan, so it goes in the experiment_03 log
+as a dated amendment before any detector is trained, not after.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.
