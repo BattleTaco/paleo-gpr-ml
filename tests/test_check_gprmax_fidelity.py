@@ -54,7 +54,10 @@ def test_fit_hyperbola_recovers_geometry():
     v = 0.299792458 / 2.0
     xs = 0.04 + 0.004 * np.arange(n_tr)
     xr = 0.08 + 0.004 * np.arange(n_tr)
-    t_ns = (np.hypot(xs - 0.25, 0.15) + np.hypot(xr - 0.25, 0.15) - 0.1) / v + 1.0
+    from src.data.check_gprmax_fidelity import cylinder_path_m
+
+    row["freq_mhz"] = 800.0
+    t_ns = cylinder_path_m(xs, xr, 0.25, 0.15, 0.05) / v + 1.0
     w = np.exp(-((((np.arange(n_s) * dt * 1e9)[:, None] - t_ns[None, :]) / 0.15) ** 2))
     fit = fit_hyperbola(w, dt, row)
     assert abs(fit["x0_m"] - 0.25) < 0.002
@@ -127,3 +130,33 @@ def test_sweep_verdict_amp_ratio_window():
 
     assert sweep_verdict(_pts(amp_skew=1.2))["pair_pass"]
     assert not sweep_verdict(_pts(amp_skew=1.3))["pair_pass"]
+
+
+def test_cylinder_path_exact_cases():
+    from src.data.check_gprmax_fidelity import cylinder_path_m
+
+    x = np.linspace(0.0, 0.5, 51)
+    # Co-located antennas: the specular point is on the line to the centre, exactly.
+    L = cylinder_path_m(x, x, 0.25, 0.15, 0.05)
+    assert np.allclose(L, 2 * (np.hypot(x - 0.25, 0.15) - 0.05), atol=1e-6)
+    # With offset, the shortcut uses a different closest point for each antenna, so it is a
+    # lower bound: the exact single-point path can't be shorter.
+    xs, xr = x, x + 0.04
+    short = np.hypot(xs - 0.25, 0.15) + np.hypot(xr - 0.25, 0.15) - 0.1
+    assert np.all(cylinder_path_m(xs, xr, 0.25, 0.15, 0.05) >= short - 1e-9)
+
+
+def test_track_arrivals_follows_one_phase_past_a_bigger_later_echo():
+    from src.data.check_gprmax_fidelity import track_arrivals
+
+    n_tr, n_s, dt = 61, 3000, 5e-12
+    t = np.arange(n_s) * dt * 1e9
+    true_rel = 0.002 * (np.arange(n_tr) - 30) ** 2  # ns
+    f = 0.8  # GHz
+    ricker = lambda tt: (1 - 2 * (np.pi * f * tt) ** 2) * np.exp(-((np.pi * f * tt) ** 2))  # noqa: E731
+    top = ricker(t[:, None] - 4.0 - true_rel[None, :])
+    base = -2.5 * ricker(t[:, None] - 6.0 - true_rel[None, :])  # opposite sign, 2.5x bigger
+    rel, corr, _ = track_arrivals(top + base, dt, 30, 800.0)
+    ok = np.isfinite(rel)
+    assert ok.sum() == n_tr
+    assert np.max(np.abs(rel[ok] - true_rel[ok])) < 0.01

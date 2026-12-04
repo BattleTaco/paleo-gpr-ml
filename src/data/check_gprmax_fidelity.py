@@ -120,8 +120,8 @@ def layered_in(
     surface = ground
     lines = [
         f"#title: {title}",
-        f"#domain: {width:.3f} {ground + air:.3f} {dx:.3f}",
-        f"#dx_dy_dz: {dx:.3f} {dx:.3f} {dx:.3f}",
+        f"#domain: {width:.4f} {ground + air:.4f} {dx:.4f}",
+        f"#dx_dy_dz: {dx:.4f} {dx:.4f} {dx:.4f}",
         f"#time_window: {time_window_ns * 1e-9:.3e}",
         f"#material: {host_eps:.4g} {host_sigma:.4g} 1 0 host",
     ]
@@ -129,13 +129,13 @@ def layered_in(
         lines.append(f"#material: {eps:.4g} {sig:.4g} 1 0 m{i}")
     lines += [
         f"#waveform: ricker 1 {freq_mhz * 1e6:.4g} my_ricker",
-        f"#hertzian_dipole: z {src_x:.3f} {surface:.3f} 0 my_ricker",
-        f"#rx: {rx_x:.3f} {surface:.3f} 0",
-        f"#box: 0 0 0 {width:.3f} {surface:.3f} {dx:.3f} host",
+        f"#hertzian_dipole: z {src_x:.4f} {surface:.4f} 0 my_ricker",
+        f"#rx: {rx_x:.4f} {surface:.4f} 0",
+        f"#box: 0 0 0 {width:.4f} {surface:.4f} {dx:.4f} host",
     ]
     for i, (x0, d_top, x1, d_bot, _, _) in enumerate(boxes):
         y0, y1 = max(surface - d_bot, 0.0), surface - d_top
-        lines.append(f"#box: {x0:.3f} {y0:.3f} 0 {x1:.3f} {y1:.3f} {dx:.3f} m{i}")
+        lines.append(f"#box: {x0:.4f} {y0:.4f} 0 {x1:.4f} {y1:.4f} {dx:.4f} m{i}")
     return "\n".join(lines) + "\n"
 
 
@@ -270,50 +270,230 @@ def top_amplitude(trace: np.ndarray, dt: float, freq_mhz: float) -> float:
     return float(np.abs(hilbert(trace))[a0:a1].max())
 
 
-def fit_hyperbola(scat: np.ndarray, dt: float, row: dict) -> dict:
-    """Pick first arrivals across the B-scan and fit a buried-cylinder travel-time curve.
+_THETA = np.linspace(-0.5 * np.pi, 0.5 * np.pi, 721)
 
-    Model (bistatic, nearest point on the cylinder from each antenna):
-        t = (|tx - c| + |rx - c| - 2R) / v + tau
-    Free parameters: x0, zc, v, and tau (the wavelet delay). Fitting tau is the usual hyperbola
-    fitting setup, the same idea as the synthetic hyperbola method in the Sicily paper.
-    Everything is in metres and nanoseconds so the optimizer sees well-scaled numbers.
+
+def cylinder_path_m(xs: np.ndarray, xr: np.ndarray, x0: float, zc: float, radius: float):
+    """Exact bistatic specular path length (m) from surface antennas to a cylinder and back.
+
+    The reflection point is the point on the circle (center x0, depth zc, radius R) that
+    minimises |tx - p| + |p - rx|. That's exact for any offset, unlike the usual
+    "nearest point from each antenna" shortcut, which is only exact at the apex. Grid search over
+    the upper half circle, refined with a parabola through the best three samples.
+    """
+    px = x0 + radius * np.sin(_THETA)[None, :]
+    pz = zc - radius * np.cos(_THETA)[None, :]
+    L = np.hypot(xs[:, None] - px, pz) + np.hypot(xr[:, None] - px, pz)
+    i = np.clip(np.argmin(L, axis=1), 1, _THETA.size - 2)
+    rows = np.arange(L.shape[0])
+    y0, y1, y2 = L[rows, i - 1], L[rows, i], L[rows, i + 1]
+    den = y0 - 2 * y1 + y2
+    return y1 - np.where(den > 0, (y0 - y2) ** 2 / (8 * den), 0.0)
+
+
+def track_arrivals(scat: np.ndarray, dt: float, ia: int, freq_mhz: float, min_corr: float = 0.7):
+    """Phase-consistent first-arrival times, relative to the apex trace (ns).
+
+    The template is the apex trace's own top reflection (``_first_window``). Every other trace is
+    cross-correlated with it inside a short lag window centred on its neighbour's pick, walking
+    outward from the apex, so the same phase is tracked in every trace and the base echo is never
+    in reach. Sub-sample lag by a parabola through the correlation peak. Traces where the best
+    correlation drops below *min_corr* stop the walk on that side.
+    This replaces the envelope pick, which drifted along the limbs (Wunderlich et al. 2022 show
+    onset-type picks bias velocity; a consistent phase doesn't).
+    """
+    n_tr = scat.shape[1]
+    a0, a1 = _first_window(scat[:, ia], dt, freq_mhz)
+    tmpl = scat[a0:a1, ia]
+    tmpl = tmpl / (np.linalg.norm(tmpl) + 1e-30)
+    m = tmpl.size
+    reach = max(int(round(0.6 / (freq_mhz * 1e6) / dt)), 4)  # max lag change between traces
+    rel = np.full(n_tr, np.nan)
+    corr = np.zeros(n_tr)
+    rel[ia], corr[ia] = 0.0, 1.0
+    for direction in (1, -1):
+        prev = 0.0
+        j = ia + direction
+        while 0 <= j < n_tr:
+            c0 = int(round(prev))
+            lags = np.arange(c0 - reach, c0 + reach + 1)
+            lags = lags[(a0 + lags >= 0) & (a0 + lags + m <= scat.shape[0])]
+            if lags.size < 3:
+                break
+            segs = np.stack([scat[a0 + k : a0 + k + m, j] for k in lags])
+            cc = segs @ tmpl / (np.linalg.norm(segs, axis=1) + 1e-30)
+            k = int(np.argmax(cc))
+            if cc[k] < min_corr:
+                break
+            frac = 0.0
+            if 0 < k < cc.size - 1:
+                den = cc[k - 1] - 2 * cc[k] + cc[k + 1]
+                if den < 0:
+                    frac = 0.5 * (cc[k - 1] - cc[k + 1]) / den
+            prev = float(lags[k] + frac)
+            rel[j], corr[j] = prev, float(cc[k])
+            j += direction
+    apex_env = np.abs(hilbert(scat[:, ia]))
+    t_apex = float(a0 + np.argmax(apex_env[a0:a1]))  # samples, for plotting only
+    return rel * dt * 1e9, corr, t_apex * dt * 1e9
+
+
+def fit_hyperbola(scat: np.ndarray, dt: float, row: dict) -> dict:
+    """Velocity, depth and x position of a buried cylinder from its diffraction hyperbola.
+
+    Picks: ``track_arrivals`` (same phase in every trace, relative to the apex). Model: exact
+    bistatic specular path to a cylinder of the known radius, as a time *difference* from the
+    apex trace, t_j - t_apex = (L_j - L_apex) / v. Taking differences removes the wavelet delay
+    (time zero), so it isn't a free parameter any more. Free: x0, zc, v. Aperture: traces whose
+    scattered envelope is at least 25% of the apex's, as before. Metres and nanoseconds.
+
+    Before 2026-12-03 this used half-max envelope picks, the nearest-point travel time and a free
+    time zero, and read velocity 10 to 17% high on the pilot (note 15).
     """
     n_tr = scat.shape[1]
     step = float(row["trace_step_m"])
     xs = float(row["src_x0_m"]) + step * np.arange(n_tr)
     xr = float(row["rx_x0_m"]) + step * np.arange(n_tr)
-    env_max = np.abs(hilbert(scat, axis=0)).max(axis=0)
-    keep = env_max >= 0.25 * env_max.max()
-    picks = np.array([envelope_pick(scat[:, j]) * dt * 1e9 for j in range(n_tr)])  # ns
     radius = float(row["radius_m"])
+    freq = float(row.get("freq_mhz", 800.0))
+    ia = apex_index(row)
+    rel_ns, corr, t_apex_ns = track_arrivals(scat, dt, ia, freq)
+    env_max = np.abs(hilbert(scat, axis=0)).max(axis=0)
+    keep = np.isfinite(rel_ns) & (env_max >= 0.25 * env_max[ia])
 
-    def model(p, xs_, xr_):
-        x0, zc, v, tau = p
-        return (np.hypot(xs_ - x0, zc) + np.hypot(xr_ - x0, zc) - 2 * radius) / v + tau
+    def model_rel(p, idx):
+        x0, zc, v = p
+        L = cylinder_path_m(xs, xr, x0, zc, radius)
+        return (L[idx] - L[ia]) / v
 
     v0 = C_M_PER_NS / math.sqrt(float(row["host_eps"]))  # m/ns
+    idx = np.flatnonzero(keep)
+    x_guess = 0.5 * (xs[ia] + xr[ia])
     res = least_squares(
-        lambda p: model(p, xs[keep], xr[keep]) - picks[keep],
-        x0=[0.2, 0.15, v0 * 0.8, 1.0],
-        bounds=([0.0, radius + 0.005, 0.2 * v0, -5.0], [0.5, 0.3, 3.0 * v0, 10.0]),
-        x_scale=[0.05, 0.05, 0.02, 0.5],
+        lambda p: model_rel(p, idx) - rel_ns[idx],
+        x0=[x_guess, 0.15, v0 * 0.8],
+        bounds=([x_guess - 0.05, radius + 0.005, 0.2 * v0], [x_guess + 0.05, 0.3, 3.0 * v0]),
+        x_scale=[0.01, 0.05, 0.02],
     )
-    x0, zc, v, tau = res.x
+    x0, zc, v = res.x
+    all_idx = np.arange(n_tr)
+    model_abs = t_apex_ns + model_rel(res.x, all_idx)
+    tau = t_apex_ns - (cylinder_path_m(xs[ia : ia + 1], xr[ia : ia + 1], x0, zc, radius)[0] / v)
     return {
         "x0_m": float(x0),
         "zc_m": float(zc),
         "v_m_per_ns": float(v),
-        "tau_ns": float(tau),
+        "tau_ns": float(tau),  # implied delay of the picked phase, for information
         "v_true_m_per_ns": v0,
         "zc_true_m": float(row["depth_m"]),
         "x0_true_m": float(row["target_x_m"]),
         "n_picks": int(keep.sum()),
         "rms_resid_ns": float(np.sqrt(np.mean(res.fun**2))),
-        "picks_ns": picks.tolist(),
+        "picks_ns": np.where(np.isfinite(rel_ns), t_apex_ns + rel_ns, np.nan).tolist(),
         "keep": keep.tolist(),
-        "model_ns": model(res.x, xs, xr).tolist(),
+        "model_ns": model_abs.tolist(),
     }
+
+
+def run_bscan(in_path: Path, n_traces: int, threads: int = 8) -> Path:
+    """Run a multi-trace gprMax model and merge it into ``<stem>_merged.h5`` (cached)."""
+    from gprMax.toolboxes.Utilities.outputfiles_merge import merge_files
+
+    merged = in_path.with_name(f"{in_path.stem}_merged.h5")
+    if merged.exists():
+        return merged
+    env = dict(os.environ, OMP_NUM_THREADS=str(threads))
+    cmd = [sys.executable, "-m", "gprMax", in_path.name, "-n", str(n_traces)]
+    cmd.append("--hide-progress-bars")
+    with in_path.with_suffix(".log").open("w") as fh:
+        subprocess.run(
+            cmd, cwd=in_path.parent, env=env, stdout=fh, stderr=subprocess.STDOUT, check=True
+        )
+    parts = [in_path.with_name(f"{in_path.stem}{i}.h5") for i in range(1, n_traces + 1)]
+    merge_files([str(q) for q in parts], str(merged), removefiles=True)
+    return merged
+
+
+def fullspace_control(cfg: dict, work: Path, host_eps: float = 4.0, depth: float = 0.20) -> dict:
+    """Check 3b: hyperbola kinematics with no air-ground interface.
+
+    Same scene as a pilot cell (800 MHz void, 10 cm cylinder) but the host fills the whole
+    domain, so the antennas sit inside a homogeneous medium. Here the straight-ray cylinder model
+    is exact, so the fitted velocity and depth test the simulator and the readout and nothing
+    else. Found 2026-12-03 (note 15): with the antennas on the air-ground interface the moveout is
+    3.5 to 6% flatter than straight-ray geometry even near the apex, and the fit turns that into
+    +15 to 21% velocity. In full space the same readout is within 0.3%.
+    """
+    from src.data.generate_gprmax_models import Scene, _geometry, build_input_file
+
+    work = work / "fullspace"
+    work.mkdir(parents=True, exist_ok=True)
+    stem = f"fs_e{host_eps:g}_d{int(depth * 100):03d}".replace(".", "p")
+    merged = {}
+    geo = None
+    for tt, eps in (("void", 1.0), ("null", host_eps)):
+        sc = Scene(stem, tt, eps, 0.0, "fullspace", host_eps, depth, 0.05, 800.0, 0.25)
+        geo = _geometry(sc, cfg)
+        lines = [
+            ln
+            for ln in build_input_file(sc, geo, cfg).splitlines()
+            if not ln.startswith("#geometry_view")
+        ]
+        full_box = f"#box: 0 0 0 {geo.domain_x:.3f} {geo.domain_y:.3f} {geo.dx:.3f} host"
+        lines = [full_box if ln.startswith("#box:") else ln for ln in lines]
+        p = work / f"{stem}__{tt}.in"
+        if not p.exists():
+            p.write_text("\n".join(lines) + "\n")
+        merged[tt] = run_bscan(p, geo.n_traces)
+    b, dt = read_merged_bscan(merged["void"])
+    n, _ = read_merged_bscan(merged["null"])
+    row = {
+        "trace_step_m": geo.trace_step,
+        "src_x0_m": geo.src_x,
+        "rx_x0_m": geo.rx_x,
+        "radius_m": 0.05,
+        "host_eps": host_eps,
+        "depth_m": depth,
+        "target_x_m": 0.25,
+        "freq_mhz": 800.0,
+    }
+    fit = fit_hyperbola(b - n, dt, row)
+    v_err = fit["v_m_per_ns"] / fit["v_true_m_per_ns"] - 1
+    zc_err = fit["zc_m"] - depth
+    x0_err = fit["x0_m"] - 0.25
+    return {
+        "host_eps": host_eps,
+        "depth_m": depth,
+        "v_err_frac": float(v_err),
+        "zc_err_m": float(zc_err),
+        "x0_err_m": float(x0_err),
+        "n_picks": fit["n_picks"],
+        "pass": bool(
+            abs(v_err) <= V_TOL_FRAC and abs(zc_err) <= ZC_TOL_M and abs(x0_err) <= X0_TOL_M
+        ),
+    }
+
+
+def schettino_convergence(work: Path, dxs=(0.002, 0.001, 0.0005)) -> dict:
+    """Grid convergence of check 4: sign sequence and peak amplitude per variant at each dx."""
+    out = {}
+    for dx in dxs:
+        r = schettino_scenes(work, dx=dx)
+        out[f"{dx:g}"] = {
+            n: {
+                "sequence": " ".join(sg for sg, _, _ in r[f"{n}_sequence"]),
+                "spike_times_ns": [t for _, t, _ in r[f"{n}_sequence"]],
+                "peak": float(np.abs(r["traces"][n]).max()),
+            }
+            for n in SCHETTINO_VARIANTS
+        }
+    ref = out[f"{dxs[-1]:g}"]
+    pairs = [(f"{dx:g}", n) for dx in dxs for n in SCHETTINO_VARIANTS]
+    out["max_peak_change_vs_finest"] = max(
+        abs(out[k][n]["peak"] / ref[n]["peak"] - 1) for k, n in pairs
+    )
+    out["sequences_stable"] = all(out[k][n]["sequence"] == ref[n]["sequence"] for k, n in pairs)
+    return out
 
 
 def check_cell(scene_id: str, rows: dict, raw_dir: Path, cfg: dict, work: Path) -> dict:
@@ -525,13 +705,16 @@ SCHETTINO_LABELS = {
 }
 
 
-def schettino_scenes(work: Path, freq_mhz: float = 400.0) -> dict:
+def schettino_scenes(work: Path, freq_mhz: float = 400.0, dx: float = 0.002) -> dict:
     """Check 4: the Ica-style stratigraphy, as a set of single A-scans over a buried slab.
 
     Host is diatomaceous sediment (eps 4.5, Schettino's value). Bone is a 4 cm slab at 30 cm depth,
     alone or on a 1 cm Mn-oxide layer (eps 65). Variants and expected signs: ``SCHETTINO_VARIANTS``.
+
+    *dx* is the grid step. 2 mm is under the lambda/10 rule inside the eps 65 layer at the upper
+    end of a 400 MHz Ricker's band, so the convergence runs use 1 and 0.5 mm (note 15).
     """
-    width, ground, air, dx = 0.60, 0.60, 0.04, 0.002
+    width, ground, air = 0.60, 0.60, 0.04
     host_eps, host_sig = 4.5, 0.005
     top, thick, mn = 0.30, 0.04, 0.01
     common = dict(
@@ -554,12 +737,13 @@ def schettino_scenes(work: Path, freq_mhz: float = 400.0) -> dict:
     }
     for name, (eps, on_mn, _) in SCHETTINO_VARIANTS.items():
         variants[name] = [slab(eps), mn_layer] if on_mn else [slab(eps)]
+    tag = "" if abs(dx - 0.002) < 1e-9 else f"_dx{dx * 1e4:03.0f}"  # 2 mm keeps the old names
     traces = {}
     for name, boxes in variants.items():
-        p = work / f"schettino_{name}.in"
+        p = work / f"schettino_{name}{tag}.in"
         h5 = p.with_suffix(".h5")
         if not h5.exists():
-            p.write_text(layered_in(f"schettino_{name}", boxes=boxes, **common))
+            p.write_text(layered_in(f"schettino_{name}{tag}", boxes=boxes, **common))
             run_gprmax(p)
         traces[name], dt = read_ascan(h5)
     scat = {k: v - traces["empty"] for k, v in traces.items() if k != "empty"}
@@ -574,7 +758,7 @@ def schettino_scenes(work: Path, freq_mhz: float = 400.0) -> dict:
     wav[: 2 * half] = ref[pk - half : pk + half]
     lag = half  # the spike for a wavelet starting at index s sits at s + half
 
-    out = {"dt": dt, "r_ref": r_ref, "freq_mhz": freq_mhz, "traces": scat, "spikes": {}}
+    out = {"dt": dt, "dx": dx, "r_ref": r_ref, "freq_mhz": freq_mhz, "traces": scat, "spikes": {}}
     for name, (_, _, expected) in SCHETTINO_VARIANTS.items():
         spikes = wiener_deconvolve(scat[name], wav) * r_ref
         spikes = np.roll(spikes, lag)
@@ -715,6 +899,11 @@ def main() -> None:
         default="",
         help="suffix for the summary JSON, so a run on another set (e.g. a1) keeps the pilot's",
     )
+    ap.add_argument(
+        "--convergence",
+        action="store_true",
+        help="also run check 4 at 1 and 0.5 mm (slow: ~6 min) and write the convergence table",
+    )
     a = ap.parse_args()
     cfg = yaml.safe_load(a.config.open())
     a.work_dir.mkdir(parents=True, exist_ok=True)
@@ -786,6 +975,19 @@ def main() -> None:
             w.writeheader()
             w.writerows(flat)
 
+    fsc = fullspace_control(cfg, a.work_dir)
+    print(
+        f"fullspace control: v err {100 * fsc['v_err_frac']:+.2f}%, zc err "
+        f"{100 * fsc['zc_err_m']:+.2f} cm, pass {fsc['pass']}"
+    )
+    if a.convergence:
+        conv = schettino_convergence(a.work_dir)
+        (TABLE_DIR / "gprmax_fidelity_convergence.json").write_text(json.dumps(conv, indent=2))
+        print(
+            f"convergence: sequences stable {conv['sequences_stable']}, max peak change "
+            f"{100 * conv['max_peak_change_vs_finest']:.2f}%"
+        )
+
     per = schettino_scenes(a.work_dir)
     plot_schettino(per, FIG_DIR / "gprmax_fidelity_schettino_triplet.png")
     schettino_summary = {
@@ -797,6 +999,7 @@ def main() -> None:
 
     summary = {
         "n_cells": len(flat),
+        "fullspace_kinematics": fsc,
         "n_sweep_cells": len(sweep_results),
         "sweep_sign_pass_all": all(s["sign_pass"] for s in sweep_results)
         if sweep_results

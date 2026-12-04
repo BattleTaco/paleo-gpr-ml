@@ -65,17 +65,22 @@
 >    first-arrival pick bug (note 15).
 > 2. Decide what to do with 400 MHz on 10 cm targets: bigger targets, or report it as the tuning regime.
 > 3. Replace the limb-picking hyperbola fit (cross-correlation picks or a migration velocity scan).
+>    Done 2026-12-03 (tracked picks + exact cylinder path, note 15). It wasn't the picks: a
+>    full-space control reads v within 0.3%, and the remaining +15-24% on the real cells comes from
+>    the antennas sitting on the air-ground interface. Full-space control added as check 3b (passes).
+>    Decide: accept 3b for the gate, or require a half-space travel-time model before check 3 counts.
 > 4. ~~Fix the Sicily citation everywhere: first author is V. Garilli, not Catanzariti.~~ Done 2026-12-03.
-> 5. Schettino re-run at A1 values: all bone-alone and porous variants give the expected signs, but
+> 5. (Grid convergence 2026-12-03: identical sequences at 2, 1 and 0.5 mm, peaks within 0.2%, so
+>    this is physics, not grid.) Schettino re-run at A1 values: all bone-alone and porous variants
+>    give the expected signs, but
 >    eps 15 on the Mn layer gives - - + - instead of - + -. Decide whether the high-eps Mn variants
 >    are part of the A1 criterion, and whether - + - is even the right expectation for them (two
 >    eps increases in a row read - - +). Until then `schettino_pass` is false.
 > 6. Work through the prioritized change list at the end of
 >    `docs/research/gpr_readout_and_transfer/report.md` (2026-12-03 literature sweep): known-sign flat
 >    references and a phase-based polarity estimator with an "undetermined" band for 400 MHz, an
->    onset (AIC) picker, same-phase picks + fixed t0 + a migration-focus velocity scan for item 3,
->    a 1 mm rerun of the Mn-layer cases (2 mm is under the lambda/10 rule at eps 65, likely why
->    item 5 fails), and an exact-series 2D cylinder check.
+>    onset (AIC) picker, and an exact-series 2D cylinder check. Done so far: same-phase picks and
+>    the exact cylinder path (item 3), and the 1 mm / 0.5 mm rerun (item 5, didn't change it).
 > 7. Re-run `check_gprmax_fidelity.py`. If it passes, generate the full set (about 80 min at pilot
 >    geometry on CPU, about 10 h for deeper scenes with CPU and GPU together, sizes in note 15).
 
