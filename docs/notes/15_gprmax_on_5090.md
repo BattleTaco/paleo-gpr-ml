@@ -992,6 +992,16 @@ above came from it. Writing these tests also caught a latent crash: an image wit
 (`gt_pts=None`) broke the column-hit branch. Real records always carry an empty array, so it
 never fired, but it's fixed.
 
+## Showcase figures (2026-12-04)
+
+`python -m src.visualization.showcase` draws two things from the committed tables only, so
+they regenerate exactly: `results/figures/showcase/hero.png` (16:9, for the README and posts)
+and `results/figures/showcase/r_sweep.gif` (one limestone cell stepped from r = +0.3 to -0.3,
+the detector's box next to the AP curves). Both carry the line "synthetic controlled study;
+the real-fossil test (H1d) is still open", because that's the honest scope. Lines break at
+r = 0 (no data there), the AP axis is 0 to 1, and both metrics are labeled on the plot. The
+README now leads with the hero image and says plainly that H1, as I wrote it, isn't supported.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.

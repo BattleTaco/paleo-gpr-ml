@@ -4,9 +4,10 @@ Testing whether subsurface anomaly detectors transfer from voids and utilities t
 fossil-like targets, and if not, characterizing exactly why.
 
 **Author:** Michael Ramirez (sole author)
-**Status:** active. Physics validated, controlled synthetic benchmark built, physics
-baseline and learned detectors evaluated. Everything below is synthetic; the
-real-data anchor is the open question.
+**Status:** active. The controlled transfer study (experiment 03) is done and its
+pre-registered verdict is in: on synthetic data, polarity is not what breaks
+transfer; echo geometry is. Everything below is synthetic; the real-data anchor is
+the open question.
 **License:** MIT
 
 ## The claim being tested
@@ -31,6 +32,33 @@ and "first to do X" dies the moment a reviewer finds one paper I missed. The
 defensible contribution is characterizing the domain shift.
 
 ## Results so far
+
+### Headline: the detector finds the bone, then boxes the wrong echo
+
+![Polarity vs detection transfer, controlled gprMax study](results/figures/showcase/hero.png)
+
+The claim above, as pre-registered, is **not supported** on the controlled set. I
+simulated 800 gprMax B-scans sweeping the target's reflection coefficient from
+void-like to bone-like (64 geometry cells at 800 MHz, two hosts) and trained 75
+YOLOv8n detectors under grouped 5-fold cross-validation with 5 seeds.
+
+- Physics reads the sign perfectly: the top echo flips at r = 0, and a plain
+  matched-filter reader got the sign right on 576 of 576 images.
+- The void-trained detector's AP at IoU 0.5 collapses on bone-like targets (from 0.98 on
+  voids to 0.24 to 0.29 at r = -0.2). But it still puts its box in the right place:
+  column-hit AP stays at 0.87 to 0.97.
+- The reason is the target, not the sign. A dense cylinder acts as a lens and
+  focuses energy onto its base, so its strongest echo is the base echo, and that is
+  what the detector boxes.
+- A control trained on envelope images, which carry no sign at all, shows the same
+  residual gap (0.04 to 0.07). What's left is echo geometry, not polarity.
+
+![A void-trained detector stepped from void-like to bone-like](results/figures/showcase/r_sweep.gif)
+
+Verdicts used a cell-cluster bootstrap (10,000 draws) and a column-hit check
+registered before training. Full write-up: `docs/notes/15_gprmax_on_5090.md`;
+protocol and amendments: `docs/experiments/experiment_03_transfer.md`. Regenerate
+both figures with `python -m src.visualization.showcase`.
 
 ### Physics baseline, zero learned parameters
 
