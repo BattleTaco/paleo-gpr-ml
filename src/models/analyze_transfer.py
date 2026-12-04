@@ -140,8 +140,9 @@ def ap_curve(runs: list[list[dict]], iou: float, n_boot: int) -> list[dict]:
     return rows
 
 
-def analyze(root: Path, n_boot: int = N_BOOT) -> dict:
-    runs = {c: load(root, c) for c in ("void", "rm020", "void_flip")}
+def analyze(root: Path, n_boot: int = N_BOOT, suffix: str = "") -> dict:
+    """*suffix* picks a representation arm, e.g. "_env" for the A5 envelope runs."""
+    runs = {c: load(root, c + suffix) for c in ("void", "rm020", "void_flip")}
     runs = {c: v for c, v in runs.items() if v}
     if "void" not in runs:
         raise SystemExit("no void-trained predictions yet")
@@ -203,19 +204,20 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--root", type=Path, default=RESULTS_DIR / "transfer_cv")
     p.add_argument("--n-boot", type=int, default=N_BOOT)
+    p.add_argument("--suffix", default="", help='representation arm, e.g. "_env" (A5)')
     a = p.parse_args()
-    res = analyze(a.root, a.n_boot)
+    res = analyze(a.root, a.n_boot, a.suffix)
     curve = res.pop("_curve")
     tables = RESULTS_DIR / "tables"
     for iou in THRESHOLDS:
         rows = [{k: v for k, v in r.items() if k != "iou"} for r in curve if r["iou"] == iou]
         rows = [r for r in rows if r["r"] != "void"]
         tag = "hit" if iou == HIT else f"iou{int(iou * 10):02d}"
-        with (tables / f"transfer_curve_{tag}.csv").open("w", newline="") as fh:
+        with (tables / f"transfer_curve_{tag}{a.suffix}.csv").open("w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=list(rows[0]))
             w.writeheader()
             w.writerows(rows)
-    (tables / "transfer_h1_summary.json").write_text(json.dumps(res, indent=2, default=float))
+    (tables / f"transfer_h1_summary{a.suffix}.json").write_text(json.dumps(res, indent=2, default=float))
     print(json.dumps({k: v for k, v in res.items() if k != "iou"}, indent=2, default=float))
 
 

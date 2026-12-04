@@ -487,3 +487,32 @@ unchanged. Every row of the sweep table was diffed against the pre-fix run: the 
 (correlation 0.0 to -0.976, sign abstain to -1, amplitude in line with the mirror pair), 16 rows
 moved in the fourth decimal, and no sign or verdict changed elsewhere. The gate then passed. No
 detector had been trained, so nothing downstream saw the old readout. Details in note 15.
+
+### A5, 2026-12-04: a sign-free input arm (envelope), registered before it is run
+
+**Why now.** The first H1 readout (note 15) gives box-confounded verdicts at IoU 0.5 and a small
+residual asymmetry at column hit (mirror D 0.061, H1a 0.075, intervals clear of zero, under the
+0.10 minimum effect). The box diagnostic (`src/models/box_placement.py`) shows the void-trained
+detector boxes the lens-focused base echo on dense targets. Two explanations remain for the
+residual: reflection sign, or the weaker top echo and stronger base echo (echo geometry). An
+input with no sign separates them. Our literature report recommends exactly this arm, and found no
+GPR deep-learning study that has run it (`docs/research/gpr_readout_and_transfer/report.md`,
+"Sim-only detectors collapse on real data, and polarity is an untested axis").
+
+**What.** Every image is rebuilt as the instantaneous amplitude |hilbert| down each trace, after
+the same time gain, zero-padded (`to_envelope_image`, `--representation envelope`). Two
+conditions, trained and scored only on envelope images: `void_env` and `rm020_env`. Same folds,
+seeds, epochs, augmentation, metrics, bootstrap and A4 verdict rule as the main arms. No flip arm
+(a flip does nothing to an envelope).
+
+**Pre-registered readings (column hit, 800 MHz, the arm's own D and H1a):**
+
+- Residual is sign: envelope D and H1a both have point < 0.03 and a CI that includes 0.
+- Residual is echo geometry: envelope D or H1a stays >= 0.03 with a CI clear of 0.
+- Anything else: reported as inconclusive.
+
+At IoU 0.5 I expect the envelope arm to stay box-confounded, because the base echo is the
+strongest echo in the envelope too. If it isn't, that's reported as a miss of this prediction.
+
+**What did not change:** the main H1 verdicts. They stay as pre-registered; A5 is an added
+diagnostic, reported alongside them, never in their place.

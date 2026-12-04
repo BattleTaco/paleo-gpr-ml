@@ -109,3 +109,14 @@ def test_apex_point_sits_inside_the_label_box_and_is_none_for_null():
         x, y = apex_point(row, N_SAMPLES, DT_S)
         _, cx, cy, w, h = bbox_yolo(row, N_SAMPLES, DT_S)
         assert cx - w / 2 < x < cx + w / 2 and cy - h / 2 < y < cy + h / 2
+
+
+def test_envelope_image_is_sign_free():
+    import numpy as np
+
+    from src.data.process_gprmax_output import to_envelope_image
+
+    rng = np.random.default_rng(0)
+    b = rng.standard_normal((400, 30))
+    assert np.array_equal(to_envelope_image(b), to_envelope_image(-b))
+    assert to_envelope_image(b).dtype == np.uint8

@@ -153,6 +153,44 @@ Grad-CAM on the trained ResNet18 to see what spatial regions drive predictions
 
 ---
 
+## 2026-12-04 - Experiment 03 on the full A1 set: first H1 readout
+
+Catch-up entry. Between March and now the work lived in notes 08 to 17 and in
+`docs/experiments/experiment_03_transfer.md`; this log points at them instead of repeating them.
+
+### What I did
+
+- Simulated all 800 A1 B-scans in gprMax on the 5090 box (40 geometry cells per host, 10 sweep
+  values each, 800 and 400 MHz). Setup and run in note 15.
+- Ran the fidelity gate (deviations D1 to D3). It failed on 4 of 64 cells; the cause was a
+  Hilbert wrap-around bug in the readout, not the physics. Fixed and diffed row by row before any
+  training (D4, note 15).
+- Fixed the label boxes (A3), switched to grouped 5-fold CV over cells (A2), added the column-hit
+  check and null negatives (A4). All logged before training.
+- Trained 75 YOLOv8n detectors (void, rm020, void_flip; 5 folds x 5 seeds).
+
+### What I learned
+
+- At IoU 0.5 the void-trained detector falls off a cliff at r = 0 (AP 0.98 to 0.24 at r = -0.2).
+  Under the column-hit check it barely moves (0.98 to 0.97 in dry sand, 0.87 in limestone).
+  Pre-registered verdicts: H1a and H1b box-confounded, H1c not supported.
+- The cause is echo geometry: for dense targets the detector boxes the lens-focused base echo
+  instead of the top (`results/tables/box_placement_void.csv`). Sign-flip augmentation doesn't
+  help. Polarity, as such, does not break transfer on this set.
+- Lens physics and the reference list behind it: `docs/research/gpr_readout_and_transfer/report.md`.
+
+### What confused me
+
+- How much of the residual 0.06 asymmetry at column hit is sign and how much is the weaker top
+  echo at r = -0.3. The input-representation arms (A5) are meant to separate them.
+
+### Decisions made
+
+- Report H1 as not supported on the controlled set, with the IoU result as a box confound.
+- Status: point estimates final, 10,000-resample intervals pending (note 15).
+
+---
+
 ## Questions Raised by the Literature (and EDA)
 
 - ~~What radar signatures would fossilized bone produce compared to pipes or voids?~~ **Answered**: Positive-negative-positive polarity triplet, permittivity contrast of ~7-12 vs ~3-5.

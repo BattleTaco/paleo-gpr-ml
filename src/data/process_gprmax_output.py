@@ -71,6 +71,23 @@ def to_uint8_image(bscan: np.ndarray, clip_percentile: float = 99.0) -> np.ndarr
     return (x * 255.0).astype(np.uint8)
 
 
+def to_envelope_image(bscan: np.ndarray, clip_percentile: float = 99.0) -> np.ndarray:
+    """Sign-free image: the instantaneous amplitude |hilbert| down each trace, 0-255.
+
+    For amendment A5 (experiment_03): the same B-scan with reflection sign removed. The Hilbert
+    transform is zero-padded so energy cut off at the end of the record does not wrap to t = 0
+    (the D4 bug). Same clipping rule as ``to_uint8_image``; 0 = no energy.
+    """
+    from scipy.signal import hilbert
+
+    n = bscan.shape[0]
+    env = np.abs(hilbert(bscan.astype(float), N=2 * n, axis=0))[:n]
+    hi = np.percentile(env, clip_percentile)
+    if hi <= 0:
+        return np.zeros(env.shape, dtype=np.uint8)
+    return (np.clip(env / hi, 0.0, 1.0) * 255.0).astype(np.uint8)
+
+
 def _host_velocity_m_per_ns(host_eps: float) -> float:
     return C_M_PER_NS / np.sqrt(host_eps)
 
@@ -196,6 +213,7 @@ def process_manifest(
     raw_dir: Path,
     out_dir: Path,
     image_size: int = 416,
+    representation: str = "signed",
 ) -> Path:
     """Convert every merged .out referenced by the manifest into an image + YOLO label.
 
@@ -216,7 +234,8 @@ def process_manifest(
             continue
 
         bscan, dt = read_merged_bscan(merged)
-        img = to_uint8_image(time_gain(bscan))
+        to_img = to_envelope_image if representation == "envelope" else to_uint8_image
+        img = to_img(time_gain(bscan))
         pil = Image.fromarray(img).resize((image_size, image_size), Image.Resampling.BILINEAR)
 
         ttype = row["target_type"]
@@ -266,12 +285,18 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--raw-dir", type=Path, default=base)
     p.add_argument("--out-dir", type=Path, default=PROCESSED_DATA_DIR / "synthetic" / "images")
     p.add_argument("--image-size", type=int, default=416)
+    p.add_argument(
+        "--representation", choices=("signed", "envelope"), default="signed",
+        help="signed amplitude map (default) or sign-free envelope (amendment A5)",
+    )
     return p.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    process_manifest(args.manifest, args.raw_dir, args.out_dir, args.image_size)
+    process_manifest(
+        args.manifest, args.raw_dir, args.out_dir, args.image_size, args.representation
+    )
 
 
 if __name__ == "__main__":
