@@ -48,6 +48,12 @@ def load_folds(path: Path) -> dict[str, int]:
 
 def image_index(images_dir: Path, manifest: Path) -> list[dict]:
     """One entry per processed image: stem, cell, target type, r, image and label paths."""
+    apex = {}
+    pm = images_dir / "processed_manifest.csv"
+    if pm.exists():
+        for q in csv.DictReader(pm.open()):
+            if q.get("apex_x"):
+                apex[Path(q["image"]).stem] = (float(q["apex_x"]), float(q["apex_y"]))
     out = []
     for r in csv.DictReader(manifest.open()):
         stem = Path(r["in_file"]).stem
@@ -63,6 +69,7 @@ def image_index(images_dir: Path, manifest: Path) -> list[dict]:
                     "freq_mhz": float(r["freq_mhz"]),
                     "image": img,
                     "label": images_dir / r["target_type"] / "labels" / f"{stem}.txt",
+                    "apex": apex.get(stem),
                 }
             )
     return out
@@ -154,6 +161,7 @@ def train_and_predict(
                         "host": e["host"],
                         "freq_mhz": e["freq_mhz"],
                         "gt": gt,
+                        "gt_pts": [] if e["apex"] is None else [[e["apex"][0] * w, e["apex"][1] * h]],
                         "boxes": res.boxes.xyxy.cpu().numpy().round(2).tolist(),
                         "scores": res.boxes.conf.cpu().numpy().round(5).tolist(),
                     }

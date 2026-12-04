@@ -9,9 +9,11 @@ import numpy as np
 RS = (0.3, 0.2, 0.1, 0.05, 0.0, -0.05, -0.1, -0.2, -0.3)
 GT = [[10.0, 10.0, 50.0, 50.0]]
 HIT = [11.0, 11.0, 51.0, 51.0]
+TALL = [11.0, 11.0, 51.0, 125.0]  # same target, box runs down over a late base echo
+PT = [[30.0, 20.0]]
 
 
-def _write(root, cond, hit_prob, seeds=2, cells=12, rng_seed=0):
+def _write(root, cond, hit_prob, seeds=2, cells=12, rng_seed=0, tall_neg=False):
     rng = np.random.default_rng(rng_seed)
     for s in range(seeds):
         d = root / cond / "fold0" / f"seed{s}"
@@ -26,7 +28,9 @@ def _write(root, cond, hit_prob, seeds=2, cells=12, rng_seed=0):
                         rec = {"stem": f"{cell}_{tt}", "cell": cell,
                                "target_type": "null" if null else tt, "r": r, "host": host,
                                "freq_mhz": 800.0, "gt": [] if null else GT,
-                               "boxes": [HIT] if hit else [], "scores": [0.9] if hit else []}
+                               "gt_pts": [] if null else PT,
+                               "boxes": [TALL if (tall_neg and tt != "void" and r < 0) else HIT] if hit else [],
+                               "scores": [0.9] if hit else []}
                         fh.write(json.dumps(rec) + "\n")
 
 
@@ -51,3 +55,15 @@ def test_contrast_world_refutes_h1b(tmp_path):
     _write(tmp_path, "void", lambda r: min(0.95, 0.3 + 2 * abs(r)), rng_seed=4)
     res = analyze(tmp_path, n_boot=100)
     assert res["iou"]["0.5"]["H1b_D"]["supported"] is False
+
+
+def test_tall_boxes_on_bone_are_flagged_box_confounded(tmp_path):
+    """A detector that finds every target but draws bone boxes tall (base echo) must not count
+    as support for H1: IoU says gap, the column-hit check says none (A4)."""
+    from src.models.analyze_transfer import analyze
+
+    _write(tmp_path, "void", lambda r: 0.95, rng_seed=5, tall_neg=True)
+    res = analyze(tmp_path, n_boot=100)
+    assert res["iou"]["0.5"]["H1b_D"]["supported"] is True
+    assert res["iou"]["hit"]["H1b_D"]["supported"] is False
+    assert res["H1b_D_verdict"] == "box-confounded"

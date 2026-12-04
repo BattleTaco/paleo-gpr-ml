@@ -140,6 +140,29 @@ def bbox_yolo(
     return (ANOMALY_CLASS_ID, cx, cy, w, h)
 
 
+def apex_point(row: dict, n_samples: int, dt_s: float) -> tuple[float, float] | None:
+    """Normalized (x, y) of the target's apex: the top echo's peak at the apex trace.
+
+    Geometry only, like ``bbox_yolo``: bistatic path to the target top plus gprMax's Ricker delay
+    sqrt(2)/f. None for null. Used by the column-hit metric (amendment A4), which doesn't care how
+    tall a predicted box is, only whether it sits on the target.
+    """
+    if row["target_type"] == "null":
+        return None
+    depth = float(row["depth_m"])
+    radius = float(row.get("radius_m", 0.0))
+    v = _host_velocity_m_per_ns(float(row["host_eps"]))
+    half_sep = (float(row["rx_x0_m"]) - float(row["src_x0_m"])) / 2.0
+    top = max(depth - radius, 1e-3)
+    t_ns = 2.0 * np.hypot(top, half_sep) / v + np.sqrt(2.0) / (float(row["freq_mhz"]) * 1e6) * 1e9
+    mid_start = (float(row["src_x0_m"]) + float(row["rx_x0_m"])) / 2.0
+    apex_trace = (float(row["target_x_m"]) - mid_start) / float(row["trace_step_m"])
+    return (
+        float(np.clip(apex_trace / int(row["n_traces"]), 0, 1)),
+        float(np.clip(t_ns / (dt_s * 1e9) / n_samples, 0, 1)),
+    )
+
+
 def read_merged_bscan(path: Path, component: str = "Ez") -> tuple[np.ndarray, float]:
     """Read a merged gprMax HDF5 B-scan. Returns (bscan (n_samples, n_traces), dt seconds).
 
@@ -204,6 +227,7 @@ def process_manifest(
 
         pil.save(img_dir / f"{stem}.png")
         box = bbox_yolo(row, n_samples=bscan.shape[0], dt_s=dt)
+        apex = apex_point(row, n_samples=bscan.shape[0], dt_s=dt)
         label_path = lbl_dir / f"{stem}.txt"
         if box is None:
             label_path.write_text("")  # background image
@@ -218,6 +242,9 @@ def process_manifest(
                 "image": str((img_dir / f"{stem}.png").relative_to(out_dir)),
                 "label": str(label_path.relative_to(out_dir)),
                 "has_target": box is not None,
+                # Apex point for the column-hit metric (A4), normalized; empty for null.
+                "apex_x": "" if apex is None else round(apex[0], 6),
+                "apex_y": "" if apex is None else round(apex[1], 6),
             }
         )
 

@@ -98,3 +98,14 @@ def test_bbox_ignores_target_eps():
     a = bbox_yolo(_row(target_type="rp020", eps_target="1.78"), N_SAMPLES, DT_S)
     b = bbox_yolo(_row(target_type="rm030", eps_target="13.8"), N_SAMPLES, DT_S)
     assert a == b
+
+
+def test_apex_point_sits_inside_the_label_box_and_is_none_for_null():
+    from src.data.process_gprmax_output import apex_point
+
+    assert apex_point(_row(target_type="null"), N_SAMPLES, DT_S) is None
+    for freq, depth in (("400.0", "0.1"), ("800.0", "0.2")):
+        row = _row(freq_mhz=freq, depth_m=depth)
+        x, y = apex_point(row, N_SAMPLES, DT_S)
+        _, cx, cy, w, h = bbox_yolo(row, N_SAMPLES, DT_S)
+        assert cx - w / 2 < x < cx + w / 2 and cy - h / 2 < y < cy + h / 2

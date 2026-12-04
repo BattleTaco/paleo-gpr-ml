@@ -780,6 +780,40 @@ Caveats I know about: the void-trained detector sees only one void image per tra
 albumentations by default (blur, CLAHE, to-gray, each at p = 0.01). CLAHE does touch contrast. At
 1% I'm leaving it, but it's written down here.
 
+## Cbase through the metric pipeline, and what it exposed (2026-12-04)
+
+Cbase is the physics baseline (experiment_03, "why ML over interpretation?"). I wanted it scored
+exactly like YOLO, so `src/models/run_cbase_sweep.py` gives it boxes and scores. It does mean-trace
+background removal, a Ricker matched filter and a Hilbert envelope, then a diffraction stack at
+the host velocity. The box comes from where the envelope along the focused hyperbola stays above
+30%. Score is the stack peak, polarity is the frozen arc readout. There are two variants: blind,
+and void-gated (reports only r > 0 readings).
+
+It took four goes, and each one taught me something:
+
+1. **Envelope peak.** The strongest envelope point sits on the hyperbola limbs, about 0.12 m from
+   the apex for a 13 cm target, not at the apex. Read there, polarity abstained on every r < 0
+   target. The diffraction stack fixes it: apex within about 2 traces, and polarity right on all
+   153 targets at 800 MHz, r = ±0.05 included.
+2. **IoU.** The blind baseline found every target and still scored AP 0 on every r < 0 at IoU 0.5,
+   and 0 to 0.44 at IoU 0.3. For r < 0 the stack locks onto the lens-focused base echo, 1.5 to 2 ns
+   after the top echo. For r > 0 it locks onto the top echo. So the box sits lower and the IoU
+   collapses. A point at the top echo fails for the same reason. That's a sign-dependent effect
+   that isn't polarity, and it would have handed H1 a fake gap.
+3. **Ranking.** Scaling bone scores by 1e-3 didn't change AP on bone, because AP only ranks within
+   the set. With the same cells' nulls added as negatives it does.
+4. **Score.** Peak over median scored empty nulls highest (median about 0). Absolute peak is right
+   here, since every simulation has the same source amplitude.
+
+These became amendment A4, logged before any training: a column-hit check (box contains the apex
+column and overlaps the label box in time) that must agree with IoU 0.5, and null negatives in
+every per-r set. Under A4 the baseline reads the way physics says it should. Blind gets 1.00 at
+every r. Void-gated gets 1.00 for r > 0 and 0.00 for r < 0, a clean step at r = 0.
+
+The bigger point for the paper: polarity isn't the only thing that changes across r = 0. For
+dense targets the strongest echo moves from the top to the base. A learned detector could fail on
+bone for either reason, and A4 plus the label audit are how I keep the two apart.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.
