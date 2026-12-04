@@ -115,7 +115,8 @@ def layered_in(
     """A 2D single-trace model: host half-space plus rectangular inclusions.
 
     ``boxes`` holds (x0, y_top_depth, x1, y_bottom_depth, eps, sigma), with depths measured down
-    from the surface. Later boxes overwrite earlier ones, same as gprMax.
+    from the surface. Later boxes overwrite earlier ones, same as gprMax. ``eps=None`` makes the
+    box gprMax's built-in perfect conductor (``pec``, r = -1 from any host).
     """
     surface = ground
     lines = [
@@ -126,16 +127,18 @@ def layered_in(
         f"#material: {host_eps:.4g} {host_sigma:.4g} 1 0 host",
     ]
     for i, (_, _, _, _, eps, sig) in enumerate(boxes):
-        lines.append(f"#material: {eps:.4g} {sig:.4g} 1 0 m{i}")
+        if eps is not None:
+            lines.append(f"#material: {eps:.4g} {sig:.4g} 1 0 m{i}")
     lines += [
         f"#waveform: ricker 1 {freq_mhz * 1e6:.4g} my_ricker",
         f"#hertzian_dipole: z {src_x:.4f} {surface:.4f} 0 my_ricker",
         f"#rx: {rx_x:.4f} {surface:.4f} 0",
         f"#box: 0 0 0 {width:.4f} {surface:.4f} {dx:.4f} host",
     ]
-    for i, (x0, d_top, x1, d_bot, _, _) in enumerate(boxes):
+    for i, (x0, d_top, x1, d_bot, eps, _) in enumerate(boxes):
         y0, y1 = max(surface - d_bot, 0.0), surface - d_top
-        lines.append(f"#box: {x0:.4f} {y0:.4f} 0 {x1:.4f} {y1:.4f} {dx:.4f} m{i}")
+        mat = "pec" if eps is None else f"m{i}"
+        lines.append(f"#box: {x0:.4f} {y0:.4f} 0 {x1:.4f} {y1:.4f} {dx:.4f} {mat}")
     return "\n".join(lines) + "\n"
 
 
@@ -215,6 +218,139 @@ def reference_wavelets(row: dict, cfg: dict, work: Path, depth: float = 0.15) ->
     out["depth"] = depth
     out["src_x"], out["rx_x"] = src_x, rx_x
     return out
+
+
+def signed_references(row: dict, cfg: dict, work: Path) -> dict:
+    """Flat reflectors of known sign at the target's top depth, seen from the apex antennas.
+
+    ``air``: host over air (r > 0, void-like). ``pec``: host over a perfect conductor (r = -1).
+    Same host, frequency, antenna pair and two-way time as the target's top reflection. These
+    replace the 10 cm void as the polarity reference: at 400 MHz the void is thin compared with
+    the wavelength inside it, so its echo is a ~90 degree rotated (derivative-like) wavelet and
+    can't define "positive" (Widess 1973; Zeng & Backus 2005; literature sweep, 2026-12-03).
+    """
+    d, t = cfg["domain"], cfg["target"]
+    i = apex_index(row)
+    src_x = float(row["src_x0_m"]) + i * float(row["trace_step_m"])
+    rx_x = float(row["rx_x0_m"]) + i * float(row["trace_step_m"])
+    host_eps = float(row["host_eps"])
+    top = float(row["depth_m"]) - float(row["radius_m"])
+    ground = float(d["ground_depth_m"])
+    common = dict(
+        width=float(d["width_m"]),
+        ground=ground,
+        air=float(d["air_gap_m"]),
+        dx=float(d["dx_m"]),
+        time_window_ns=float(cfg["antenna"]["time_window_ns"]),
+        freq_mhz=float(row["freq_mhz"]),
+        src_x=src_x,
+        rx_x=rx_x,
+        host_eps=host_eps,
+        host_sigma=float(t["host_sigma_s_m"]),
+    )
+    # Everything that changes the trace goes in the cache name (the old refs keyed on host name
+    # only, which would mix limestone 6 and 8.4).
+    tag = (
+        f"e{host_eps:g}_f{int(float(row['freq_mhz'])):04d}_top{int(round(top * 1000)):03d}"
+        f"_x{int(round(src_x * 1000)):03d}"
+    ).replace(".", "p")
+    out = {}
+    for name, boxes in {
+        "empty": [],
+        "air": [(0.0, top, common["width"], ground, 1.0, 0.0)],
+        "pec": [(0.0, top, common["width"], ground, None, 0.0)],
+    }.items():
+        p = work / f"sref_{tag}_{name}.in"
+        h5 = p.with_suffix(".h5")
+        if not h5.exists():
+            p.write_text(layered_in(f"sref_{tag}_{name}", boxes=boxes, **common))
+            run_gprmax(p)
+        out[name], out["dt"] = read_ascan(h5)
+    return {"air": out["air"] - out["empty"], "pec": out["pec"] - out["empty"], "dt": out["dt"]}
+
+
+PHASE_SAME_DEG = 60.0  # |theta| <= this: same sign as the reference
+PHASE_OPPOSITE_DEG = 120.0  # |theta| >= this: opposite sign; in between: undetermined
+
+
+def phase_rotation(trace: np.ndarray, ref: np.ndarray, dt: float, freq_mhz: float):
+    """Best constant phase rotation (deg) that maps *ref*'s first arrival onto *trace*'s.
+
+    Both first arrivals are cut out (``_first_window``). The reference is rotated by theta,
+    cos(theta) ref - sin(theta) H(ref), and correlated with the target over lags within a quarter
+    period. theta near 0 means same sign, near 180 opposite, near +-90 a derivative-like
+    (thin-bed or curved-target) wavelet where the sign is not defined. Returns (theta, corr).
+    """
+    a0, a1 = _first_window(trace, dt, freq_mhz)
+    b0, b1 = _first_window(ref, dt, freq_mhz)
+    n = min(a1 - a0, b1 - b0)
+    a = trace[a0 : a0 + n]
+    ref_an = hilbert(ref)
+    q = max(int(round(0.25 / (freq_mhz * 1e6) / dt)), 1)
+    thetas = np.deg2rad(np.arange(-179.0, 181.0, 1.0))
+    best = (0.0, -np.inf)
+    for lag in range(-q, q + 1):
+        lo = b0 + lag
+        if lo < 0 or lo + n > ref.size:
+            continue
+        seg = ref_an[lo : lo + n]
+        rot = (
+            np.cos(thetas)[:, None] * seg.real[None, :]
+            - np.sin(thetas)[:, None] * seg.imag[None, :]
+        )
+        cc = rot @ a / (np.linalg.norm(rot, axis=1) * np.linalg.norm(a) + 1e-30)
+        k = int(np.argmax(cc))
+        if cc[k] > best[1]:
+            best = (float(np.rad2deg(thetas[k])), float(cc[k]))
+    return best
+
+
+# Thin-bed-aware rule (written 2026-12-03 after the band rule above was run on the pilot and the
+# A1 sweep, so it gets confirmed on held-out geometry before it counts, see note 15). A thin layer
+# returns about r * tau * w'(t), a 90 degree rotated wavelet whose rotation direction follows the
+# sign of r; a thick one returns +-w. So r > 0 lives on the arc 0..+90 degrees from the air
+# reference and r < 0 on 180..270 (= -180..-90). Boundaries sit at the arc midpoints, -45 and +135,
+# with an abstain margin either side.
+ARC_BOUNDARIES_DEG = (-45.0, 135.0)
+ARC_ABSTAIN_DEG = 20.0
+
+
+def arc_sign(theta_air_deg: float) -> int:
+    """Sign of r from the rotation against the air reference, thin-bed aware; 0 = abstain."""
+    th = (theta_air_deg + 180.0) % 360.0 - 180.0
+    lo, hi = ARC_BOUNDARIES_DEG
+    if min(abs(th - lo), abs(th - hi), abs(th - hi + 360.0)) < ARC_ABSTAIN_DEG:
+        return 0
+    return 1 if lo < th < hi else -1
+
+
+def phase_polarity(trace: np.ndarray, refs: dict, dt: float, freq_mhz: float) -> dict:
+    """Sign of the target's top reflection from the known-sign references, or 0 (undetermined).
+
+    Reads the rotation against the air reference (r > 0) and against the PEC reference (r < 0)
+    separately. Each votes +1 / -1 or abstains (60 to 120 degrees); the result is their common
+    vote, and 0 if either abstains or they disagree.
+    """
+    th_air, c_air = phase_rotation(trace, refs["air"], dt, freq_mhz)
+    th_pec, c_pec = phase_rotation(trace, refs["pec"], dt, freq_mhz)
+
+    def vote(theta: float, ref_sign: int) -> int:
+        if abs(theta) <= PHASE_SAME_DEG:
+            return ref_sign
+        if abs(theta) >= PHASE_OPPOSITE_DEG:
+            return -ref_sign
+        return 0
+
+    v_air, v_pec = vote(th_air, +1), vote(th_pec, -1)
+    sign = v_air if (v_air == v_pec and v_air != 0) else 0
+    return {
+        "arc_sign": arc_sign(th_air),
+        "theta_air_deg": th_air,
+        "theta_pec_deg": th_pec,
+        "corr_air": c_air,
+        "corr_pec": c_pec,
+        "sign": sign,
+    }
 
 
 FIRST_PEAK_REL = 0.2  # an envelope peak counts as an arrival from this fraction of the max
@@ -525,8 +661,13 @@ def check_cell(scene_id: str, rows: dict, raw_dir: Path, cfg: dict, work: Path) 
     # Polarity anchor: void. Air in sand or limestone has r > 0 for certain, so the void top
     # reflection defines "positive". Bone and anti_bone are read relative to it.
     void_apex = scattered["void"][:, ia]
+    srefs = signed_references(r0, cfg, work)
     for ttype in ("void", "bone", "anti_bone"):
         scat = scattered[ttype]
+        pp = phase_polarity(scat[:, ia], srefs, dt, freq)  # reported, not gated (note 15)
+        out[f"{ttype}_phase_sign"] = pp["sign"]
+        out[f"{ttype}_arc_sign"] = pp["arc_sign"]
+        out[f"{ttype}_theta_air_deg"] = pp["theta_air_deg"]
         xc = aligned_corr(scat[:, ia], void_apex, dt, freq)
         out[f"{ttype}_corr_vs_void"] = xc
         out[f"{ttype}_polarity"] = int(math.copysign(1.0, xc))
@@ -615,8 +756,14 @@ def sweep_verdict(points: dict[str, dict]) -> dict:
     }
 
 
-def check_sweep_cell(scene_id: str, rows: dict, raw_dir: Path) -> dict:
-    """Sweep versions of checks 1-2 on one A1 cell (void, null and the r targets)."""
+def check_sweep_cell(
+    scene_id: str, rows: dict, raw_dir: Path, cfg: dict | None = None, work: Path | None = None
+) -> dict:
+    """Sweep versions of checks 1-2 on one A1 cell (void, null and the r targets).
+
+    With *cfg* and *work* it also reports the phase-rotation sign against known-sign flat
+    references (``phase_polarity``) for every point. That is a diagnostic, not part of the gate.
+    """
     null, dt = read_merged_bscan(raw_dir / f"{scene_id}__null_merged.h5")
     r0 = rows["void"]
     freq = float(r0["freq_mhz"])
@@ -637,6 +784,13 @@ def check_sweep_cell(scene_id: str, rows: dict, raw_dir: Path) -> dict:
         }
         for tt, tr in traces.items()
     }
+    if cfg is not None and work is not None:
+        srefs = signed_references(r0, cfg, work)
+        for tt, tr in traces.items():
+            pp = phase_polarity(tr, srefs, dt, freq)
+            points[tt]["phase_sign"] = pp["sign"]
+            points[tt]["arc_sign"] = pp["arc_sign"]
+            points[tt]["theta_air_deg"] = pp["theta_air_deg"]
     v = sweep_verdict(points)
     return {
         "scene_id": scene_id,
@@ -921,7 +1075,7 @@ def main() -> None:
             print(f"[skip] {scene_id}: not all B-scans of the cell are merged yet")
             continue
         if not {"void", "bone", "anti_bone", "null"} <= set(cell_rows):
-            sw = check_sweep_cell(scene_id, cell_rows, a.raw_dir)
+            sw = check_sweep_cell(scene_id, cell_rows, a.raw_dir, cfg, a.work_dir)
             plot_sweep_cell(sw, FIG_DIR / f"gprmax_fidelity_sweep_{scene_id}.png")
             sweep_results.append(sw)
             print(
@@ -961,6 +1115,11 @@ def main() -> None:
                 "eps": p["eps"],
                 "corr_vs_void": round(p["corr"], 4),
                 "top_amp": p["amp"],
+                "phase_sign": p.get("phase_sign"),
+                "arc_sign": p.get("arc_sign"),
+                "theta_air_deg": None
+                if p.get("theta_air_deg") is None
+                else round(p["theta_air_deg"], 1),
             }
             for sw in sweep_results
             for tt, p in sorted(sw["points"].items(), key=lambda kv: -kv[1]["r"])
