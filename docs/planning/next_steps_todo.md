@@ -60,7 +60,9 @@
 >    -0.20), limestone 6 -> 8.4 from Garilli's velocities, 10 values x 2 hosts x 40 cells =
 >    800 B-scans (~3.6 h CPU). Sweep support in
 >    `generate_gprmax_models.py` and the porous 2.5 point in `check_gprmax_fidelity.py` done
->    2026-12-03 (note 15, "A1 code step"). Still to write: the sweep version of fidelity checks 1-2.
+>    2026-12-03 (note 15, "A1 code step"). Sweep fidelity checks 1-2 written and run on the 800 MHz half of the
+>    A1 grid (40 B-scans): all 4 cells pass signs and mirror amplitudes, after fixing a
+>    first-arrival pick bug (note 15).
 > 2. Decide what to do with 400 MHz on 10 cm targets: bigger targets, or report it as the tuning regime.
 > 3. Replace the limb-picking hyperbola fit (cross-correlation picks or a migration velocity scan).
 > 4. ~~Fix the Sicily citation everywhere: first author is V. Garilli, not Catanzariti.~~ Done 2026-12-03.

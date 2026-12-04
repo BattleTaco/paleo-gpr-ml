@@ -87,3 +87,43 @@ def test_peredo_variants_follow_a1():
         assert expected == ("+ - +" if e < 4.5 else "- + -"), name
         assert name in PEREDO_LABELS
         assert "." not in name  # used as a file stem for gprMax
+
+
+def _pts(corr_sign_flip=None, amp_skew=1.0):
+    """Ideal sweep readout: corr has the sign of r, amp proportional to |r|."""
+    pts = {"void": {"r": 0.333, "corr": 1.0, "amp": 3.3}, "null": {"r": 0.0, "corr": 0.1, "amp": 0}}
+    for k, r in (("005", 0.05), ("010", 0.10), ("020", 0.20), ("030", 0.30)):
+        pts[f"rp{k}"] = {"r": r, "corr": 0.95, "amp": 10 * r * amp_skew}
+        pts[f"rm{k}"] = {"r": -r, "corr": -0.95, "amp": 10 * r}
+    if corr_sign_flip:
+        pts[corr_sign_flip]["corr"] *= -1
+    return pts
+
+
+def test_sweep_verdict_ideal_passes():
+    from src.data.check_gprmax_fidelity import sweep_verdict
+
+    v = sweep_verdict(_pts())
+    assert v["sign_pass"] and v["pair_pass"]
+    assert v["n_gated_signs"] == 6  # +-0.10, +-0.20, +-0.30
+    assert v["n_gated_pairs"] == 3
+    assert [d["pair"] for d in v["pairs"]] == [
+        "rp005/rm005",
+        "rp010/rm010",
+        "rp020/rm020",
+        "rp030/rm030",
+    ]
+
+
+def test_sweep_verdict_ungated_point_does_not_fail():
+    from src.data.check_gprmax_fidelity import sweep_verdict
+
+    assert sweep_verdict(_pts(corr_sign_flip="rm005"))["sign_pass"]
+    assert not sweep_verdict(_pts(corr_sign_flip="rm010"))["sign_pass"]
+
+
+def test_sweep_verdict_amp_ratio_window():
+    from src.data.check_gprmax_fidelity import sweep_verdict
+
+    assert sweep_verdict(_pts(amp_skew=1.2))["pair_pass"]
+    assert not sweep_verdict(_pts(amp_skew=1.3))["pair_pass"]

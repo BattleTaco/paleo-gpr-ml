@@ -1,0 +1,273 @@
+{
+  "n_cells": 0,
+  "n_sweep_cells": 4,
+  "sweep_sign_pass_all": true,
+  "sweep_pair_pass_all": true,
+  "sweep_cells": {
+    "dry_sand_d010_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.976099147957014,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9550542570125763,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9418097058446501,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9360895024567405,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d020_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9906197642863364,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9837222002032746,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9991732099593168,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0173060896335857,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d010_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9861845409249383,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9704023941494653,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9424163925194201,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9228298380649582,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d020_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9915865574968699,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9812164421767843,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9631693463467476,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9542127011786331,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    }
+  },
+  "peredo_pass": false,
+  "polarity_pass_all": null,
+  "amp_match_pass_all": null,
+  "hyperbola_pass_all": null,
+  "thresholds": {
+    "amp_ratio": [
+      0.8,
+      1.25
+    ],
+    "v_tol_frac": 0.05,
+    "zc_tol_m": 0.01,
+    "x0_tol_m": 0.004
+  },
+  "peredo": {
+    "porous_e2p5_sequence": [
+      [
+        "+",
+        7.42,
+        0.001
+      ],
+      [
+        "-",
+        8.18,
+        -0.001
+      ],
+      [
+        "+",
+        8.92,
+        0.001
+      ]
+    ],
+    "porous_e2p5_pass": true,
+    "porous_e2p5_mn_sequence": [
+      [
+        "+",
+        7.26,
+        0.002
+      ],
+      [
+        "-",
+        7.99,
+        -0.005
+      ],
+      [
+        "+",
+        8.78,
+        0.005
+      ]
+    ],
+    "porous_e2p5_mn_pass": true,
+    "bone_e9_sequence": [
+      [
+        "-",
+        7.55,
+        -0.002
+      ],
+      [
+        "+",
+        8.37,
+        0.002
+      ],
+      [
+        "-",
+        9.22,
+        -0.001
+      ]
+    ],
+    "bone_e9_pass": true,
+    "bone_e9_mn_sequence": [
+      [
+        "-",
+        8.26,
+        -0.003
+      ],
+      [
+        "+",
+        9.09,
+        0.005
+      ],
+      [
+        "-",
+        9.89,
+        -0.002
+      ]
+    ],
+    "bone_e9_mn_pass": true,
+    "bone_e15_sequence": [
+      [
+        "-",
+        7.6,
+        -0.003
+      ],
+      [
+        "+",
+        8.54,
+        0.003
+      ],
+      [
+        "-",
+        9.48,
+        -0.001
+      ]
+    ],
+    "bone_e15_pass": true,
+    "bone_e15_mn_sequence": [
+      [
+        "-",
+        7.47,
+        -0.002
+      ],
+      [
+        "-",
+        8.56,
+        -0.002
+      ],
+      [
+        "+",
+        9.34,
+        0.005
+      ],
+      [
+        "-",
+        10.18,
+        -0.003
+      ]
+    ],
+    "bone_e15_mn_pass": false,
+    "peredo_pass": false
+  }
+}

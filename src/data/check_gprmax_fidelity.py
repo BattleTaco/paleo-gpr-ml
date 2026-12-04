@@ -30,6 +30,13 @@ that scattered field.
    Under amendment A1 the porous bone is eps 2.5 (it was 2.2 in the pilot run), and the same slab
    at eps 9 (fluorapatite) and 15 (iron-mineralized) must give the mirror - + -.
 
+A1 sweep cells (void plus one target per signed r, see generate_gprmax_models) get the sweep
+version of checks 1 and 2, as written in experiment_03 section 3.2 under A1: every target with
+|r| >= 0.10 must correlate with void with the sign of r, and each mirror pair (+|r|, -|r|) with
+|r| >= 0.10 must have a top-amplitude ratio in the same [0.8, 1.25] window. The |r| = 0.05 points
+are reported, not gated. Check 3 (hyperbola) isn't run on sweep cells while the readout is still
+an open question.
+
 I wrote the thresholds in 2 and 3 down before looking at any fitted numbers. They are my own
 operational version of "report the match" from section 3.2, not part of the original
 pre-registration, and note 15 says so.
@@ -210,11 +217,27 @@ def reference_wavelets(row: dict, cfg: dict, work: Path, depth: float = 0.15) ->
     return out
 
 
+FIRST_PEAK_REL = 0.2  # an envelope peak counts as an arrival from this fraction of the max
+
+
 def _first_window(trace: np.ndarray, dt: float, freq_mhz: float) -> tuple[int, int]:
     """Sample range covering the first strong arrival: half a period before the envelope pick
-    to one period after it. This is the target's top reflection, before any bottom echo."""
+    to one period after it. This is the target's top reflection, before any bottom echo.
+
+    The pick is the half-amplitude point of the *first* envelope peak above FIRST_PEAK_REL of
+    the trace max, not of the global max. A high-eps cylinder focuses energy onto its base like a
+    lens, and the base echo (opposite sign) can be over twice the top reflection. Picking against
+    the global max then skipped the top and read the base (found on the A1 sweep, note 15).
+    """
     period = int(round(1.0 / (freq_mhz * 1e6) / dt))
-    i0 = int(np.argmax(np.abs(hilbert(trace)) >= 0.5 * np.abs(hilbert(trace)).max()))
+    env = np.abs(hilbert(trace))
+    thr = FIRST_PEAK_REL * env.max()
+    peak = int(np.argmax(env))
+    for i in range(1, env.size - 1):
+        if env[i] >= thr and env[i] >= env[i - 1] and env[i] > env[i + 1]:
+            peak = i
+            break
+    i0 = int(np.argmax(env[: peak + 1] >= 0.5 * env[peak]))
     return max(i0 - period // 2, 0), min(i0 + period, trace.size)
 
 
@@ -362,6 +385,124 @@ def check_cell(scene_id: str, rows: dict, raw_dir: Path, cfg: dict, work: Path) 
         ia,
     )
     return out
+
+
+SWEEP_GATE_ABS_R = 0.10  # A1: points with |r| below this are reported, not gated
+
+
+def sweep_verdict(points: dict[str, dict]) -> dict:
+    """Pass/fail for one A1 sweep cell from per-target readouts.
+
+    *points* maps target_type to {"r": signed r, "corr": aligned corr vs void, "amp": top
+    amplitude}. ``void`` and ``null`` are ignored here (void is the template, null has no
+    reflection). Mirror pairs are found by name: ``rpXXX`` with ``rmXXX``.
+    """
+    sign_rows, pair_rows = [], []
+    for tt, p in sorted(points.items(), key=lambda kv: -kv[1]["r"]):
+        if tt in ("void", "null"):
+            continue
+        gated = abs(p["r"]) >= SWEEP_GATE_ABS_R - 1e-9
+        ok = int(math.copysign(1.0, p["corr"])) == int(math.copysign(1.0, p["r"]))
+        sign_rows.append(
+            {"target_type": tt, "r": p["r"], "corr": p["corr"], "gated": gated, "sign_ok": ok}
+        )
+    for tt, p in points.items():
+        if not tt.startswith("rp"):
+            continue
+        mirror = "rm" + tt[2:]
+        if mirror not in points:
+            continue
+        ratio = p["amp"] / points[mirror]["amp"]
+        gated = abs(p["r"]) >= SWEEP_GATE_ABS_R - 1e-9
+        ok = AMP_RATIO_RANGE[0] <= ratio <= AMP_RATIO_RANGE[1]
+        pair_rows.append(
+            {
+                "pair": f"{tt}/{mirror}",
+                "abs_r": abs(p["r"]),
+                "amp_ratio": ratio,
+                "gated": gated,
+                "amp_ok": ok,
+            }
+        )
+    pair_rows.sort(key=lambda d: d["abs_r"])
+    return {
+        "signs": sign_rows,
+        "pairs": pair_rows,
+        "sign_pass": all(d["sign_ok"] for d in sign_rows if d["gated"]),
+        "pair_pass": all(d["amp_ok"] for d in pair_rows if d["gated"]),
+        "n_gated_signs": sum(d["gated"] for d in sign_rows),
+        "n_gated_pairs": sum(d["gated"] for d in pair_rows),
+    }
+
+
+def check_sweep_cell(scene_id: str, rows: dict, raw_dir: Path) -> dict:
+    """Sweep versions of checks 1-2 on one A1 cell (void, null and the r targets)."""
+    null, dt = read_merged_bscan(raw_dir / f"{scene_id}__null_merged.h5")
+    r0 = rows["void"]
+    freq = float(r0["freq_mhz"])
+    ia = apex_index(r0)
+    traces = {}
+    for tt in rows:
+        if tt == "null":
+            continue
+        b, _ = read_merged_bscan(raw_dir / f"{scene_id}__{tt}_merged.h5")
+        traces[tt] = (b - null)[:, ia]
+    void_apex = traces["void"]
+    points = {
+        tt: {
+            "r": float(rows[tt]["r_target"]),
+            "eps": float(rows[tt]["eps_target"]),
+            "corr": aligned_corr(tr, void_apex, dt, freq),
+            "amp": top_amplitude(tr, dt, freq),
+        }
+        for tt, tr in traces.items()
+    }
+    v = sweep_verdict(points)
+    return {
+        "scene_id": scene_id,
+        "host": r0["host_name"],
+        "host_eps": float(r0["host_eps"]),
+        "freq_mhz": freq,
+        "depth_m": float(r0["depth_m"]),
+        "points": points,
+        **v,
+        "_traces": traces,
+        "_dt": dt,
+    }
+
+
+def plot_sweep_cell(cell: dict, out_png: Path) -> None:
+    """Correlation with void and top amplitude against signed r for one sweep cell."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    pts = {k: p for k, p in cell["points"].items() if k != "void"}
+    r = np.array([p["r"] for p in pts.values()])
+    c = np.array([p["corr"] for p in pts.values()])
+    a = np.array([p["amp"] for p in pts.values()])
+    o = np.argsort(r)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 3.8))
+    ax1.axvspan(-SWEEP_GATE_ABS_R, SWEEP_GATE_ABS_R, color="0.92", label="not gated")
+    ax1.plot(r[o], c[o], "o-", color="tab:blue")
+    ax1.axhline(0, color="k", lw=0.5)
+    ax1.axvline(0, color="k", lw=0.5)
+    ax1.set_xlabel("signed r (host -> target)")
+    ax1.set_ylabel("aligned corr vs void")
+    ax1.legend(fontsize=8)
+    ax2.plot(r[o], a[o], "o-", color="tab:red", label="top amplitude")
+    ax2.plot(-r[o], a[o], "x", color="tab:red", alpha=0.4, label="mirrored")
+    ax2.set_xlabel("signed r")
+    ax2.set_ylabel("top amplitude (scattered)")
+    ax2.legend(fontsize=8)
+    verdict = f"signs {'PASS' if cell['sign_pass'] else 'FAIL'}, pairs " + (
+        "PASS" if cell["pair_pass"] else "FAIL"
+    )
+    fig.suptitle(f"{cell['scene_id']} (host eps {cell['host_eps']:g}): {verdict}")
+    fig.tight_layout()
+    fig.savefig(out_png, dpi=120)
+    plt.close(fig)
 
 
 # Peredo check variants (A1): name -> (slab eps, on a Mn-oxide layer?, expected spike signs).
@@ -569,6 +710,11 @@ def main() -> None:
     ap.add_argument("--raw-dir", type=Path, default=base)
     ap.add_argument("--config", type=Path, default=Path("configs/synthetic_controlled.yaml"))
     ap.add_argument("--work-dir", type=Path, default=PROCESSED_DATA_DIR / "synthetic" / "fidelity")
+    ap.add_argument(
+        "--tag",
+        default="",
+        help="suffix for the summary JSON, so a run on another set (e.g. a1) keeps the pilot's",
+    )
     a = ap.parse_args()
     cfg = yaml.safe_load(a.config.open())
     a.work_dir.mkdir(parents=True, exist_ok=True)
@@ -580,12 +726,21 @@ def main() -> None:
     for r in rows:
         cells.setdefault(r["scene_id"], {})[r["target_type"]] = r
 
-    results = []
+    results, sweep_results = [], []
     for scene_id, cell_rows in cells.items():
+        if not all((a.raw_dir / f"{scene_id}__{t}_merged.h5").exists() for t in cell_rows):
+            print(f"[skip] {scene_id}: not all B-scans of the cell are merged yet")
+            continue
         if not {"void", "bone", "anti_bone", "null"} <= set(cell_rows):
-            # A1 sweep cells (rp020, rm020, ...) need the sweep version of checks 1-2, which
-            # isn't written yet. Only the Peredo check (4) runs for them.
-            print(f"[skip] {scene_id}: not a pilot 4-type cell (A1 sweep check not written yet)")
+            sw = check_sweep_cell(scene_id, cell_rows, a.raw_dir)
+            plot_sweep_cell(sw, FIG_DIR / f"gprmax_fidelity_sweep_{scene_id}.png")
+            sweep_results.append(sw)
+            print(
+                f"{scene_id} (sweep): signs {sw['sign_pass']} ({sw['n_gated_signs']} gated), "
+                f"mirror amps {sw['pair_pass']} ("
+                + ", ".join(f"{d['pair']} {d['amp_ratio']:.2f}" for d in sw["pairs"])
+                + ")"
+            )
             continue
         if not all((a.raw_dir / f"{scene_id}__{t}_merged.h5").exists() for t in cell_rows):
             print(f"[skip] {scene_id}: not all four B-scans are merged yet")
@@ -604,6 +759,27 @@ def main() -> None:
         {k: v for k, v in r.items() if not k.startswith("_") and not k.endswith("_fit")}
         for r in results
     ]
+    if sweep_results:
+        sweep_rows = [
+            {
+                "scene_id": sw["scene_id"],
+                "host": sw["host"],
+                "host_eps": sw["host_eps"],
+                "freq_mhz": sw["freq_mhz"],
+                "depth_m": sw["depth_m"],
+                "target_type": tt,
+                "r": round(p["r"], 4),
+                "eps": p["eps"],
+                "corr_vs_void": round(p["corr"], 4),
+                "top_amp": p["amp"],
+            }
+            for sw in sweep_results
+            for tt, p in sorted(sw["points"].items(), key=lambda kv: -kv[1]["r"])
+        ]
+        with (TABLE_DIR / "gprmax_fidelity_sweep.csv").open("w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(sweep_rows[0].keys()))
+            w.writeheader()
+            w.writerows(sweep_rows)
     if flat:
         with (TABLE_DIR / "gprmax_fidelity.csv").open("w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=list(flat[0].keys()))
@@ -621,10 +797,25 @@ def main() -> None:
 
     summary = {
         "n_cells": len(flat),
+        "n_sweep_cells": len(sweep_results),
+        "sweep_sign_pass_all": all(s["sign_pass"] for s in sweep_results)
+        if sweep_results
+        else None,
+        "sweep_pair_pass_all": all(s["pair_pass"] for s in sweep_results)
+        if sweep_results
+        else None,
+        "sweep_cells": {
+            s["scene_id"]: {
+                "sign_pass": s["sign_pass"],
+                "pair_pass": s["pair_pass"],
+                "pairs": s["pairs"],
+            }
+            for s in sweep_results
+        },
         "peredo_pass": per["peredo_pass"],
-        "polarity_pass_all": all(r["polarity_pass"] for r in flat),
-        "amp_match_pass_all": all(r["amp_match_pass"] for r in flat),
-        "hyperbola_pass_all": all(r["hyperbola_pass"] for r in flat),
+        "polarity_pass_all": all(r["polarity_pass"] for r in flat) if flat else None,
+        "amp_match_pass_all": all(r["amp_match_pass"] for r in flat) if flat else None,
+        "hyperbola_pass_all": all(r["hyperbola_pass"] for r in flat) if flat else None,
         "thresholds": {
             "amp_ratio": AMP_RATIO_RANGE,
             "v_tol_frac": V_TOL_FRAC,
@@ -633,7 +824,9 @@ def main() -> None:
         },
         "peredo": peredo_summary,
     }
-    (TABLE_DIR / "gprmax_fidelity_summary.json").write_text(json.dumps(summary, indent=2))
+    (TABLE_DIR / f"gprmax_fidelity_summary{'_' + a.tag if a.tag else ''}.json").write_text(
+        json.dumps(summary, indent=2)
+    )
     print(json.dumps({k: v for k, v in summary.items() if k != "peredo"}, indent=2))
 
 
