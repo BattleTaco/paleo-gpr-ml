@@ -33,9 +33,9 @@ The mechanism is not speculation, the 1D forward model already demonstrated the 
 - **H1a, the gap exists.** A void-trained detector's AP on fossil-like (bone) targets is substantially lower than the matched-domain ceiling (a bone-trained detector on bone). *Prediction:* large relative AP drop. *Falsified if* void-trained transfers to bone with no meaningful drop.
 - **H1b, polarity is the cause (the causal control).** Holding target geometry, depth, and |contrast| fixed and flipping only the *sign* of the dielectric contrast (bone-like high-ε vs an "anti-bone" low-ε target of equal |contrast|), a void-trained detector detects the void-polarity target but not the bone-polarity one. *This isolates polarity from "synthetic just looks different" and from contrast magnitude.* *Falsified if* the drop persists regardless of polarity (then the gap is something else, still publishable, just a different story).
 - **H1c, the gap is closable.** Training on physics-grounded synthetic bone, and/or polarity-aware augmentation (random amplitude-sign flip), recovers AP to within Δ of the matched-domain ceiling. *Falsified if* adaptation doesn't help.
-- **H1d, it survives contact with reality (the anchor).** A bone-adapted detector outperforms the void-trained baseline on a small set of **real fossil GPR B-scans digitized from the literature** (Garilli theropod, Peredo whale, Bargiano). *Falsified if* it does no better than baseline on real data, which would itself be an important, honest negative result about sim-to-real for fossils.
+- **H1d, it survives contact with reality (the anchor).** A bone-adapted detector outperforms the void-trained baseline on a small set of **real fossil GPR B-scans digitized from the literature** (Garilli theropod, Schettino whale, Bargiano). *Falsified if* it does no better than baseline on real data, which would itself be an important, honest negative result about sim-to-real for fossils.
 
-> **Amendment A1 (2026-12-03, revised the same day).** The H1 above assumes fossil bone is high-eps. Rereading Peredo
+> **Amendment A1 (2026-12-03, revised the same day).** The H1 above assumes fossil bone is high-eps. Rereading Schettino
 > et al. (2024) for the fidelity check showed that's only one case. Their Ica whale bones are
 > *low*-eps (air and gypsum in the pores) and read with void-like polarity, and their + - +
 > triplet is that porous bone plus a thin Mn-oxide layer. Iron-mineralized bone (goethite,
@@ -51,7 +51,7 @@ The mechanism is not speculation, the 1D forward model already demonstrated the 
 > eps** (r = ±0.30, ±0.20, ±0.10, ±0.05, 0, plus void), with named points: porous bone at
 > r = +0.20, the null at r = 0, and mineralized bone at r = -0.20. In dry sand (4) those are eps
 > 1.8, 4 and 9 (fluorapatite, the old `bone` class). In limestone (8.4) they're 3.7, 8.4 and 18.9
-> (about Peredo's hematite). Each r has a mirror point at -r, so the old anti-bone control becomes a
+> (about Schettino's hematite). Each r has a mirror point at -r, so the old anti-bone control becomes a
 > set of matched pairs. I first wrote the anchors as fixed eps values (porous 2.5, fluorapatite 9,
 > iron 15) with limestone at 6. Checking Garilli et al. (2023) the same day put their limestone at
 > eps 7.2 to 9.4 (from their velocities, no eps is given), so I moved limestone to 8.4, and at
@@ -61,7 +61,7 @@ The mechanism is not speculation, the 1D forward model already demonstrated the 
 > - **H1b** is tested on the mirror pairs (same 0.10 rule), plus a shape fit that separates a sharp
 >   drop at r = 0 from a gradual one.
 > - **H1c** is unchanged.
-> - **H1d** now has two halves. Porous real bone (Peredo) should read void-like, so adaptation
+> - **H1d** now has two halves. Porous real bone (Schettino) should read void-like, so adaptation
 >   shouldn't help there. High-eps real bone should show the gap and the recovery.
 >
 > Exact values, scene counts and decision rules are in experiment_03 sections 1, 3.2 and 11. The
@@ -85,7 +85,7 @@ The whole point is to **isolate the variable**. I build a controlled synthetic b
    - *Polarity control (H1b):* the equal-|contrast| sign-flip comparison.
    - *Adaptation (H1c):* synthetic-bone training, polarity augmentation, and one accepted DA method (e.g. adversarial DA) for comparison to the established toolkit.
 3. **Real anchor (H1d):** digitized real-fossil B-scans as a held-out *test-only* set. Small N, treated honestly (see threats).
-4. **Physics baseline:** a non-ML polarity-triplet matched filter / attribute detector (per Peredo/Garilli), so I can answer "why ML over existing interpretation?" by comparison, not assertion.
+4. **Physics baseline:** a non-ML polarity-triplet matched filter / attribute detector (per Schettino/Garilli), so I can answer "why ML over existing interpretation?" by comparison, not assertion.
 5. **Metrics:** detection AP / mAP@0.5, recall at fixed false-positive rate, and a **polarity-confusion analysis** (does the model mis-score targets whose polarity it never saw?). Report bootstrap CIs and multiple seeds, effective N is small, so I quantify uncertainty and avoid SOTA language.
 6. **Leakage control:** split by original scene id (already enforced, `src/data/build_splits.py`).
 
@@ -106,7 +106,7 @@ A clean refutation of any sub-hypothesis is a result I report, not a failure. Th
 1. **Synthetic→synthetic circularity ("says nothing about real fossils").** *Defense:* H1d real digitized anchor + framing every quantitative claim as being about the *domain shift*, not absolute field performance. I never claim a deployable fossil finder; I claim a characterized, mitigated transfer gap.
 2. **"Polarity inversion is textbook physics."** *Defense:* agreed, and I say so. The novelty is its *measured consequence for ML transfer* and a mitigation, not the physics. The causal control (H1b) is the new knowledge.
 3. **"Why ML over physics-based interpretation?"** *Defense:* the physics baseline (#4). I show ML matches/exceeds it while removing the per-B-scan expert, which is the actual value proposition (scalability/automation over large surveys).
-4. **Synthetic fidelity.** *Defense:* validate sims against the published forward models, reproduce Peredo's polarity triplet (*A1: at the porous, low-ε bone point, where it actually comes from*) and Garilli's hyperbola, and report fidelity honestly instead of assuming it.
+4. **Synthetic fidelity.** *Defense:* validate sims against the published forward models, reproduce Schettino's polarity triplet (*A1: at the porous, low-ε bone point, where it actually comes from*) and Garilli's hyperbola, and report fidelity honestly instead of assuming it.
 5. **Digitized real data is imperfect** (JPEG figures, no raw traces, copyright). *Defense:* use it as a *qualitative-to-semi-quantitative* test-only anchor, cite sources, seek author permission where needed, and be explicit about its limits. It is a sanity check on reality, not a benchmark.
 6. **Small effective N.** *Defense:* uncertainty quantification, multiple seeds, no overclaiming.
 
@@ -145,5 +145,5 @@ This is defensible because it's true even if someone else enters the space: the 
 
 1. Write `docs/experiments/experiment_03_transfer.md`, the formal experiment spec for H1a-d (conditions, metrics, decision rules) before writing model code. Pre-registering keeps me honest.
 2. Build `src/data/generate_gprmax_models.py`, now explicitly producing the **controlled** void / bone / anti-bone / null sets the design needs (not just "fossil-like targets").
-3. Start the **real-fossil digitization** task: collect B-scan figures from Garilli/Peredo/Bargiano, extract test crops, log provenance + permissions in `papers/sources.md`.
+3. Start the **real-fossil digitization** task: collect B-scan figures from Garilli/Schettino/Bargiano, extract test crops, log provenance + permissions in `papers/sources.md`.
 4. Implement the **physics baseline** (polarity-triplet matched filter), I already have `instantaneous_amplitude` in `src/features/build_features.py` to build on.

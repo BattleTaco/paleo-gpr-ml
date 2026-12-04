@@ -22,7 +22,7 @@ that scattered field.
 3. **Hyperbola shape.** I pick the first arrival in every trace and fit the travel-time curve of
    a buried cylinder (center x0, center depth zc, velocity v, known radius). Expected: fitted v
    within 5% of c / sqrt(eps_host), zc within 1 cm, x0 within one trace step (4 mm).
-4. **Peredo triplet.** Peredo et al. (2024) report a + - + spike triplet over the Ica whale bones.
+4. **Schettino triplet.** Schettino et al. (2024) report a + - + triplet over the Ica whale bones.
    Reading the paper closely (note 15), that triplet comes from low-eps porous bone sitting on a
    thin Mn-oxide layer (eps 60-70), not from an isolated high-eps bone. So I simulate that
    stratigraphy directly (low-eps bone slab over a 1 cm Mn layer) next to bone-alone controls,
@@ -156,7 +156,7 @@ def envelope_pick(trace: np.ndarray, frac: float = 0.5) -> int:
 def wiener_deconvolve(trace: np.ndarray, wavelet: np.ndarray, noise: float = 0.02) -> np.ndarray:
     """Spike deconvolution with a known wavelet (frequency-domain Wiener filter).
 
-    This is the FDTD analogue of Peredo's trace modeling: they fit a sum of shifted wavelets to a
+    This is the FDTD analogue of Schettino's trace modeling: they fit a sum of shifted wavelets to a
     trace and read the spikes. Here the wavelet is the simulator's own reflection off a flat
     interface, so the spikes come out in units of that reference reflection.
     """
@@ -505,9 +505,9 @@ def plot_sweep_cell(cell: dict, out_png: Path) -> None:
     plt.close(fig)
 
 
-# Peredo check variants (A1): name -> (slab eps, on a Mn-oxide layer?, expected spike signs).
+# Schettino check variants (A1): name -> (slab eps, on a Mn-oxide layer?, expected spike signs).
 # The eps is in the name so a cached .h5 from an older eps can never be picked up by mistake.
-PEREDO_VARIANTS: dict[str, tuple[float, bool, str]] = {
+SCHETTINO_VARIANTS: dict[str, tuple[float, bool, str]] = {
     "porous_e2p5": (2.5, False, "+ - +"),
     "porous_e2p5_mn": (2.5, True, "+ - +"),
     "bone_e9": (9.0, False, "- + -"),
@@ -515,7 +515,7 @@ PEREDO_VARIANTS: dict[str, tuple[float, bool, str]] = {
     "bone_e15": (15.0, False, "- + -"),
     "bone_e15_mn": (15.0, True, "- + -"),
 }
-PEREDO_LABELS = {
+SCHETTINO_LABELS = {
     "porous_e2p5": "porous bone eps 2.5",
     "porous_e2p5_mn": "porous bone eps 2.5 + 1 cm Mn oxide (eps 65)",
     "bone_e9": "fluorapatite bone eps 9",
@@ -525,11 +525,11 @@ PEREDO_LABELS = {
 }
 
 
-def peredo_scenes(work: Path, freq_mhz: float = 400.0) -> dict:
+def schettino_scenes(work: Path, freq_mhz: float = 400.0) -> dict:
     """Check 4: the Ica-style stratigraphy, as a set of single A-scans over a buried slab.
 
-    Host is diatomaceous sediment (eps 4.5, Peredo's value). Bone is a 4 cm slab at 30 cm depth,
-    alone or on a 1 cm Mn-oxide layer (eps 65). Variants and expected signs: ``PEREDO_VARIANTS``.
+    Host is diatomaceous sediment (eps 4.5, Schettino's value). Bone is a 4 cm slab at 30 cm depth,
+    alone or on a 1 cm Mn-oxide layer (eps 65). Variants and expected signs: ``SCHETTINO_VARIANTS``.
     """
     width, ground, air, dx = 0.60, 0.60, 0.04, 0.002
     host_eps, host_sig = 4.5, 0.005
@@ -552,14 +552,14 @@ def peredo_scenes(work: Path, freq_mhz: float = 400.0) -> dict:
         "empty": [],
         "ref_pos": [(0.0, top, width, ground, 1.0, 0.0)],
     }
-    for name, (eps, on_mn, _) in PEREDO_VARIANTS.items():
+    for name, (eps, on_mn, _) in SCHETTINO_VARIANTS.items():
         variants[name] = [slab(eps), mn_layer] if on_mn else [slab(eps)]
     traces = {}
     for name, boxes in variants.items():
-        p = work / f"peredo_{name}.in"
+        p = work / f"schettino_{name}.in"
         h5 = p.with_suffix(".h5")
         if not h5.exists():
-            p.write_text(layered_in(f"peredo_{name}", boxes=boxes, **common))
+            p.write_text(layered_in(f"schettino_{name}", boxes=boxes, **common))
             run_gprmax(p)
         traces[name], dt = read_ascan(h5)
     scat = {k: v - traces["empty"] for k, v in traces.items() if k != "empty"}
@@ -575,14 +575,14 @@ def peredo_scenes(work: Path, freq_mhz: float = 400.0) -> dict:
     lag = half  # the spike for a wavelet starting at index s sits at s + half
 
     out = {"dt": dt, "r_ref": r_ref, "freq_mhz": freq_mhz, "traces": scat, "spikes": {}}
-    for name, (_, _, expected) in PEREDO_VARIANTS.items():
+    for name, (_, _, expected) in SCHETTINO_VARIANTS.items():
         spikes = wiener_deconvolve(scat[name], wav) * r_ref
         spikes = np.roll(spikes, lag)
         out["spikes"][name] = spikes
         seq = spike_sequence(spikes, dt)
         out[f"{name}_sequence"] = seq
         out[f"{name}_pass"] = " ".join(sg for sg, _, _ in seq) == expected
-    out["peredo_pass"] = all(out[f"{n}_pass"] for n in PEREDO_VARIANTS)
+    out["schettino_pass"] = all(out[f"{n}_pass"] for n in SCHETTINO_VARIANTS)
     return out
 
 
@@ -671,15 +671,15 @@ def plot_cell(cell: dict, out_png: Path) -> None:
     plt.close(fig)
 
 
-def plot_peredo(p: dict, out_png: Path) -> None:
+def plot_schettino(p: dict, out_png: Path) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     dt_ns = p["dt"] * 1e9
-    names = tuple(PEREDO_VARIANTS)
-    labels = PEREDO_LABELS
+    names = tuple(SCHETTINO_VARIANTS)
+    labels = SCHETTINO_LABELS
     fig, axes = plt.subplots(len(names), 1, figsize=(9, 2.6 * len(names)), sharex=True)
     for ax, n in zip(axes, names):
         tr = p["traces"][n]
@@ -693,7 +693,7 @@ def plot_peredo(p: dict, out_png: Path) -> None:
         ax.axhline(0, color="k", lw=0.5)
     axes[0].legend(fontsize=8, loc="upper right")
     axes[-1].set_xlabel("time (ns)")
-    fig.suptitle("Peredo-style check, 400 MHz, 4 cm slab at 30 cm in eps 4.5 sediment")
+    fig.suptitle("Schettino-style check, 400 MHz, 4 cm slab at 30 cm in eps 4.5 sediment")
     fig.tight_layout()
     fig.savefig(out_png, dpi=120)
     plt.close(fig)
@@ -786,14 +786,14 @@ def main() -> None:
             w.writeheader()
             w.writerows(flat)
 
-    per = peredo_scenes(a.work_dir)
-    plot_peredo(per, FIG_DIR / "gprmax_fidelity_peredo_triplet.png")
-    peredo_summary = {
-        k: v for k, v in per.items() if k.endswith(("_sequence", "_pass")) and k != "peredo_pass"
+    per = schettino_scenes(a.work_dir)
+    plot_schettino(per, FIG_DIR / "gprmax_fidelity_schettino_triplet.png")
+    schettino_summary = {
+        k: v for k, v in per.items() if k.endswith(("_sequence", "_pass")) and k != "schettino_pass"
     }
-    peredo_summary["peredo_pass"] = per["peredo_pass"]
-    for k, v in peredo_summary.items():
-        print(f"peredo {k}: {v}")
+    schettino_summary["schettino_pass"] = per["schettino_pass"]
+    for k, v in schettino_summary.items():
+        print(f"schettino {k}: {v}")
 
     summary = {
         "n_cells": len(flat),
@@ -812,7 +812,7 @@ def main() -> None:
             }
             for s in sweep_results
         },
-        "peredo_pass": per["peredo_pass"],
+        "schettino_pass": per["schettino_pass"],
         "polarity_pass_all": all(r["polarity_pass"] for r in flat) if flat else None,
         "amp_match_pass_all": all(r["amp_match_pass"] for r in flat) if flat else None,
         "hyperbola_pass_all": all(r["hyperbola_pass"] for r in flat) if flat else None,
@@ -822,12 +822,12 @@ def main() -> None:
             "zc_tol_m": ZC_TOL_M,
             "x0_tol_m": X0_TOL_M,
         },
-        "peredo": peredo_summary,
+        "schettino": schettino_summary,
     }
     (TABLE_DIR / f"gprmax_fidelity_summary{'_' + a.tag if a.tag else ''}.json").write_text(
         json.dumps(summary, indent=2)
     )
-    print(json.dumps({k: v for k, v in summary.items() if k != "peredo"}, indent=2))
+    print(json.dumps({k: v for k, v in summary.items() if k != "schettino"}, indent=2))
 
 
 if __name__ == "__main__":

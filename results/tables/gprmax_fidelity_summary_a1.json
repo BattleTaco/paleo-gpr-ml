@@ -141,7 +141,7 @@
       ]
     }
   },
-  "peredo_pass": false,
+  "schettino_pass": false,
   "polarity_pass_all": null,
   "amp_match_pass_all": null,
   "hyperbola_pass_all": null,
@@ -154,7 +154,7 @@
     "zc_tol_m": 0.01,
     "x0_tol_m": 0.004
   },
-  "peredo": {
+  "schettino": {
     "porous_e2p5_sequence": [
       [
         "+",
@@ -268,6 +268,6 @@
       ]
     ],
     "bone_e15_mn_pass": false,
-    "peredo_pass": false
+    "schettino_pass": false
   }
 }

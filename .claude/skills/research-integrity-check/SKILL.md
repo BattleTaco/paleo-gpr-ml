@@ -19,7 +19,7 @@ if you can't point to evidence, it's a FAIL.
 2. **Controlled?** Did only the intended variable change? (e.g. the `anti_bone` control varies only dielectric sign.) Any uncontrolled confound = not a causal claim.
 3. **Leak-free?** Split by original scene id; protocol stated. No augmented/paired variant straddles train/test.
 4. **Uncertainty?** >=5 seeds, bootstrap CIs, effect sizes reported. Language matches the evidence (no "SOTA"/"proves" on small N).
-5. **Physics-grounded?** If synthetic data is involved, did it pass the fidelity gate (reproduce Peredo triplet / Garilli hyperbola)? Dielectric values + datasets + methods cited?
+5. **Physics-grounded?** If synthetic data is involved, did it pass the fidelity gate (reproduce Schettino triplet / Garilli hyperbola)? Dielectric values + datasets + methods cited?
 6. **Scoped?** Claims framed as domain-shift characterization, not field deployment. Aspirations labeled aspirational.
 7. **Reproducible?** Run in the `paleo-gpr-ml` env; seeds, configs, manifests versioned; load-bearing logic in code + tested.
 8. **Logged?** The process (decisions, alternatives, blockers) recorded in `docs/notes/` or the vault, in Michael's voice.

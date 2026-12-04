@@ -2,7 +2,7 @@
 
 This is the experiment, not the library. It uses src/data/forward_model_1d.py to answer:
 
-    1. Does a buried bone produce the kind of reflection signature Peredo et al. describe?
+    1. Does a buried bone produce the kind of reflection signature Schettino et al. describe?
     2. Are bone (high permittivity) and an air cavity (low permittivity) polarity-inverted?
     3. How does the signature change with depth, host medium, and antenna frequency?
 
@@ -25,7 +25,7 @@ from src.data.forward_model_1d import (
     synthesize_trace,
 )
 
-# Dielectric values from the reading notes (Peredo 2024, Garilli 2023).
+# Dielectric values from the reading notes (Schettino 2024, Garilli 2023).
 EPS = {
     "dry sand": 4.0,
     "limestone": 6.0,

@@ -22,7 +22,7 @@ from src.data.forward_model_1d import (
     velocity,
 )
 
-# Dielectric values from the reading notes (Peredo 2024, Garilli 2023).
+# Dielectric values from the reading notes (Schettino 2024, Garilli 2023).
 EPS_SAND = 4.0
 EPS_BONE = 9.0
 EPS_AIR = 1.0
