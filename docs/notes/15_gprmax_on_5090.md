@@ -516,6 +516,32 @@ What this means:
   above 8.4, the same direction as the caveat in A1. That's a hypothesis from 2D sims with a
   Hertzian dipole, not a measured result.
 
+## Polarity at 400 MHz: known-sign references and a phase readout (2026-12-03)
+
+**Written before the confirmation run below.** Results so far are in the next section once it's
+done; this part fixes the rule first.
+
+The void can't be the polarity reference at 400 MHz: a 10 cm air void is a thin bed in its own
+wavelength, so its echo is a ~90 degree rotated wavelet. I now simulate two flat reflectors of
+known sign at the target's top depth from the apex antennas (host over air, r > 0; host over a
+perfect conductor, r = -1) and read the best constant phase rotation theta that maps the air
+reference onto the target's first arrival (`phase_rotation`, `signed_references`).
+
+The research's band rule (same sign within 60 degrees, opposite beyond 120, abstain between,
+both references agreeing) ran on the pilot and the A1 sweep first. It was never wrong at 800 MHz
+(23 of 28 gated points decided) but at 400 MHz it abstained on 17 of 28 gated points and got one
+wrong (sand, r = -0.10, theta -57). The angles show why: thin r > 0 targets sit near +90 and thin
+r < 0 targets near -60 to -75, thick ones near 0 and 180. That's the thin-bed derivative, r tau
+w'(t), whose rotation direction follows the sign of r.
+
+So the rule I'm testing (`arc_sign`), set from that physics and not tuned on the angles: r > 0
+lives on the arc 0 to +90 from the air reference and r < 0 on 180 to 270; the boundaries are the
+arc midpoints, -45 and +135, with a 20 degree abstain margin either side. Because I wrote it after
+seeing the sweep, it only counts if it holds on geometry it hasn't seen: **confirmation set** =
+both hosts, 400 MHz, centre depth 15 cm, radius 4 cm (neither used so far), all 10 A1 values,
+20 B-scans. Pass = no wrong sign among gated points (|r| >= 0.10), and I'll report the abstain
+rate whatever it is.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.

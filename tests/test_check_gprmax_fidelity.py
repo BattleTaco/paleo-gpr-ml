@@ -8,6 +8,7 @@ geometry from travel times I build myself.
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from src.data.check_gprmax_fidelity import aligned_corr, fit_hyperbola, spike_sequence
 from src.data.forward_model_1d import ricker_wavelet
@@ -160,3 +161,58 @@ def test_track_arrivals_follows_one_phase_past_a_bigger_later_echo():
     ok = np.isfinite(rel)
     assert ok.sum() == n_tr
     assert np.max(np.abs(rel[ok] - true_rel[ok])) < 0.01
+
+
+def _ricker_trace(shift_ns=0.0, rot_deg=0.0, f_ghz=0.4, dt=5e-12, n=4000):
+    from scipy.signal import hilbert
+
+    t = np.arange(n) * dt * 1e9 - 5.0 - shift_ns
+    w = (1 - 2 * (np.pi * f_ghz * t) ** 2) * np.exp(-((np.pi * f_ghz * t) ** 2))
+    th = np.deg2rad(rot_deg)
+    an = hilbert(w)
+    return np.cos(th) * an.real - np.sin(th) * an.imag
+
+
+@pytest.mark.parametrize("rot", [0.0, 90.0, 180.0, -45.0])
+def test_phase_rotation_recovers_constant_rotation(rot):
+    from src.data.check_gprmax_fidelity import phase_rotation
+
+    ref = _ricker_trace()
+    tr = 0.3 * _ricker_trace(shift_ns=0.2, rot_deg=rot)
+    theta, corr = phase_rotation(tr, ref, 5e-12, 400.0)
+    d = (theta - rot + 180.0) % 360.0 - 180.0
+    assert abs(d) <= 3.0
+    assert corr > 0.95
+
+
+def test_phase_polarity_votes_and_abstains():
+    from src.data.check_gprmax_fidelity import phase_polarity
+
+    refs = {"air": _ricker_trace(), "pec": -_ricker_trace()}
+    assert phase_polarity(_ricker_trace(rot_deg=20.0), refs, 5e-12, 400.0)["sign"] == 1
+    assert phase_polarity(_ricker_trace(rot_deg=170.0), refs, 5e-12, 400.0)["sign"] == -1
+    assert phase_polarity(_ricker_trace(rot_deg=90.0), refs, 5e-12, 400.0)["sign"] == 0
+
+
+@pytest.mark.parametrize(
+    "theta,expected",
+    [
+        (0, 1),
+        (90, 1),
+        (110, 1),
+        (-20, 1),
+        (180, -1),
+        (-90, -1),
+        (-70, -1),
+        (160, -1),
+        (135, 0),
+        (-45, 0),
+        (120, 0),
+        (-30, 0),
+        (-200, -1),
+    ],
+)
+def test_arc_sign(theta, expected):
+    from src.data.check_gprmax_fidelity import arc_sign
+
+    assert arc_sign(theta) == expected
