@@ -65,7 +65,10 @@ def sign_agreement(series: dict) -> dict:
     return out
 
 
-def plot(series: dict, ylabel: str, title: str, out_png: Path, zero_line: bool = True) -> None:
+def plot(
+    series: dict, ylabel: str, title: str, out_png: Path, zero_line: bool = True, ylim=None
+) -> None:
+    """*ylim* pins the y axis (metric plots use 0 to 1 so small effects aren't magnified)."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -80,7 +83,7 @@ def plot(series: dict, ylabel: str, title: str, out_png: Path, zero_line: bool =
                 continue
             r, m, lo, hi, n = (np.array(c) for c in zip(*pts))
             ax.fill_between(r, lo, hi, color=color, alpha=0.18, lw=0)
-            ax.plot(r, m, "o-", color=color, ms=4, lw=1.4, label=f"{host} (n/pt {int(n.max())})")
+            ax.plot(r, m, "o-", color=color, ms=4, lw=1.4, label=host if n.max() <= 1 else f"{host} (n/pt {int(n.max())})")
         ax.axvline(0, color="k", lw=0.8, ls=":")
         if zero_line:
             ax.axhline(0, color="k", lw=0.6)
@@ -88,6 +91,8 @@ def plot(series: dict, ylabel: str, title: str, out_png: Path, zero_line: bool =
         ax.set_title(f"{f:.0f} MHz: {regime}", fontsize=10)
         ax.set_xlabel("signed reflection coefficient r (r > 0 void side)")
         ax.set_ylabel(ylabel)
+        if ylim is not None:
+            ax.set_ylim(*ylim)
         ax.legend(fontsize=8)
     fig.suptitle(title)
     fig.tight_layout()
@@ -111,7 +116,8 @@ def main() -> None:
             print(f"{k[1]:10s} {k[0]:5.0f} MHz: sign agreement at |r| >= 0.10: {v}")
     else:
         s = metric_series(_rows(a.metric))
-        plot(s, a.ylabel or "mAP@0.5 (void-trained)", "Transfer vs signed r", a.out, zero_line=False)
+        plot(s, a.ylabel or "mAP@0.5 (void-trained)", "Transfer vs signed r", a.out, zero_line=False,
+             ylim=(0.0, 1.02))
     print(f"wrote {a.out}")
 
 
