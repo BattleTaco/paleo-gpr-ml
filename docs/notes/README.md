@@ -22,6 +22,8 @@ result.
 - `14_gbif_pilot_pipeline.md` the GBIF fossil photo pilot: downloader, photo-type filter, box-prompted SAM 2.
 - `15_gprmax_on_5090.md` gprMax 4 on the 5090 (OpenCL GPU), the first simulated B-scans, and a fidelity
   check that did not pass. Also where I found that Schettino's triplet is a low-eps bone signature.
+- `17_amplitude_offset.md` why the Schettino FDTD peaks ran 1.19 to 1.31 times the 1D prediction
+  (slab width against the Fresnel zone), and what that means for the mirror pairs.
 
 The 2026-12-03 literature sweep on picking, polarity, gprMax fidelity, sim-to-real and bone
 permittivity (report, five topic notes, tagged reference list) lives in

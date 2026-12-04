@@ -63,6 +63,7 @@ from scipy.signal import hilbert
 from src.config import PROCESSED_DATA_DIR, RESULTS_DIR
 from src.data.forward_model_1d import C_M_PER_NS, reflection_coefficient
 from src.data.process_gprmax_output import read_merged_bscan, time_gain
+from src.data.run_gprmax_models import BACKEND_FLAGS
 
 FIG_DIR = RESULTS_DIR / "figures"
 TABLE_DIR = RESULTS_DIR / "tables"
@@ -83,6 +84,16 @@ GATE_FREQS_MHZ = (800.0,)
 # D3: check 4 gates on waveform agreement with an exact 1D stack prediction.
 SCHETTINO_WINDOW_NS = (6.0, 11.5)
 SCHETTINO_MIN_CORR_1D = 0.90
+SCHETTINO_SUMMARY_SUFFIXES = (
+    "_sequence",
+    "_pass",
+    "_hand_match",
+    "_corr_1d",
+    "_amp_ratio_1d",
+    "_corr_1d_fullwidth",
+    "_amp_ratio_1d_fullwidth",
+    "_width_gain",
+)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -90,10 +101,16 @@ SCHETTINO_MIN_CORR_1D = 0.90
 # ---------------------------------------------------------------------------------------------
 
 
-def run_gprmax(in_path: Path, threads: int = 8) -> Path:
+def gprmax_cmd(in_name: str, backend: str = "cpu") -> list[str]:
+    """Command line for one single-trace gprMax model on *backend* (cpu, opencl or cuda)."""
+    flags = BACKEND_FLAGS[backend]
+    return [sys.executable, "-m", "gprMax", in_name, "--hide-progress-bars", *flags]
+
+
+def run_gprmax(in_path: Path, threads: int = 8, backend: str = "cpu") -> Path:
     """Run a single-trace gprMax model and return the output .h5 path."""
     env = dict(os.environ, OMP_NUM_THREADS=str(threads))
-    cmd = [sys.executable, "-m", "gprMax", in_path.name, "--hide-progress-bars"]
+    cmd = gprmax_cmd(in_path.name, backend)
     log = in_path.with_suffix(".log")
     with log.open("w") as fh:
         subprocess.run(
@@ -625,7 +642,7 @@ def schettino_convergence(work: Path, dxs=(0.002, 0.001, 0.0005)) -> dict:
     """Grid convergence of check 4: sign sequence and peak amplitude per variant at each dx."""
     out = {}
     for dx in dxs:
-        r = schettino_scenes(work, dx=dx)
+        r = schettino_scenes(work, dx=dx, full_width=False)
         out[f"{dx:g}"] = {
             n: {
                 "sequence": " ".join(sg for sg, _, _ in r[f"{n}_sequence"]),
@@ -874,7 +891,41 @@ SCHETTINO_LABELS = {
 }
 
 
-def schettino_scenes(work: Path, freq_mhz: float = 400.0, dx: float = 0.002) -> dict:
+SCHETTINO_GEOMETRY = dict(width=0.60, ground=0.60, top=0.30, thick=0.04, mn=0.01, x0=0.10, x1=0.50)
+
+
+def schettino_variant_boxes(full_width: bool = True) -> dict[str, list]:
+    """Boxes of every check 4 model, keyed by the name used in the .in file stem.
+
+    ``empty`` and ``ref_pos`` (full-width host over air) are the baseline and the reference.
+    Each variant is a 40 cm slab (x 0.10 to 0.50). With *full_width*, each variant also gets a
+    ``<name>_fullwidth`` twin whose slab spans the whole domain, PML included: that is the scene
+    the 1D stack prediction actually describes. Note 17: the 40 cm slab is about one first
+    Fresnel zone wide at 30 cm and 400 MHz, so it returns 1.18 to 1.32 times more peak than the
+    infinite layer. The twin separates that geometric gain from the simulator's amplitude.
+    """
+    g = SCHETTINO_GEOMETRY
+    top, thick, mn = g["top"], g["thick"], g["mn"]
+    out = {"empty": [], "ref_pos": [(0.0, top, g["width"], g["ground"], 1.0, 0.0)]}
+    spans = {"": (g["x0"], g["x1"])}
+    if full_width:
+        spans["_fullwidth"] = (0.0, g["width"])
+    for suffix, (x0, x1) in spans.items():
+        for name, (eps, on_mn, _) in SCHETTINO_VARIANTS.items():
+            boxes = [(x0, top, x1, top + thick, eps, 0.0)]
+            if on_mn:
+                boxes.append((x0, top + thick, x1, top + thick + mn, 65.0, 0.01))
+            out[name + suffix] = boxes
+    return out
+
+
+def schettino_scenes(
+    work: Path,
+    freq_mhz: float = 400.0,
+    dx: float = 0.002,
+    backend: str = "cpu",
+    full_width: bool = True,
+) -> dict:
     """Check 4: the Ica-style stratigraphy, as a set of single A-scans over a buried slab.
 
     Host is diatomaceous sediment (eps 4.5, Schettino's value). Bone is a 4 cm slab at 30 cm depth,
@@ -882,10 +933,15 @@ def schettino_scenes(work: Path, freq_mhz: float = 400.0, dx: float = 0.002) -> 
 
     *dx* is the grid step. 2 mm is under the lambda/10 rule inside the eps 65 layer at the upper
     end of a 400 MHz Ricker's band, so the convergence runs use 1 and 0.5 mm (note 15).
+
+    *full_width* adds the full-width twins (``schettino_variant_boxes``) and reports, per variant,
+    ``_amp_ratio_1d_fullwidth``, ``_corr_1d_fullwidth`` and ``_width_gain`` (finite slab peak over
+    full-width peak). None of these is gated (note 17). *backend* picks the gprMax solver.
     """
-    width, ground, air = 0.60, 0.60, 0.04
+    g = SCHETTINO_GEOMETRY
+    width, ground, air = g["width"], g["ground"], 0.04
     host_eps, host_sig = 4.5, 0.005
-    top, thick, mn = 0.30, 0.04, 0.01
+    thick, mn = g["thick"], g["mn"]
     common = dict(
         width=width,
         ground=ground,
@@ -898,14 +954,7 @@ def schettino_scenes(work: Path, freq_mhz: float = 400.0, dx: float = 0.002) -> 
         host_eps=host_eps,
         host_sigma=host_sig,
     )
-    slab = lambda eps: (0.10, top, 0.50, top + thick, eps, 0.0)  # noqa: E731
-    mn_layer = (0.10, top + thick, 0.50, top + thick + mn, 65.0, 0.01)
-    variants = {
-        "empty": [],
-        "ref_pos": [(0.0, top, width, ground, 1.0, 0.0)],
-    }
-    for name, (eps, on_mn, _) in SCHETTINO_VARIANTS.items():
-        variants[name] = [slab(eps), mn_layer] if on_mn else [slab(eps)]
+    variants = schettino_variant_boxes(full_width)
     tag = "" if abs(dx - 0.002) < 1e-9 else f"_dx{dx * 1e4:03.0f}"  # 2 mm keeps the old names
     traces = {}
     for name, boxes in variants.items():
@@ -913,9 +962,10 @@ def schettino_scenes(work: Path, freq_mhz: float = 400.0, dx: float = 0.002) -> 
         h5 = p.with_suffix(".h5")
         if not h5.exists():
             p.write_text(layered_in(f"schettino_{name}{tag}", boxes=boxes, **common))
-            run_gprmax(p)
+            run_gprmax(p, backend=backend)
         traces[name], dt = read_ascan(h5)
-    scat = {k: v - traces["empty"] for k, v in traces.items() if k != "empty"}
+    scat_all = {k: v - traces["empty"] for k, v in traces.items() if k != "empty"}
+    scat = {k: v for k, v in scat_all.items() if not k.endswith("_fullwidth")}
 
     # Reference wavelet: the flat host-over-air reflection, cut around its main pulse and scaled
     # so one unit of spike = a reflection with r_ref.
@@ -948,6 +998,12 @@ def schettino_scenes(work: Path, freq_mhz: float = 400.0, dx: float = 0.002) -> 
         out[f"{name}_corr_1d"] = float(a @ b / np.sqrt((a @ a) * (b @ b)))
         out[f"{name}_amp_ratio_1d"] = float(np.abs(a).max() / np.abs(b).max())
         out[f"{name}_pass"] = out[f"{name}_corr_1d"] >= SCHETTINO_MIN_CORR_1D
+        if full_width:
+            # Reported only (note 17): the same comparison on the scene the 1D model describes.
+            fw = scat_all[f"{name}_fullwidth"][win]
+            out[f"{name}_corr_1d_fullwidth"] = float(fw @ b / np.sqrt((fw @ fw) * (b @ b)))
+            out[f"{name}_amp_ratio_1d_fullwidth"] = float(np.abs(fw).max() / np.abs(b).max())
+            out[f"{name}_width_gain"] = float(np.abs(a).max() / np.abs(fw).max())
     out["schettino_pass"] = all(out[f"{n}_pass"] for n in SCHETTINO_VARIANTS)
     return out
 
@@ -972,7 +1028,10 @@ def stack_prediction(ref: np.ndarray, dt: float, host_eps: float, stack: list, r
     """Predicted trace for *stack* whose top sits where the flat reference interface sits.
 
     *ref* is the scattered trace of a flat interface with known coefficient *r_ref* at the same
-    depth, so ref / r_ref is the unit-reflection response of this geometry and source.
+    depth, so ref / r_ref is the unit-reflection response of this geometry and source. That holds
+    for a laterally infinite stack only. A finite slab differs by a geometric (Fresnel zone)
+    factor, and in this near-field 2D geometry the unit response itself drifts by a few percent
+    with the contrast of the reference (note 17).
     """
     n = ref.size
     nfft = 4 * n
@@ -1102,6 +1161,32 @@ def plot_schettino(p: dict, out_png: Path) -> None:
 # ---------------------------------------------------------------------------------------------
 
 
+def schettino_summary(per: dict) -> dict:
+    """The JSON-safe part of a ``schettino_scenes`` result that goes into the summary."""
+    out = {
+        k: v
+        for k, v in per.items()
+        if k.endswith(SCHETTINO_SUMMARY_SUFFIXES) and k != "schettino_pass"
+    }
+    out["schettino_pass"] = per["schettino_pass"]
+    return out
+
+
+def update_schettino_summary(summary: dict, block: dict) -> dict:
+    """Swap a new check 4 block into an existing summary and recompute the D1-D3 gate."""
+    summary = dict(summary, schettino=block, schettino_pass=block["schettino_pass"])
+    gate = dict(summary["gate"], schettino_vs_1d=block["schettino_pass"])
+    if gate.get("sweep_signs") is not None:
+        gate["pass"] = bool(
+            gate["sweep_signs"]
+            and gate["sweep_pairs"]
+            and gate["kinematics_fullspace_3b"]
+            and gate["schettino_vs_1d"]
+        )
+    summary["gate"] = gate
+    return summary
+
+
 def main() -> None:
     import yaml
 
@@ -1120,11 +1205,34 @@ def main() -> None:
         action="store_true",
         help="also run check 4 at 1 and 0.5 mm (slow: ~6 min) and write the convergence table",
     )
+    ap.add_argument(
+        "--backend",
+        choices=sorted(BACKEND_FLAGS),
+        default="cpu",
+        help="gprMax solver for the single-trace models that are not cached yet",
+    )
+    ap.add_argument(
+        "--schettino-only",
+        action="store_true",
+        help="rerun check 4 only and update its block in the existing summary JSON",
+    )
     a = ap.parse_args()
     cfg = yaml.safe_load(a.config.open())
     a.work_dir.mkdir(parents=True, exist_ok=True)
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     TABLE_DIR.mkdir(parents=True, exist_ok=True)
+    summary_path = TABLE_DIR / f"gprmax_fidelity_summary{'_' + a.tag if a.tag else ''}.json"
+
+    if a.schettino_only:
+        per = schettino_scenes(a.work_dir, backend=a.backend)
+        plot_schettino(per, FIG_DIR / "gprmax_fidelity_schettino_triplet.png")
+        summary = update_schettino_summary(
+            json.loads(summary_path.read_text()), schettino_summary(per)
+        )
+        summary_path.write_text(json.dumps(summary, indent=2))
+        print(json.dumps(summary["schettino"], indent=2))
+        print(f"GATE pass: {summary['gate']['pass']}")
+        return
 
     rows = list(csv.DictReader((a.raw_dir / "manifest.csv").open()))
     cells: dict[str, dict] = {}
@@ -1209,16 +1317,10 @@ def main() -> None:
             f"{100 * conv['max_peak_change_vs_finest']:.2f}%"
         )
 
-    per = schettino_scenes(a.work_dir)
+    per = schettino_scenes(a.work_dir, backend=a.backend)
     plot_schettino(per, FIG_DIR / "gprmax_fidelity_schettino_triplet.png")
-    schettino_summary = {
-        k: v
-        for k, v in per.items()
-        if k.endswith(("_sequence", "_pass", "_hand_match", "_corr_1d", "_amp_ratio_1d"))
-        and k != "schettino_pass"
-    }
-    schettino_summary["schettino_pass"] = per["schettino_pass"]
-    for k, v in schettino_summary.items():
+    schettino_block = schettino_summary(per)
+    for k, v in schettino_block.items():
         print(f"schettino {k}: {v}")
 
     gated = [s for s in sweep_results if float(s["freq_mhz"]) in GATE_FREQS_MHZ]
@@ -1274,11 +1376,9 @@ def main() -> None:
             "zc_tol_m": ZC_TOL_M,
             "x0_tol_m": X0_TOL_M,
         },
-        "schettino": schettino_summary,
+        "schettino": schettino_block,
     }
-    (TABLE_DIR / f"gprmax_fidelity_summary{'_' + a.tag if a.tag else ''}.json").write_text(
-        json.dumps(summary, indent=2)
-    )
+    summary_path.write_text(json.dumps(summary, indent=2))
     print(json.dumps({k: v for k, v in summary.items() if k != "schettino"}, indent=2))
 
 
