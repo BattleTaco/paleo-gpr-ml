@@ -64,6 +64,11 @@
 >    A1 grid (40 B-scans): all 4 cells pass signs and mirror amplitudes, after fixing a
 >    first-arrival pick bug (note 15).
 > 2. Decide what to do with 400 MHz on 10 cm targets: bigger targets, or report it as the tuning regime.
+>    New evidence 2026-12-03 (note 15): with known-sign flat references and a phase readout, high-eps
+>    targets read cleanly at 400 MHz, but near a quarter wavelength the top and base echoes merge and
+>    the first arrival's sign flips (held-out sand r = -0.20 read positive). A thin-bed rule set
+>    from physics failed its held-out confirmation (12/14 decided, 1 wrong). 800 MHz is clean on
+>    every readout. A thickness sweep or a two-interface inversion would be needed to keep 400 MHz.
 > 3. Replace the limb-picking hyperbola fit (cross-correlation picks or a migration velocity scan).
 >    Done 2026-12-03 (tracked picks + exact cylinder path, note 15). It wasn't the picks: a
 >    full-space control reads v within 0.3%, and the remaining +15-24% on the real cells comes from

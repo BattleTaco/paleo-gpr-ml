@@ -542,6 +542,41 @@ both hosts, 400 MHz, centre depth 15 cm, radius 4 cm (neither used so far), all 
 20 B-scans. Pass = no wrong sign among gated points (|r| >= 0.10), and I'll report the abstain
 rate whatever it is.
 
+### Result: the arc rule fails its confirmation
+
+Rule committed as 32dea13, then the 20 held-out B-scans ran (14.6 s each). On the 14 gated
+points:
+
+| readout | decided | wrong |
+|---|---|---|
+| arc rule (`arc_sign`) | 12 | **1** |
+| band rule (research, both references) | 5 | 2 |
+| void correlation (the A1 readout) | 14 | 4 |
+
+For comparison, on the development data (pilot + A1 sweep) at 400 MHz the arc rule decided 25 of
+28 with none wrong, and at 800 MHz 28 of 28. So it does much better than either alternative, but
+by the criterion I set it fails, and I'm not adjusting it.
+
+The miss is sand, r = -0.20 (eps 9, 8 cm across): theta -21 degrees, on the positive side. Going
+from thin to thick, an r < 0 target didn't rotate from -90 towards 180 the way the rule assumes;
+it swung back towards 0. That's tuning: near a quarter wavelength inside the target, the top
+echo (-) and the base echo (+, half a period later) merge into a wavelet that looks positive. The
+limestone r = -0.20 point (theta 136) sits on the boundary for the same reason.
+
+What I take from it: at 400 MHz with 8 to 10 cm targets there's a band of thicknesses where the
+first arrival alone doesn't carry the sign, and no constant-phase rule fixes that. Separating top
+and base needs either more bandwidth (800 MHz is clean on every readout) or an inversion that
+models both interfaces (sparse-spike or spectral inversion, Puryear & Castagna 2008). This is
+evidence for gate item 2: either drop 400 MHz for 10 cm targets or report it as the tuning regime,
+not as a polarity test. The thickness sweep the research suggested (h / lambda_in from 1/20 to 2)
+would map exactly where the ambiguity sits. `phase_sign` and `arc_sign` stay in the outputs as
+diagnostics; neither is gated.
+
+For the record, the A1 sweep gate (void correlation, mirror amplitudes) on the 400 MHz half of
+the grid, simulated today (40 B-scans, 22 s each): signs pass in 1 of 4 cells (limestone 10 cm),
+mirror amplitudes in 3 of 4 (sand 20 cm fails, 0.70 at |r| = 0.20). The 800 MHz half still passes
+all 4 on both.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.

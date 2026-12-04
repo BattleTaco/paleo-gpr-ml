@@ -9,10 +9,44 @@
     "n_picks": 96,
     "pass": true
   },
-  "n_sweep_cells": 4,
-  "sweep_sign_pass_all": true,
-  "sweep_pair_pass_all": true,
+  "n_sweep_cells": 8,
+  "sweep_sign_pass_all": false,
+  "sweep_pair_pass_all": false,
   "sweep_cells": {
+    "dry_sand_d010_f0400": {
+      "sign_pass": false,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9791443452647268,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9784437441641551,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.8503905144975032,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.8036061841949255,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
     "dry_sand_d010_f0800": {
       "sign_pass": true,
       "pair_pass": true,
@@ -42,6 +76,40 @@
           "pair": "rp030/rm030",
           "abs_r": 0.3,
           "amp_ratio": 0.9360895024567405,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d020_f0400": {
+      "sign_pass": false,
+      "pair_pass": false,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9531237080129156,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.8940534730841624,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.7018941096982095,
+          "gated": true,
+          "amp_ok": false
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.8479691436749338,
           "gated": true,
           "amp_ok": true
         }
@@ -81,6 +149,40 @@
         }
       ]
     },
+    "limestone_d010_f0400": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0274854711932144,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.047299263266449,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.0214855325386305,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9065134312985392,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
     "limestone_d010_f0800": {
       "sign_pass": true,
       "pair_pass": true,
@@ -110,6 +212,40 @@
           "pair": "rp030/rm030",
           "abs_r": 0.3,
           "amp_ratio": 0.9228298380649582,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d020_f0400": {
+      "sign_pass": false,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0562605360809796,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.1048665683217977,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.1142448000466647,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0095096375005443,
           "gated": true,
           "amp_ok": true
         }
