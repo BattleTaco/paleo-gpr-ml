@@ -103,3 +103,21 @@ Abstentions outside B_pred are reported, not failures.
    doesn't, the sweep isn't run until I know why.
 2. **dx.** Re-run the thinnest point and one point inside B_pred at half the dx. Reported, and if
    any arc_sign flips, the affected points get flagged in the write-up.
+
+## Amendment, 2026-12-04, before any sweep point was simulated
+
+Only method check 1 had run when I made these (it passed: single-trace theta -21.0 deg, same as
+the B-scan, trace correlation 0.99999999). No sweep point had been simulated or read.
+
+- **dx floor is 0.5 mm, not 0.25 mm.** `layered_in` in `check_gprmax_fidelity.py`, which
+  `signed_references` uses for the reference models, writes dx and positions with 4 decimals, so
+  0.25 mm would be written as 0.0003 and the references would sit on a different grid from the
+  target. I can't edit that file. So dx choices are 2, 1 and 0.5 mm. The thinnest targets at 800
+  MHz (h under 8 mm) get fewer than 16 cells across h, down to about 8.6 at the very thinnest.
+- **dx check direction.** For the thinnest point, already at the 0.5 mm floor, check 2 compares
+  against 2x dx (1 mm) instead of half. The point inside B_pred is still compared at half its dx.
+- The generator's `build_input_file` writes 3 decimals, so the sweep writes its own cylinder
+  model (`cylinder_in`), the same lines with more decimals. A test checks the two agree on an A1
+  scene.
+
+Rule, criterion and B_pred are unchanged.
