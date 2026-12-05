@@ -1208,6 +1208,54 @@ what our literature report found for sim-only GPR detectors. The real-data claim
 dropped or scoped to that. Closing it would take raw field data over bone with a known
 permittivity contrast, plus some real clutter in training.
 
+## A9: the folds leaked, and fixing them changes two verdicts (2026-12-05)
+
+**Status: final for the main arms** (10,000 resamples on 16 geometry clusters; summary
+`results/tables/transfer_h1_summary_a9_geomclust.json`). Registered in experiment_03 (A9) and
+pushed (8a2d639) before any retraining.
+
+Running the integrity check before drafting caught it. A2 folded scenes, and a scene id carries
+the target's lateral position and the frequency, so `dry_sand_d010_r040_x19_f0800` and
+`..._x23_f0800` (the same geometry shifted 4 cm) could sit in train and test of the same round.
+62 of 64 test cells at 800 MHz had a twin like that in training. A9 folds whole geometry groups
+(host, depth, radius), and the bootstrap resamples those 16 groups. I retrained all three main
+arms (75 models).
+
+Two questions, kept apart as registered. First, were the intervals too narrow? Re-bootstrapping
+the old A2 predictions on geometry clusters widens them (H1a at column hit [0.054, 0.093] to
+[0.045, 0.105]) and changes no verdict. Second, did the leak move the results? Yes:
+
+| 800 MHz | A2 folds | A9 folds |
+|---|---|---|
+| H1a, IoU 0.5 | 0.75 | 0.76 [0.66, 0.82] |
+| H1a, column hit | 0.075 | 0.103 [0.058, 0.141] |
+| mirror D, IoU 0.5 | 0.71 | 0.60 [0.55, 0.63] |
+| mirror D, column hit | 0.061 | 0.024 [-0.022, 0.061] |
+| H1c recovery, IoU 0.5 | -0.01 | -0.11 [-0.22, -0.03] |
+| H1c recovery, column hit | 0.37 | 0.56 [0.29, 0.78] |
+| verdicts H1a / H1b D / H1c | box-confounded / box-confounded / not supported | **supported** / box-confounded / **hit-only** |
+| box top shift at r = -0.3, dry sand / limestone | 0.42 / 0.61 | 0.38 / 0.57 |
+
+By the rule I wrote, leakage mattered (two verdicts changed, and the IoU 0.5 D moved by 0.11), so
+A9 replaces A2 as the protocol I report, and everything downstream gets recomputed on A9 folds.
+
+What it means:
+
+- **The transfer gap is real, at detection level.** With a near twin in training the void-trained
+  detector could find dense targets it had effectively seen. Without one it misses more of them:
+  the dense-trained detector beats it by 0.10 at column hit on r = -0.2, just over the 0.10 bar.
+- **It still isn't sign.** The mirror pair, same |r| and opposite sign, now differs by only 0.024 at
+  column hit, with an interval that includes zero. If anything the leak overstated the sign effect.
+  So the gap is about the target as a whole (its weaker top echo and its lens), not polarity.
+- **Flip augmentation recovers about half the column-hit gap** (0.56), but makes IoU 0.5 worse. I
+  don't read that as polarity mattering after all: the mirror control says sign alone doesn't
+  hurt. More likely the flipped voids look more like dense targets in other ways (a strong late
+  echo). That's a guess, and it's untested.
+- **The box slide is untouched**: the box still starts about half a box height below the top.
+
+Still to rerun on A9 folds: the A5 envelope arm, the A6 physics-label arm and the occlusion test
+(running). The RT-DETR run (A10) already uses A9 folds.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.
