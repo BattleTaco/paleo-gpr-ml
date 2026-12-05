@@ -53,11 +53,21 @@ MIRROR = (0.10, 0.20, 0.30)
 THRESHOLDS = (0.5, 0.3, HIT)  # A3, A4
 
 
-def load(root: Path, cond: str) -> list[list[dict]]:
-    """Per seed, the pooled out-of-fold prediction records of one condition."""
+def load(root: Path, cond: str, cluster: str = "cell") -> list[list[dict]]:
+    """Per seed, the pooled out-of-fold prediction records of one condition.
+
+    ``cluster="geometry"`` relabels each record's cell as its geometry group (host, depth,
+    radius; A9), so the bootstrap resamples whole groups instead of scenes.
+    """
+    from src.data.build_synthetic_splits import geometry_of
+
     by_seed: dict[str, list[dict]] = defaultdict(list)
     for p in sorted((root / cond).glob("fold*/seed*/predictions.jsonl")):
-        by_seed[p.parent.name].extend(json.loads(line) for line in p.open())
+        recs = [json.loads(line) for line in p.open()]
+        if cluster == "geometry":
+            for r in recs:
+                r["cell"] = geometry_of(r["cell"])
+        by_seed[p.parent.name].extend(recs)
     return [by_seed[k] for k in sorted(by_seed)]
 
 
@@ -161,9 +171,10 @@ def ap_curve(runs: list[list[dict]], iou: float, n_boot: int) -> list[dict]:
     return rows
 
 
-def analyze(root: Path, n_boot: int = N_BOOT, suffix: str = "") -> dict:
-    """*suffix* picks a representation arm, e.g. "_env" for the A5 envelope runs."""
-    runs = {c: load(root, c + suffix) for c in ("void", "rm020", "void_flip")}
+def analyze(root: Path, n_boot: int = N_BOOT, suffix: str = "", cluster: str = "cell") -> dict:
+    """*suffix* picks a representation arm, e.g. "_env" for the A5 envelope runs; *cluster* the
+    bootstrap unit (scene, or geometry group for A9)."""
+    runs = {c: load(root, c + suffix, cluster) for c in ("void", "rm020", "void_flip")}
     runs = {c: v for c, v in runs.items() if v}
     if "void" not in runs:
         raise SystemExit("no void-trained predictions yet")
@@ -236,19 +247,23 @@ def main() -> None:
     p.add_argument("--root", type=Path, default=RESULTS_DIR / "transfer_cv")
     p.add_argument("--n-boot", type=int, default=N_BOOT)
     p.add_argument("--suffix", default="", help='representation arm, e.g. "_env" (A5)')
+    p.add_argument(
+        "--cluster", choices=("cell", "geometry"), default="cell", help="bootstrap unit (A9)"
+    )
     a = p.parse_args()
-    res = analyze(a.root, a.n_boot, a.suffix)
+    res = analyze(a.root, a.n_boot, a.suffix, a.cluster)
+    tag_out = a.suffix + ("_geomclust" if a.cluster == "geometry" else "")
     curve = res.pop("_curve")
     tables = RESULTS_DIR / "tables"
     for iou in THRESHOLDS:
         rows = [{k: v for k, v in r.items() if k != "iou"} for r in curve if r["iou"] == iou]
         rows = [r for r in rows if r["r"] != "void"]
         tag = "hit" if iou == HIT else f"iou{int(iou * 10):02d}"
-        with (tables / f"transfer_curve_{tag}{a.suffix}.csv").open("w", newline="") as fh:
+        with (tables / f"transfer_curve_{tag}{tag_out}.csv").open("w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=list(rows[0]))
             w.writeheader()
             w.writerows(rows)
-    (tables / f"transfer_h1_summary{a.suffix}.json").write_text(
+    (tables / f"transfer_h1_summary{tag_out}.json").write_text(
         json.dumps(res, indent=2, default=float)
     )
     print(json.dumps({k: v for k, v in res.items() if k != "iou"}, indent=2, default=float))

@@ -712,3 +712,57 @@ supported for the one r > 0 crop; the r < 0 half untestable (no author-read dens
 indeterminate (the A1 reference sign splits 4 to 4). A first run with mis-placed label-box masks gave
 1 of 5 for P1; fixed and rerun, verdicts unchanged. H1d verdict: the controlled findings can't be
 confirmed on published fossil radargrams, and the void-trained detector does not detect bone there.
+
+### A9, 2026-12-05: folds grouped by geometry, a leak check. Registered before it is run
+
+**Why.** The integrity check before drafting found that A2 folds the scenes, and a scene id
+carries the target's lateral position and the frequency (`dry_sand_d010_r040_x19_f0800`).
+Scenes with the same host, depth and radius differ only by a few cm of lateral shift or by
+frequency, and under A2 they land in different folds: 62 of the 64 test cells at 800 MHz have such
+a sibling in that round's training set. A detector can then see a near twin of a test geometry.
+That inflates the in-domain baseline (void tested on void) more than the cross-domain score, so
+it could inflate the gap. It's a leak a reviewer would catch, and it can't be checked after the
+fact (only 2 test cells are clean).
+
+**What.**
+
+1. Folds over geometry groups (host, depth, radius: 16 groups, 8 per host), all positions and
+   both frequencies of a group in one fold, dealt per host after a seeded shuffle (seed 42,
+   `fold_geometry` in `src/data/build_synthetic_splits.py`,
+   `results/tables/a1_full_folds_geom.csv`).
+2. Retrain `void`, `rm020` and `void_flip` on these folds, everything else as in the main runs
+   (5 folds x 5 seeds, A3 labels, same epochs and augmentation), suffix `_a9`.
+3. Bootstrap clustered on the 16 groups (`analyze_transfer --cluster geometry`). This is wider
+   than the 80-scene bootstrap, and honestly so: the groups are the independent units.
+4. Separately, the main A2 predictions re-bootstrapped with the same 16-group clusters, which
+   splits "the intervals were too narrow" from "the folds leaked".
+
+**Pre-registered readings (800 MHz, A4 verdict rule).**
+
+- The A2 verdicts hold if every H1a to H1c verdict on the A9 runs matches the main one and the
+  IoU 0.5 and column-hit points for H1a and the mirror D move by less than 0.05 (half the
+  minimum effect).
+- Leakage mattered if any verdict changes or any of those points moves by 0.05 or more. Then A9
+  replaces A2 as the reported protocol, and every downstream number is recomputed on A9 folds.
+
+### A10, 2026-12-05: a second detector family. Registered before it is run
+
+**Why.** Section 5 promised two architecture families so the finding can't be called a YOLO
+quirk, and only YOLOv8n has run.
+
+**What.** RT-DETR-l (ultralytics, COCO-pretrained `rtdetr-l.pt`, a transformer detector), on the
+A9 folds, conditions `void` and `rm020` (the arms behind H1a, the mirror D and H1c), 5 folds x 5
+seeds, the same epochs, image size, augmentation, labels, metrics and 16-group bootstrap as A9.
+`void_flip` is left out to save GPU time: H1c's recovery already has `rm020`.
+
+**Pre-registered reading.** The finding is architecture-agnostic if RT-DETR's verdicts for H1a
+and the mirror D match YOLOv8n's on A9 folds (both box-confounded, or both not), and its box top
+shift at r = -0.3 has the same sign. Otherwise it's reported as architecture-dependent.
+
+### Deviation D5, 2026-12-05: the domain-adaptation baseline (C3c) is dropped
+
+C3c (DANN-style adversarial adaptation) was registered as a stretch condition for H1c and was never
+run. The controlled study found that the void-trained detector already detects dense targets and
+fails on box placement because of echo geometry (A5 to A7), so a feature-alignment method aimed at
+domain appearance doesn't address the measured failure. H1c is reported on `rm020` (training on
+the target domain) and `void_flip` only. Figure F4 drops its DA bar.

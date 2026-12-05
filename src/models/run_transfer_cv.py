@@ -42,6 +42,15 @@ CONDITIONS: dict[str, dict] = {
 }
 
 
+def load_model(path: str):
+    """YOLO for YOLO weights, RTDETR for RT-DETR ones (A10, the second architecture)."""
+    from ultralytics import RTDETR, YOLO
+
+    return (
+        RTDETR(path) if "rtdetr" in Path(path).name.lower() or "rtdetr" in str(path) else YOLO(path)
+    )
+
+
 def load_folds(path: Path) -> dict[str, int]:
     return {r["scene_id"]: int(r["fold"]) for r in csv.DictReader(path.open())}
 
@@ -119,9 +128,8 @@ def build_dataset(
 def train_and_predict(
     data: Path, test: list[dict], seed: int, out_dir: Path, epochs: int, imgsz: int, model: str
 ) -> Path:
-    from ultralytics import YOLO
 
-    m = YOLO(model)
+    m = load_model(model)
     m.train(
         data=str(data),
         epochs=epochs,
@@ -144,7 +152,7 @@ def train_and_predict(
         mixup=0.0,
     )
     best = out_dir / "train" / "weights" / "best.pt"
-    det = YOLO(str(best))
+    det = type(m)(str(best))  # same architecture as the trained model
     pred_path = out_dir / "predictions.jsonl"
     with pred_path.open("w") as fh:
         for e in test:
