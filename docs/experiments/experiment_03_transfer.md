@@ -675,3 +675,33 @@ Gains are unknown. N is tiny. Everything is read per crop and descriptively unle
 above says otherwise.
 
 **What did not change:** the main H1a to H1c verdicts and A5 to A7.
+
+**A8 addendum (2026-12-05), written after the figures were opened and calibrated, before any
+detector or Cbase saw a crop.** Opening the figures settled things the registration left open:
+
+- **Side labels from the authors.** Schettino et al. read the Site P4A bones as high-velocity
+  intervals ("The fossil bones at Site P4A appear as high-velocity intervals"), so every Schettino
+  crop is r > 0. Garilli et al. give no polarity or permittivity reading of the bone, so their
+  crops are "unread". No crop has an author-read r < 0, so **the dense half of prediction 2 is
+  untestable on these sources**, as the registration says to report it.
+- **Annotations.** Author marks in saturated colour (yellow trace lines, red fitted hyperbolas,
+  cyan crosshairs) are masked by saturation and filled by linear interpolation across distance
+  from the nearest unmasked columns; rectangular label boxes are masked by their bounding box and
+  filled the same way. White or black arrows and text can't be told apart from data, so any crop
+  whose window they enter is excluded. That excludes all the Schettino T2 panels and the Fig 11
+  and Fig 12 T1 panels; the exclusions and the calibration are in `src/data/a8_crops.json`.
+  The Garilli crops keep a filled red curve along their hyperbola limbs; that is a limit on them.
+- **Crops left:** 5 bone crops with 5 paired host crops: Schettino Fig 10 T1 (vertebral column,
+  400 MHz, r > 0) and Garilli Fig 5's four B-scans (2 GHz, unread). Garilli Fig 4 paints the bone
+  areas over in opaque cyan and is unusable.
+- **Time axes.** Schettino panels give TWT directly. Garilli panels give depth; it's converted with
+  the authors' own velocity, t = 2z/v, and their reported apex depth gives the bone top.
+  Windows reaching past a panel's bottom are padded with zero amplitude.
+- **Grid.** Schettino crops use the A1 400 MHz grid; Garilli's 2 GHz crops the A1 800 MHz grid (both
+  12 ns by 0.38 m). Periods T for prediction 2 are nominal: 2.5 ns and 0.5 ns.
+- **Prediction 3 (Cbase sign) on crops.** Only crops with a polarity reference count: here only
+  S10_T1. The readout is the Ricker matched-filter sign (`detect_trace`) of the strongest event
+  within T/2 of the authors' bone top on the bone column, relative to the matched-filter sign of
+  the direct wave (strongest event in the first 1.5 T, median over the window's columns). The
+  expected relative sign for r > 0 is taken from the A1 400 MHz dry sand void B-scans, read the
+  same way, before the crop is read. N = 1, so it's reported as one observation.

@@ -155,3 +155,22 @@ When I read or find something new:
 3. If it changes the gap or the plan, update `docs/notes/05_research_contribution.md` and `docs/reference/literature_matrix.md`.
 
 Keep it honest, note what a source actually shows, and where it stops short of what I'm trying to do.
+
+
+## A8 crop log (real-fossil anchor, H1d)
+
+Logged 2026-12-05 before any detector or Cbase saw a crop. Calibration and exclusions:
+`src/data/a8_crops.json`. Side labels are the source authors' own readings.
+
+| crop | source and figure | freq | processing | bone (authors' mark) | side | host crop | polarity ref |
+|---|---|---|---|---|---|---|---|
+| S10_T1 | Schettino et al. 2024, Fig 10, profile x = 3 m | 400 MHz | regained, grey, no colour bar | vertebral column at y = 6.75 m (trace T1), top about 7.2 ns | r > 0 | y = 11.81 m | direct wave |
+| G5_LID10002 | Garilli et al. 2023, Fig 5 | 2 GHz | bandpass, background removal, gain | x = 2.0 m, apex 0.19 m | unread | x = 0.19 m | none |
+| G5_TID10017 | Garilli et al. 2023, Fig 5 | 2 GHz | same | x = 0.31 m, apex 0.19 m | unread | x = 1.11 m | none |
+| G5_LID10012 | Garilli et al. 2023, Fig 5 | 2 GHz | same | x = 0.72 m, apex 0.28 m | unread | x = 0.16 m | none |
+| G5_LID10001 | Garilli et al. 2023, Fig 5 | 2 GHz | same | x = 2.68 m, apex 0.23 m | unread | x = 3.39 m | none |
+
+Schettino figures are CC BY 4.0 (doi:10.3390/rs16203858) and committed under
+`papers/figures/schettino2024/` with this attribution. Garilli et al. 2023 (doi:10.1016/j.cretres.2023.105582)
+is Elsevier, all rights reserved: its figure images and crops stay in the gitignored
+`data/external/garilli2023_local/`, and only derived numbers are committed.
