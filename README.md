@@ -4,12 +4,14 @@ Testing whether subsurface anomaly detectors transfer from voids and utilities t
 fossil-like targets, and if not, characterizing exactly why.
 
 **Author:** Michael Ramirez (sole author)
-**Status:** active. The controlled transfer study (experiment 03) is done and its
-pre-registered verdict is in: on synthetic data, polarity is not what breaks
-transfer; echo geometry is. That holds with a real antenna model too. On published
+**Status:** active. The controlled transfer study (experiment 03) has its
+pre-registered verdicts on leak-free folds (A9, 2026-12-05): a void-trained detector
+does lose dense targets (a 0.10 gap at detection level), but polarity is not what
+causes it; echo geometry is. That holds with a real antenna model too. On published
 fossil radargrams the detector doesn't find bone, and no published case has the dense
 bone the study is about, so the real-data question stays open. A leak check on the
-cross-validation folds and a second detector family are running now.
+cross-validation folds changed two verdicts (below, and note 15), and a second
+detector family is running now.
 **License:** MIT
 
 ## The claim being tested
@@ -38,6 +40,11 @@ defensible contribution is characterizing the domain shift.
 ### Headline: the detector finds the bone, then boxes the wrong echo
 
 ![Polarity vs detection transfer, controlled gprMax study](results/figures/showcase/hero.png)
+
+**Update, 2026-12-05:** the folds below leaked near-twin geometries between train and test.
+On leak-free folds the transfer gap (H1a) is **supported** at detection level (0.10), while the
+sign control still shows no sign effect. The numbers in this section are from the original
+folds; the corrected ones are in note 15 (A9).
 
 The claim above, as pre-registered, is **not supported** on the controlled set. I
 simulated 800 gprMax B-scans sweeping the target's reflection coefficient from

@@ -750,6 +750,14 @@ fact (only 2 test cells are clean).
 - Leakage mattered if any verdict changes or any of those points moves by 0.05 or more. Then A9
   replaces A2 as the reported protocol, and every downstream number is recomputed on A9 folds.
 
+**A9 result (2026-12-05, note 15).** Re-bootstrapping the A2 predictions on 16 geometry clusters
+widens the intervals and changes no verdict. Retrained on geometry folds (75 models), two verdicts
+change: H1a box-confounded to **supported** (column hit 0.103 [0.058, 0.141], IoU 0.5 0.76) and H1c
+not supported to **hit-only** (recovery at column hit 0.56 [0.29, 0.78]); H1b D stays
+box-confounded, and its column-hit D falls to 0.024 [-0.022, 0.061]. The IoU 0.5 D moves by -0.11.
+Reading: leakage mattered. A9 replaces A2 as the reported protocol; A5, A6 and the occlusion test
+are recomputed on A9 folds.
+
 ### A10, 2026-12-05: a second detector family. Registered before it is run
 
 **Why.** Section 5 promised two architecture families so the finding can't be called a YOLO
