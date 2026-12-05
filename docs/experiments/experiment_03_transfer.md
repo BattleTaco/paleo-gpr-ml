@@ -625,3 +625,53 @@ them. The H1d rewrite that `docs/planning/h1d_real_anchor_plan.md` called A7 bec
 supported under the 4-of-4 rule: the GSSI-like antenna slides (24/25 and 23/25 detectors box the base
 echo), the MALA-like antenna splits (14/25 and 8/25 on the base; the rest draw one tall box from top
 to base). No detector boxes the top echo alone with either antenna.
+
+### A8, 2026-12-05: H1d rewritten to test what the controlled study predicts. Registered before any crop is seen
+
+**Why.** H1d as first registered asks whether a polarity-adapted detector beats the void-trained
+one on real bone. The controlled study (note 15: main readout, A5, A6, A7) says polarity isn't the
+lever: the void-trained detector finds dense targets and fails on box placement, because the
+lens-focused base echo outshines the top. A7 adds that with a real antenna the failure can show
+up as a box that's too tall as well as one that's too low. H1d now tests those predictions on
+published radargrams. The plan, sources and licences are in `docs/planning/h1d_real_anchor_plan.md`.
+No crop has been cut or looked at as data when this is written; only captions and licences were read.
+
+**Crops.** From Schettino et al. 2024 (CC BY 4.0, committed with attribution) and Garilli et al. 2023
+(Elsevier: crops stay local and gitignored, only derived numbers are committed). Every crop is
+logged in `papers/sources.md` before any detector or Cbase sees it, with: figure, frequency,
+processing (raw, gained, filtered, migrated, Hilbert), time and distance axes from the tick labels,
+the authors' interpreted bone position (column and top time), and its side label from the authors'
+own reading: r > 0 (bone with lower permittivity than its host, void-like, e.g. porous bone), r < 0
+(bone with higher permittivity, denser in the radar sense), or "unread" if they give none. Migrated and Hilbert
+figures are excluded from the detector and used only for cross-checks. For every bone crop, one
+host-only crop of the same size from the same radargram, on a part with no anomaly marked by the
+authors. Polarity reference: the sign of the direct wave or surface reflection in the same figure;
+a figure with neither is "polarity-unreferenced".
+
+**Pipeline.** Each crop is resampled to the A1 image grid (time per pixel and traces per pixel of
+an A1 image at the closest frequency, 400 or 800 MHz), mapped to signed amplitude through the
+figure's own colour bar or grey scale, then the A1 image steps (99th-percentile clip, 416 px). No
+extra time gain on figures that are already gained. Detectors: the 25 main void-trained models
+(A3 labels). Score per crop: median over the 25 of the highest confidence among boxes containing
+the interpreted bone column.
+
+**Predictions.**
+
+1. **Detection.** Bone crops score above their paired host crops. Read: supported if the bone crop
+   wins in at least 3 of 4 pairs and, with 5 or more pairs, a one-sided sign test gives p < 0.05.
+2. **Box placement.** Using each detector's best in-column box, compared with the authors'
+   interpreted bone top, in periods T of the figure's centre frequency:
+   - r < 0 crops: the box does not start at the top. Either the box top is at least 0.5 T after
+     the interpreted top (slid), or the box runs more than 1.5 T past the latest echo the authors
+     assign to the bone (too tall). Reported per crop as the share of the 25 detectors doing either.
+   - r > 0 crops: box top within 0.5 T of the interpreted top for the majority of detectors.
+   If no r < 0 crop exists, the dense half is reported as untestable, not as support.
+3. **Physics reading.** On polarity-referenced crops, Cbase's sign of the reflection at the bone
+   top agrees with the authors' reading. Reported as a count; unreferenced crops are excluded.
+
+**Limits, stated now.** Published figures are processed, compressed, and picked by their authors
+because the bone is visible (selection bias toward detection, less so toward box placement).
+Gains are unknown. N is tiny. Everything is read per crop and descriptively unless the rule
+above says otherwise.
+
+**What did not change:** the main H1a to H1c verdicts and A5 to A7.
