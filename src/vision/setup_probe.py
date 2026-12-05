@@ -232,15 +232,15 @@ def exploratory(x, attrs, names, gen, inst, groups) -> dict:
             "attribute_share_per_museum": dist}
 
 
-def load(data: Path, backbone: str):
-    gate = json.loads((data / "_setup" / "gate.json").read_text(encoding="utf-8"))
+def load(data: Path, backbone: str, tag: str = ""):
+    gate = json.loads((data / "_setup" / f"gate{tag}.json").read_text(encoding="utf-8"))
     names = gate["passing"]
     if not gate["enough"]:
         raise SystemExit(f"only {len(names)} attributes passed G0: S1 to S5 not decided")
     z = np.load(data / "_emb" / f"{backbone}_full_probe.npz", allow_pickle=False)
     with open(data / "manifest.csv", encoding="utf-8", newline="") as f:
         genus = {r["file"]: f"{r['label']}|{r['cell_genus']}" for r in csv.DictReader(f)}
-    with open(data / "_setup" / "attributes.csv", encoding="utf-8", newline="") as f:
+    with open(data / "_setup" / f"attributes{tag}.csv", encoding="utf-8", newline="") as f:
         att = {r["file"]: [r[a] for a in names] for r in csv.DictReader(f)}
     gen = np.array([genus[f] for f in z["files"]])
     keep = eligible(gen, z["institutions"], z["groups"])
@@ -253,13 +253,14 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", required=True)
     ap.add_argument("--out-dir", default="results/experiment_08")
+    ap.add_argument("--tag", default="", help="_08b reads gate_08b.json and attributes_08b.csv")
     a = ap.parse_args()
     data, out_dir = Path(a.data_dir), Path(a.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     res, attr_preds = {}, None
     f = lambda v, c: f"{v:.3f} [{c[0]:.3f}, {c[1]:.3f}]"  # noqa: E731
     for b in BACKBONES:
-        x, attrs, names, gen, inst, groups = load(data, b)
+        x, attrs, names, gen, inst, groups = load(data, b, a.tag)
         if attr_preds is None:
             g_cells = museum_cells(gen, inst, groups)
             attr_preds = preds_for(onehot(attrs), inst, groups, g_cells)
