@@ -1,0 +1,25 @@
+{
+  "counts": {
+    "S": {
+      "natural": 3,
+      "subtle": 4,
+      "obvious": 23
+    },
+    "control": {
+      "natural": 7,
+      "subtle": 8,
+      "obvious": 15
+    },
+    "original": {
+      "natural": 20,
+      "subtle": 0,
+      "obvious": 0
+    }
+  },
+  "original_obvious": 0,
+  "S_obvious": 0.7666666666666667,
+  "control_obvious": 0.5,
+  "H0": true,
+  "H1": false,
+  "H2": false
+}

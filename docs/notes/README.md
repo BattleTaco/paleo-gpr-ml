@@ -33,6 +33,16 @@ result.
   gate (the zero-shot ensemble is the weak link), so S1 to S5 weren't decided
 - `22_setup_attributes_rerun_results.md` experiment 08b: with Pixtral as the second annotator only
   views passes the gate; the two VLMs fail in different places and fill is a definition problem
+- `23_background_swap_results.md` experiment 09: the mask gate failed (0.68 against 0.70) and
+  showed that multi-specimen photos would bias the swap toward the background
+- `24_background_swap_single_view_results.md` experiment 09b: on single-view photos the museum
+  probe follows the background (share 0.61 DINOv2, 0.86 SigLIP 2), but the hand-check found the
+  swaps visibly edited (0.77 vs 0.50 for controls), so it stays out of the paper
+- `25_cutout_probe_results.md` experiment 10: cutouts keep 83 to 86% of the museum signal and the
+  background alone keeps all of it; much of the cutout's signal is in the fossil's outline
+- `26_outline_probe_results.md` experiment 10b: the outline's museum signal survives smoothing
+  and sits in gross shape, largely elongation; GrabCut redraws SAM's outline too closely to
+  settle whether SAM is the cause
 
 The experiment specs these notes refer to live in `../experiments/`. The active to-do list is
 `../planning/next_steps_todo.md`. The runnable notebook for the synthetic step is
