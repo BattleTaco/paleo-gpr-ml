@@ -1073,6 +1073,45 @@ echo energy sits.
 The main H1 verdicts don't change (box-confounded, as registered on A3 boxes). A6 goes in the
 paper as the check that rules out the label explanation.
 
+## A7: the lens survives a real antenna (2026-12-04)
+
+**Status: part 1 final, part 2 running.** Registered in experiment_03 (A7) and pushed (e6a556b)
+before any antenna run. Table `results/tables/a7_ascan.csv`, figure
+`results/figures/a7_antenna_ascans_limestone.png`, code `src/data/antenna_check.py` and
+`src/models/antenna_readout.py`.
+
+Everything up to here used a 2D model with an ideal line source. The obvious objection: the
+lens-focused base echo might be a property of that idealized source. gprMax ships 3D models of two
+commercial antennas, a GSSI 1.5 GHz-like and a MALA 1.2 GHz-like, with the case, shielding,
+absorber and bowties built in. I put the same cylinder (top 13 cm deep, R = 5 cm) under each, in
+limestone and dry sand, plus a 3D dipole as the control. 1 mm cells, OpenCL on the 5090, about
+30 s per run, 30 runs. The antenna delay comes only from the void run; dense targets are read, not
+fitted.
+
+| source | host | base/top, r = -0.2 | base/top, r = -0.3 | base/top, r = +0.2 |
+|---|---|---|---|---|
+| GSSI 1.5 GHz-like | dry sand | 1.53 | 1.42 | 0.46 |
+| GSSI 1.5 GHz-like | limestone | 1.71 | 1.41 | 0.44 |
+| MALA 1.2 GHz-like | dry sand | 1.46 | 1.45 | 0.57 |
+| MALA 1.2 GHz-like | limestone | 1.77 | 1.36 | 0.46 |
+| 3D dipole (control) | dry sand | 1.34 | 1.22 | 0.37 |
+| 3D dipole (control) | limestone | 1.48 | 1.13 | 0.40 |
+
+Against what I registered:
+
+- P1, base over top > 1 for dense targets with both antennas: **8 of 8**. The lens survives.
+- P2, base echo within 0.25 periods of the A6 model: **8 of 8** (worst -0.14 periods).
+- P3, top echo polarity flips relative to the void for r < 0 and doesn't for r > 0: **12 of 12**.
+
+Two things I didn't predict. The real antennas show a stronger lens than the 3D dipole, not a
+weaker one, so the antenna isn't what softens it; going from 2D to 3D is (2D gave 1.7 to 2.2). And
+r = -0.3 has a lower ratio than r = -0.2 at these frequencies, where 2D had it the other way. I
+haven't chased that; my guess is the shorter wavelength inside the denser cylinder spreading the
+focus, and it doesn't change any reading.
+
+Part 2 (B-scans through the 25 void-trained detectors) is running: limestone, both antennas,
+null, void, r = -0.2 and r = -0.3, 32 traces each.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.

@@ -196,6 +196,9 @@ Catch-up entry. Between March and now the work lived in notes 08 to 17 and in
   mislocalization, not the label convention. Physics labels close the IoU 0.3 gap (0.34 to 0.09) and
   shrink the column-hit gap to 0.017 [0.002, 0.031]; the box still starts on the base echo (note 15).
 - A7 (antenna-model check) registered before any run (e6a556b); the H1d rewrite becomes A8.
+- A7 part 1: with GSSI- and MALA-like 3D antenna models the base echo still beats the top on dense
+  targets (8/8, ratio 1.36 to 1.77), lands where the A6 model says (8/8) and polarity flips as
+  predicted (12/12). The lens is not an artifact of the 2D line source (note 15).
 - Status: final for the main arms (10,000 resamples, same verdicts as the preview). Physics reader (Cbase) read sign right on 576 of 576 images at 800 MHz, so sign is readable; the detector just does not use it.
 
 ---

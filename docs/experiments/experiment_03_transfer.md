@@ -617,3 +617,6 @@ descriptively; no test.
 
 **What did not change:** every registered verdict. A7 is a robustness check reported next to
 them. The H1d rewrite that `docs/planning/h1d_real_anchor_plan.md` called A7 becomes A8.
+
+**Result, part 1 (2026-12-04, note 15).** P1 8/8 (base over top 1.36 to 1.77 with the antennas,
+1.13 to 1.48 with the 3D dipole), P2 8/8 (worst -0.14 T), P3 12/12. Reading: the lens survives.
