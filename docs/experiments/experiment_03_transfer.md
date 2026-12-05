@@ -758,6 +758,14 @@ box-confounded, and its column-hit D falls to 0.024 [-0.022, 0.061]. The IoU 0.5
 Reading: leakage mattered. A9 replaces A2 as the reported protocol; A5, A6 and the occlusion test
 are recomputed on A9 folds.
 
+**A9 downstream (2026-12-05, note 15).** On A9 folds with the 16-group bootstrap: the A5 envelope
+arm keeps the main arm's verdicts (H1a supported, column hit 0.105 [0.046, 0.149]; mirror D
+box-confounded, IoU 0.5 0.69, column hit 0.017 [-0.020, 0.051]). The A6 physics-label arm has H1a
+**box-confounded** (column hit 0.042 [0.004, 0.079], under the 0.10 minimum effect; IoU 0.5 0.70)
+and mirror D box-confounded (IoU 0.5 0.60, column hit 0.014). The occlusion test (exploratory,
+seed 0) keeps its direction: masking the base echo hurts more than masking the top on 51/64
+(r = -0.2) and 50/64 (r = -0.3) cells, one-sided sign test p = 9e-7 and 4e-6.
+
 ### A10, 2026-12-05: a second detector family. Registered before it is run
 
 **Why.** Section 5 promised two architecture families so the finding can't be called a YOLO

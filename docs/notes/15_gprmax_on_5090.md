@@ -1253,8 +1253,45 @@ What it means:
   echo). That's a guess, and it's untested.
 - **The box slide is untouched**: the box still starts about half a box height below the top.
 
-Still to rerun on A9 folds: the A5 envelope arm, the A6 physics-label arm and the occlusion test
-(running). The RT-DETR run (A10) already uses A9 folds.
+### The downstream arms on A9 folds
+
+I reran the A5 envelope arm, the A6 physics-label arm (25 + 25 models each) and the occlusion
+test on the geometry folds, all bootstrapped on the 16 groups. 800 MHz, A4 verdict rule:
+
+| arm | H1a, hit | H1a, IoU 0.5 | mirror D, hit | mirror D, IoU 0.5 | H1a / D verdict |
+|---|---|---|---|---|---|
+| A3 labels (A9 main) | 0.103 [0.058, 0.141] | 0.76 | 0.024 [-0.022, 0.061] | 0.60 | supported / box-confounded |
+| A5 envelope | 0.105 [0.046, 0.149] | 0.93 | 0.017 [-0.020, 0.051] | 0.69 | supported / box-confounded |
+| A6 physics labels | 0.042 [0.004, 0.079] | 0.70 | 0.014 [-0.024, 0.047] | 0.60 | box-confounded / box-confounded |
+
+On the A2 folds the envelope arm had H1a hit 0.070 and the A6 arm 0.075; both were box-confounded.
+
+- **A5 holds.** Taking the sign out of the input changes nothing: same verdicts, same numbers
+  within the noise, and the box still slides (top shift at r = -0.3 of 0.62 box heights in
+  limestone, 0.53 in dry sand, against 0.57 and 0.38 with the signed input). Whatever the
+  detector uses on dense targets, it isn't polarity.
+- **A6 moves the detection gap under the bar.** With labels drawn from the target's own velocity
+  the column-hit gap drops to 0.04, below the 0.10 minimum effect, so H1a goes back to
+  box-confounded. The IoU 0.5 gap stays at 0.70 and the mirror D at 0.60: the detector still
+  boxes the wrong part of a dense target even when the labels are physically right. So the
+  "supported" H1a on the main arm partly rides on the label convention; the mislocalization
+  doesn't. I'll report both and lead with the mislocalization, which survives every arm.
+- **Occlusion gets cleaner, not weaker.** Same procedure as before, A9 void detectors (seed 0),
+  each fold on its own held-out cells (`results/tables/occlusion_void_a9.csv`):
+
+| target | median drop, mask base | median drop, mask top | base hurts more | one-sided sign test |
+|---|---|---|---|---|
+| r = -0.2, both hosts | 0.046 | -0.004 | 51 of 64 cells | p = 9e-7 |
+| r = -0.3, both hosts | 0.049 | 0.000 | 50 of 64 cells | p = 4e-6 |
+| r = -0.3, limestone | 0.076 | -0.002 | 31 of 32 cells | p = 8e-9 |
+
+  The direction is the same and the tests are at least as strong. The drops are smaller (0.05
+  against 0.08 to 0.12 on A2 folds), and masking a void's top echo now costs more (it keeps 67%
+  of its score against 89%). My reading: without a twin in training the detector leans more on
+  the echo it was trained to box, the top of a void, and on a dense target that echo still carries
+  nothing. Still one seed per fold, still exploratory.
+
+The RT-DETR run (A10) already uses A9 folds and is still training.
 
 ## Things that bit me (for future-me)
 
