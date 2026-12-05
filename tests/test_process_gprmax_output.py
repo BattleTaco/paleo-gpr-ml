@@ -8,6 +8,7 @@ silently wrong, so I test them on synthetic arrays and a synthetic manifest row.
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from src.data.process_gprmax_output import bbox_yolo, time_gain, to_uint8_image
 
@@ -123,3 +124,31 @@ def test_envelope_image_is_sign_free():
     b = rng.standard_normal((400, 30))
     assert np.array_equal(to_envelope_image(b), to_envelope_image(-b))
     assert to_envelope_image(b).dtype == np.uint8
+
+
+def test_physics_label_box_reaches_the_target_velocity_base_echo():
+    # A6: a dense target's box ends 1.5 periods after its base echo (top + 4R sqrt(eps_t)/c),
+    # later than the A3 box; a void's box is shorter than the A3 box; the top edge never moves.
+    from src.data.forward_model_1d import C_M_PER_NS
+    from src.data.process_gprmax_output import bbox_yolo
+
+    base = dict(ROW_BONE, freq_mhz="800.0", radius_m="0.05", host_eps="8.4", depth_m="0.13")
+    n, dt = 2545, 4.717e-12
+    dense, void = dict(base, eps_target="28.97"), dict(base, eps_target="1.0", target_type="void")
+
+    def edges(row, labels):
+        _, _, cy, _, h = bbox_yolo(row, n, dt, labels=labels)
+        return (cy - h / 2) * n * dt * 1e9, (cy + h / 2) * n * dt * 1e9  # ns
+
+    g_top, g_bot = edges(dense, "geometry")
+    p_top, p_bot = edges(dense, "physics")
+    assert abs(g_top - p_top) < 1e-9
+    v = C_M_PER_NS / 8.4**0.5
+    hs = (float(base["rx_x0_m"]) - float(base["src_x0_m"])) / 2
+    t_base = 2 * ((0.08**2 + hs**2) ** 0.5) / v + 4 * 0.05 * 28.97**0.5 / C_M_PER_NS
+    t_base += 2**0.5 / 0.8  # Ricker delay, ns
+    assert abs(p_bot - (t_base + 1.5 / 0.8)) < 1e-6  # 1.5 periods past the base echo
+    assert p_bot > g_bot
+    assert edges(void, "physics")[1] < edges(void, "geometry")[1]
+    with pytest.raises(ValueError):
+        bbox_yolo(dense, n, dt, labels="other")

@@ -4,12 +4,17 @@ Predicted base echo: top echo time (host velocity, Ricker delay) + 2 * 2R * sqrt
 Observed: the strongest envelope peak after the top echo on the apex trace (target - null).
 Run from the repo root: PYTHONPATH=. python scripts/check_base_echo_model.py
 """
-import csv, numpy as np
+
+import csv
 from collections import defaultdict
 from pathlib import Path
+
+import numpy as np
 from scipy.signal import hilbert
-from src.data.check_gprmax_fidelity import read_merged_bscan, apex_index
+
+from src.data.check_gprmax_fidelity import apex_index, read_merged_bscan
 from src.data.forward_model_1d import C_M_PER_NS
+
 raw = Path("data/processed/synthetic/a1_full")
 rows = defaultdict(dict)
 for r in csv.DictReader(open(raw / "manifest.csv")):
@@ -41,5 +46,11 @@ for sid, d in rows.items():
         res[(r["host_name"], tt)].append((tns[k] - t_base, env[k] / top_amp))
 for k, v in sorted(res.items()):
     a = np.array(v)
-    print(k, "n", len(a), "base err ns median %.3f  p90|err| %.3f" % (np.median(a[:, 0]), np.percentile(np.abs(a[:, 0]), 90)),
-          " base/top amp median %.2f" % np.median(a[:, 1]))
+    print(
+        k,
+        "n",
+        len(a),
+        "base err ns median %.3f  p90|err| %.3f"
+        % (np.median(a[:, 0]), np.percentile(np.abs(a[:, 0]), 90)),
+        " base/top amp median %.2f" % np.median(a[:, 1]),
+    )
