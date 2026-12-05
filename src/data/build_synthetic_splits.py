@@ -84,11 +84,40 @@ def fold_cells(rows: list[dict], k: int = 5, seed: int = 42) -> dict[str, int]:
     return out
 
 
+def geometry_of(scene_id: str) -> str:
+    """Geometry group of a scene: host, depth and radius, without lateral position or frequency
+    (``dry_sand_d010_r040_x19_f0800`` -> ``dry_sand_d010_r040``). Amendment A9."""
+    return scene_id.rsplit("_x", 1)[0]
+
+
+def fold_geometry(rows: list[dict], k: int = 5, seed: int = 42) -> dict[str, int]:
+    """Map scene_id -> fold with every scene of a geometry group in one fold (A9).
+
+    A2 folds the scenes themselves, so siblings that differ only in lateral position or frequency
+    can sit in train and test of the same round. Here whole groups are dealt round-robin per host
+    after a seeded shuffle, so each fold holds 1 or 2 groups per host.
+    """
+    by_host: dict[str, set[str]] = defaultdict(set)
+    for r in rows:
+        by_host[r["host_name"]].add(geometry_of(r["scene_id"]))
+    rng = random.Random(seed)
+    group_fold: dict[str, int] = {}
+    offset = 0
+    for host in sorted(by_host):
+        groups = sorted(by_host[host])
+        rng.shuffle(groups)
+        for i, g in enumerate(groups):
+            group_fold[g] = (i + offset) % k
+        offset += len(groups)
+    return {r["scene_id"]: group_fold[geometry_of(r["scene_id"])] for r in rows}
+
+
 def fold_split(folds: dict[str, int], test_fold: int, k: int = 5) -> dict[str, str]:
     """Train / val / test for one CV round: test = test_fold, val = the next fold, train = rest."""
     val_fold = (test_fold + 1) % k
     return {
-        c: "test" if f == test_fold else "val" if f == val_fold else "train" for c, f in folds.items()
+        c: "test" if f == test_fold else "val" if f == val_fold else "train"
+        for c, f in folds.items()
     }
 
 
@@ -120,12 +149,21 @@ def main() -> None:
     p.add_argument("--manifest", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--folds", type=int, default=5, help="grouped k-fold CV over cells (A2); 0 = fixed split")
+    p.add_argument(
+        "--folds", type=int, default=5, help="grouped k-fold CV over cells (A2); 0 = fixed split"
+    )
+    p.add_argument(
+        "--group",
+        choices=("cell", "geometry"),
+        default="cell",
+        help="fold unit: the scene (A2) or its geometry group, host + depth + radius (A9)",
+    )
     a = p.parse_args()
     rows = list(csv.DictReader(a.manifest.open()))
     a.out.parent.mkdir(parents=True, exist_ok=True)
     if a.folds:
-        folds = fold_cells(rows, k=a.folds, seed=a.seed)
+        fold_fn = fold_geometry if a.group == "geometry" else fold_cells
+        folds = fold_fn(rows, k=a.folds, seed=a.seed)
         cells = sorted(folds)
         host = {r["scene_id"]: (r["host_name"], r["freq_mhz"]) for r in rows}
         with a.out.open("w", newline="") as fh:
@@ -138,7 +176,10 @@ def main() -> None:
             for c, ff in folds.items():
                 if ff == f:
                     n[host[c]] += 1
-            print(f"fold {f}: " + ", ".join(f"{h} {float(q):.0f} MHz {v}" for (h, q), v in sorted(n.items())))
+            print(
+                f"fold {f}: "
+                + ", ".join(f"{h} {float(q):.0f} MHz {v}" for (h, q), v in sorted(n.items()))
+            )
         print(f"wrote {len(cells)} cells -> {a.out}")
         return
     out_rows = split_rows(rows, split_cells(rows, seed=a.seed))
