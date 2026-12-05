@@ -1,6 +1,6 @@
 # H1d, the real-fossil anchor: plan (2026-12-04)
 
-Status: scoped, not started. No real crop has been digitized or looked at as data yet
+Status: registered as A8 in experiment_03 (2026-12-05); the registration there supersedes the draft below. No real crop has been digitized or looked at as data yet
 (`papers/figures/` is empty). Only figure captions and licences were read to write this.
 
 ## Why it matters
