@@ -516,3 +516,37 @@ strongest echo in the envelope too. If it isn't, that's reported as a miss of th
 
 **What did not change:** the main H1 verdicts. They stay as pre-registered; A5 is an added
 diagnostic, reported alongside them, never in their place.
+
+### A6, 2026-12-04: label boxes that know the target's velocity, registered before it is run
+
+**Why.** The main H1 verdicts are box-confounded (note 15). The box diagnostic shows the void-trained
+detector boxes the lens-focused base echo of dense targets, and the A3 label box stops above that
+echo, because A3 places the target base at the host velocity on purpose (geometry only, the same
+box for every r in a cell). A reviewer can fairly ask whether the IoU cliff is a property of the
+detector or of that label convention. A6 answers it.
+
+**The base-echo model, checked first.** Base echo time = top echo time (host velocity, Ricker
+delay sqrt(2)/f) + 2 x 2R x sqrt(eps_target) / c. On every 800 MHz cell
+(`scripts/check_base_echo_model.py`) the strongest echo after the top lands within a median
+0.03 to 0.10 ns of the prediction for r < 0 (90th percentile under 0.15 ns; the period is
+1.25 ns). Base over top amplitude is 1.7 to 2.2 at |r| = 0.2 to 0.3: the lens, measured.
+
+**What.**
+
+1. Physics label boxes: same columns and top edge as A3; bottom edge 1.5 periods after the later
+   of the limb (host velocity, as in A3) and the base echo above. Boxes now differ across r within
+   a cell, by design. Voids get shorter boxes than under A3 (their inside is fast).
+2. Re-score (exploratory): the existing 75 detectors' predictions scored against A6 boxes.
+3. Retrain: `void` and `rm020` on A6 labels (images unchanged), 5 folds x 5 seeds each, same
+   everything else. H1a and the mirror D at IoU 0.5, IoU 0.3 and column hit, A4 verdict rule.
+
+**Pre-registered readings (retrained arm, IoU 0.5, 800 MHz):**
+
+- The IoU cliff was the label convention: mirror D < 0.10, or its CI includes 0.
+- The detector really mislocalizes dense targets: D >= 0.10 with a CI clear of 0.
+
+The label audit is rerun for A6 boxes; in-box energy for r < 0 in limestone (0.72 under A3)
+should rise. If it doesn't, the A6 boxes are wrong and the arm is reported as failed, not read.
+
+**What did not change:** the main H1 verdicts stay as registered (A3 boxes). A6 is reported
+alongside them.
