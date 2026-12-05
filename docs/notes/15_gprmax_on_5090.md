@@ -1149,6 +1149,65 @@ So A7 stands as: the lens physics survives a real antenna (P1 to P3, all cases),
 survives it (P5), and the box failure survives it in kind, but the specific "slides to the base"
 form held for one antenna of two (P4).
 
+## A8: on real fossil radargrams the detector doesn't find bone (2026-12-05)
+
+**Status: final.** Registered in experiment_03 (A8, 4d13096) before any figure was cropped; the
+addendum and crop log (4f4a230) went in after calibration and before any detector or Cbase ran.
+Code `src/models/a8_real_anchor.py`, calibration `src/data/a8_crops.json`, per-detector table
+`results/tables/a8_real_anchor.csv`.
+
+Everything before this was synthetic. H1d asks whether any of it holds on real bone. The only
+sources with usable radargrams are Schettino et al. 2024 (whale skeleton, Ica Desert, 400 MHz,
+CC BY) and Garilli et al. 2023 (theropod in limestone, 2 GHz, Elsevier: crops kept local).
+
+What opening the figures did before any result:
+
+- **No dense bone to test.** Schettino read the whale bones as high-velocity intervals (porous,
+  r > 0). Garilli gives no polarity or permittivity reading at all. So no crop has an
+  author-read r < 0, and the box-slide prediction for dense bone, the one the whole controlled
+  study points at, is **untestable** on published data. That's the most useful thing A8 found.
+- **Most crops were lost to annotations.** White arrows and text sit on the bone in five of six
+  Schettino panels, and they can't be separated from white data, so those are excluded. Garilli's
+  Fig 4 paints the bones over in cyan. That left 5 bone crops, each paired with a host-only crop
+  from the same panel: Schettino Fig 10 (vertebral column) and Garilli Fig 5's four B-scans, where
+  the fitted red hyperbola and cyan crosshair are masked and filled across distance.
+
+Results, 25 void-trained detectors, median score in the bone or host column:
+
+| crop | bone | host | detectors >= 0.25, bone / host |
+|---|---|---|---|
+| Schettino Fig 10, vertebral column | 0.006 | 0.009 | 3 / 3 |
+| Garilli LID10002 | 0.102 | 0.069 | 8 / 9 |
+| Garilli TID10017 | 0.032 | 0.048 | 7 / 5 |
+| Garilli LID10012 | 0.028 | 0.018 | 6 / 6 |
+| Garilli LID10001 | 0.034 | 0.019 | 6 / 4 |
+
+- **P1, detection: not supported.** Bone beats its host in 3 of 5 pairs, sign test p = 0.50. The
+  same detectors score 0.7 to 0.9 on synthetic targets. About a quarter of them do fire
+  confidently on real figures, but as often on host-only crops as on bone: they answer to real
+  clutter, not to bone.
+- **P2, box placement: not supported** for the one r > 0 crop (6 of 22 boxes start within half a
+  period of the bone top; median box top 1.6 ns against the bone at 7.2 ns). With scores this
+  low the boxes don't mean much. The dense half is untestable, as above.
+- **P3, Cbase sign: indeterminate.** The registered readout needs an expected sign from the A1
+  400 MHz dry sand voids, and those split 4 to 4, so there is nothing to compare the one
+  referenced crop against.
+
+One thing I got wrong on the way. The first run read the Garilli label boxes from my calibration
+grid without the grid's y offset, so the white "10.37 cm/ns" boxes stayed in the crops, and the
+JPEG-softened cyan crosshair slipped under the colour threshold. I found it by looking at the crops,
+switched to finding label boxes automatically (white rectangles, Garilli panels only) with a lower
+colour threshold, and reran. Run 1 had bone winning 1 of 5 (`a8_real_anchor_run1_buggy_masks.csv`);
+the verdicts didn't change.
+
+Where this leaves the paper. The controlled findings (the lens, the box slide, sign not being the
+lever, A5 to A7) stand on synthetic data and a real-antenna model. They can't be checked on
+published fossil radargrams: the dense-bone case isn't there, and a detector trained only on
+clean gprMax B-scans doesn't find bone in processed field data at all. The second part matches
+what our literature report found for sim-only GPR detectors. The real-data claim has to be
+dropped or scoped to that. Closing it would take raw field data over bone with a known
+permittivity contrast, plus some real clutter in training.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.

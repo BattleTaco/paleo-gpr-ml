@@ -705,3 +705,10 @@ detector or Cbase saw a crop.** Opening the figures settled things the registrat
   the direct wave (strongest event in the first 1.5 T, median over the window's columns). The
   expected relative sign for r > 0 is taken from the A1 400 MHz dry sand void B-scans, read the
   same way, before the crop is read. N = 1, so it's reported as one observation.
+
+**A8 result (2026-12-05, note 15).** P1 not supported: bone beats its paired host in 3 of 5 pairs
+(sign test p = 0.50); median scores 0.006 to 0.10 against 0.7 to 0.9 on synthetic targets. P2 not
+supported for the one r > 0 crop; the r < 0 half untestable (no author-read dense bone). P3
+indeterminate (the A1 reference sign splits 4 to 4). A first run with mis-placed label-box masks gave
+1 of 5 for P1; fixed and rerun, verdicts unchanged. H1d verdict: the controlled findings can't be
+confirmed on published fossil radargrams, and the void-trained detector does not detect bone there.
