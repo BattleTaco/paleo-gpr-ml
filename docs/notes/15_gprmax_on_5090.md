@@ -1002,6 +1002,43 @@ the real-fossil test (H1d) is still open", because that's the honest scope. Line
 r = 0 (no data there), the AP axis is 0 to 1, and both metrics are labeled on the plot. The
 README now leads with the hero image and says plainly that H1, as I wrote it, isn't supported.
 
+## Watching the lens, and asking the detector which echo it uses (2026-12-04)
+
+**The wavefield movie.** `python -m src.visualization.wavefield_movie` runs three single-trace
+gprMax models in about 20 seconds (empty ground, a void, a dense eps 29 cylinder, all on the
+limestone d 0.13 m, R 0.05 m geometry with the antennas over the apex) and films the scattered
+field, target minus empty ground, on one shared colour scale. Output:
+`results/figures/showcase/wavefield_lens.gif`. At about 3.8 ns the dense cylinder pulls the
+pulse into a focus on its base while the void spreads it. At 7 ns the dense target is still
+returning a base echo larger than its top echo; the void has gone quiet. The echo labels under
+the traces are placed by the A6 timing model (top 3.36 ns, base 6.95 ns), not by eye. The two top
+echoes also come back with opposite polarity, so the movie shows both halves of the story: the
+sign does flip, and the detector follows the base echo anyway.
+
+**Occlusion test (exploratory, one seed).** `src/models/occlusion_test.py` takes each fold's
+void-trained detector (seed 0) on its own held-out 800 MHz cells, sets a band of rows half a
+period either side of the top echo, or of the base echo, to zero amplitude, and reruns it. Score
+is the best confidence among boxes on the apex column. Per cell (`results/tables/occlusion_void.csv`):
+
+| target | median drop, mask base | median drop, mask top | base hurts more | one-sided sign test |
+|---|---|---|---|---|
+| r = -0.2, both hosts | 0.076 | 0.005 | 48 of 64 cells | p = 4e-5 |
+| r = -0.3, both hosts | 0.115 | -0.001 | 51 of 64 cells | p = 9e-7 |
+| r = -0.3, limestone | 0.189 | -0.007 | 30 of 32 cells | p = 1e-7 |
+
+On dense targets the detector's confidence doesn't depend on the top echo at all, and it does
+depend on the base echo. That's the box-placement finding seen from inside the model. Two honest
+limits: the effects are modest (the score keeps most of its value under either mask), and masking
+the top echo of a void only drops it to 83 to 89%, because the hyperbola limbs outside the band
+still carry the target. The detector reads the whole hyperbola, not one echo. One seed per fold,
+labelled exploratory; it was not in the registered analysis plan.
+
+**Open-source scan.** `docs/research/oss_scan_2026-12.md` lists what's out there and what I'd
+use. Top of the list: gprMax's built-in commercial antenna models, to check that the lens effect
+survives a real antenna instead of a point dipole, and click-prompted SAM for less subjective
+boxes on the real H1d crops. Learned B-scan generators (diffusion, flow matching) stay out of the
+core claims, because they'd put a model between the physics and the detector.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.
