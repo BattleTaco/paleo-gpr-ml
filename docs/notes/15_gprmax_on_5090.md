@@ -1075,7 +1075,7 @@ paper as the check that rules out the label explanation.
 
 ## A7: the lens survives a real antenna (2026-12-04)
 
-**Status: part 1 final, part 2 running.** Registered in experiment_03 (A7) and pushed (e6a556b)
+**Status: final, both parts.** Registered in experiment_03 (A7) and pushed (e6a556b)
 before any antenna run. Table `results/tables/a7_ascan.csv`, figure
 `results/figures/a7_antenna_ascans_limestone.png`, code `src/data/antenna_check.py` and
 `src/models/antenna_readout.py`.
@@ -1109,8 +1109,45 @@ r = -0.3 has a lower ratio than r = -0.2 at these frequencies, where 2D had it t
 haven't chased that; my guess is the shorter wavelength inside the denser cylinder spreading the
 focus, and it doesn't change any reading.
 
-Part 2 (B-scans through the 25 void-trained detectors) is running: limestone, both antennas,
-null, void, r = -0.2 and r = -0.3, 32 traces each.
+### Part 2: the antenna B-scans through the detectors
+
+Limestone, both antennas, null, void, r = -0.2 and r = -0.3, 32 traces at 12 mm (256 3D runs,
+about 2.5 hours on the GPU). Images go through the A1 pipeline unchanged, and the 25 main
+void-trained detectors each score each image (`src/models/antenna_bscan_detect.py`, table
+`results/tables/a7_bscan_detect.csv`, figure `results/figures/a7_antenna_bscans_limestone.png`).
+These detectors never saw a 1.2 to 1.5 GHz antenna, its coupling or its ringing.
+
+| antenna | target | median score in the apex column | median box centre | boxes past the top/base midpoint |
+|---|---|---|---|---|
+| GSSI-like | null | 0.10 | | |
+| GSSI-like | void | 0.79 | 4.65 ns | |
+| GSSI-like | r = -0.2 | 0.67 | 7.30 ns | 24 of 25 |
+| GSSI-like | r = -0.3 | 0.70 | 8.00 ns | 23 of 25 |
+| MALA-like | null | 0.41 | | |
+| MALA-like | void | 0.81 | 5.38 ns | |
+| MALA-like | r = -0.2 | 0.79 | 8.10 ns | 14 of 25 |
+| MALA-like | r = -0.3 | 0.74 | 4.80 ns | 8 of 25 |
+
+- P5, detection: every target image scores above its antenna's null, **6 of 6**. So detection
+  carries over to antennas the detector never saw, though the MALA-like null draws a fairly
+  confident false box (0.41).
+- P4, box slide (median box centre later than the void's): **3 of 4, so not supported** under the
+  rule I wrote (4 of 4). With the GSSI-like antenna the slide is as clean as in 2D: almost every
+  detector boxes the base echo. With the MALA-like antenna the detectors split. At r = -0.3 most
+  of them (17 of 25) draw one tall box from above the top echo down to about the base, and the
+  rest box the base alone. At r = -0.2 it's 14 on the base, 11 tall.
+
+What I take from it: no detector, with either antenna, boxes the top echo on its own, which is
+what a correct box on a dense target would do. The failure is the same one; with the MALA-like
+antenna it shows up as a box that's too tall more often than as one that's too low. I don't have
+a tested reason for the difference. The MALA-like wavelet is longer (period 0.82 ns against 0.61)
+and so closer to the 800 MHz training data, and its base over top at r = -0.3 is the lowest of
+the antenna cases (1.36), both of which would make the top easier to keep. Part 2 is 8 images,
+read descriptively, as registered.
+
+So A7 stands as: the lens physics survives a real antenna (P1 to P3, all cases), detection
+survives it (P5), and the box failure survives it in kind, but the specific "slides to the base"
+form held for one antenna of two (P4).
 
 ## Things that bit me (for future-me)
 

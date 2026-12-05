@@ -620,3 +620,8 @@ them. The H1d rewrite that `docs/planning/h1d_real_anchor_plan.md` called A7 bec
 
 **Result, part 1 (2026-12-04, note 15).** P1 8/8 (base over top 1.36 to 1.77 with the antennas,
 1.13 to 1.48 with the 3D dipole), P2 8/8 (worst -0.14 T), P3 12/12. Reading: the lens survives.
+
+**Result, part 2 (2026-12-04, note 15).** P5 6/6 (every target image above its null). P4 3/4, not
+supported under the 4-of-4 rule: the GSSI-like antenna slides (24/25 and 23/25 detectors box the base
+echo), the MALA-like antenna splits (14/25 and 8/25 on the base; the rest draw one tall box from top
+to base). No detector boxes the top echo alone with either antenna.

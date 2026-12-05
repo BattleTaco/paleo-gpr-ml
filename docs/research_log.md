@@ -199,6 +199,9 @@ Catch-up entry. Between March and now the work lived in notes 08 to 17 and in
 - A7 part 1: with GSSI- and MALA-like 3D antenna models the base echo still beats the top on dense
   targets (8/8, ratio 1.36 to 1.77), lands where the A6 model says (8/8) and polarity flips as
   predicted (12/12). The lens is not an artifact of the 2D line source (note 15).
+- A7 part 2 (B-scans, 25 void-trained detectors): detection carries over (P5 6/6). The box slide
+  holds for the GSSI-like antenna but splits for the MALA-like one (P4 3/4, not supported as registered);
+  no detector boxes the top echo alone with either.
 - Status: final for the main arms (10,000 resamples, same verdicts as the preview). Physics reader (Cbase) read sign right on 576 of 576 images at 800 MHz, so sign is readable; the detector just does not use it.
 
 ---
