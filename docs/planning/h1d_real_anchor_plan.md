@@ -14,10 +14,10 @@ H1d as registered asks whether a polarity-adapted detector beats the void-traine
 The controlled result (note 15) is that polarity adaptation isn't the lever: the void-trained
 detector already finds dense targets (column hit) and fails on box placement, because the
 lens-focused base echo outshines the top. So H1d should test what the controlled study actually
-predicts on real data. That rewrite has to be registered (amendment A7) **before** any crop is
+predicts on real data. That rewrite has to be registered (amendment A8) **before** any crop is
 seen, like every amendment so far.
 
-Draft predictions for A7 (to be finalized when it's registered):
+Draft predictions for A8 (to be finalized when it's registered):
 
 1. **Detection:** the void-trained detector fires at the interpreted bone position (column hit)
    on real bone crops above its rate on host-only crops from the same profiles.
@@ -42,7 +42,7 @@ different data owner.
 
 ## Steps
 
-1. Register A7 in experiment_03 (the predictions above, made exact) and push it.
+1. Register A8 in experiment_03 (the predictions above, made exact) and push it.
 2. Digitize: crop each radargram from the PDF at full resolution; recover the time and distance
    axes from the tick labels; recover the amplitude colour map from the colour bar and map it to
    signed amplitude; record each figure's polarity convention from its direct wave or surface
