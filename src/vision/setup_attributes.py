@@ -8,6 +8,9 @@
     _setup/blind/ref/pass1.csv and pass2.csv: id + one column per attribute, same definitions)
     python -m src.vision.setup_attributes refmerge  --data-dir D   # ids for pass 3, or merge
     python -m src.vision.setup_attributes gate      --data-dir D   # G0, consensus, freeze
+    Experiment 08b (annotator B replaced by Pixtral-12B, everything else frozen):
+    python -m src.vision.setup_attributes pixtral   --data-dir D [--ids a,b,c]
+    python -m src.vision.setup_attributes gate      --data-dir D --b pixtral
 
 Definitions and decision rules are experiment 08 sections 1 and 3. Annotators read only
 _setup/blind/<id>.jpg (random ids, longest side 768 px). The id -> file key is
@@ -49,6 +52,8 @@ ATTRS = {
 UNKNOWN = "unknown"
 KAPPA_MIN, REF_MIN, MIN_ATTRS = 0.60, 0.85, 3
 REF_N, REF_SEED, BLIND_SEED = 200, 8, 1234
+PIXTRAL_ID, PIXTRAL_REV = "mistral-community/pixtral-12b", "c2756cb"  # experiment 08b, B'
+TAGS = {"clipens": "", "pixtral": "_08b"}  # gate output suffix per second annotator
 ENSEMBLE = ["pe", "siglip"]  # no SigLIP 2: it is one of the probed backbones
 
 # The same text goes to Qwen and to the reference annotator, word for word.
@@ -172,6 +177,38 @@ def cmd_qwen(data: Path) -> None:
 
 
 @torch.inference_mode()
+def cmd_pixtral(data: Path, only: list[str] | None = None) -> None:
+    """Experiment 08b annotator B': same prompt and parsing as Qwen. With `only`, a parse check
+    on those ids, written to annot_pixtral_check.csv."""
+    from transformers import AutoModelForImageTextToText, AutoProcessor
+
+    proc = AutoProcessor.from_pretrained(PIXTRAL_ID, revision=PIXTRAL_REV)
+    model = AutoModelForImageTextToText.from_pretrained(
+        PIXTRAL_ID, revision=PIXTRAL_REV, dtype=torch.bfloat16).to("cuda").eval()
+    ask = (DEFINITIONS + "\n\nAnswer with JSON only, one key per attribute: "
+           + json.dumps({a: "|".join(v) for a, v in ATTRS.items()}))
+    rows = []
+    for k, pid in enumerate(only or ids(data)):
+        img = Image.open(bdir(data) / f"{pid}.jpg").convert("RGB")
+        msgs = [{"role": "user", "content": [
+            {"type": "image", "image": img}, {"type": "text", "text": ask}]}]
+        inp = proc.apply_chat_template(msgs, tokenize=True, add_generation_prompt=True,
+                                       return_dict=True, return_tensors="pt").to("cuda")
+        if "pixel_values" in inp:
+            inp["pixel_values"] = inp["pixel_values"].to(torch.bfloat16)
+        out = model.generate(**inp, max_new_tokens=120, do_sample=False)
+        text = proc.batch_decode(out[:, inp["input_ids"].shape[1]:], skip_special_tokens=True)[0]
+        a = parse_attrs(text)
+        rows.append([pid, *[a[x] for x in ATTRS], text.strip().replace("\n", " ")[:200]])
+        if (k + 1) % 250 == 0:
+            print(f"  pixtral {k + 1}", flush=True)
+    name = "annot_pixtral_check.csv" if only else "annot_pixtral.csv"
+    write_csv(bdir(data) / name, ["id", *ATTRS, "raw"], rows)
+    for i, a in enumerate(ATTRS):
+        print(f"  {a}: {dict(Counter(r[1 + i] for r in rows))}")
+
+
+@torch.inference_mode()
 def cmd_clipens(data: Path) -> None:
     pids = ids(data)
     paths = [bdir(data) / f"{p}.jpg" for p in pids]
@@ -282,7 +319,7 @@ def cmd_refmerge(data: Path) -> None:
               f"unknown {v['unknown']}")
 
 
-def cmd_gate(data: Path) -> None:
+def cmd_gate(data: Path, b: str = "clipens") -> None:
     key = {r["id"]: r["file"] for r in read_csv(sdir(data) / "blind_key.csv")}
     files = analysis_files(data)
     if len(key) != len(files) or set(key.values()) != set(files):
@@ -292,7 +329,8 @@ def cmd_gate(data: Path) -> None:
         return {r["id"]: {a: r[a].strip().lower() for a in ATTRS}
                 for r in read_csv(bdir(data) / f"annot_{who}.csv")}
 
-    qwen, clip, ref = load("qwen"), load("clipens"), load("reference")
+    tag = TAGS[b]
+    qwen, clip, ref = load("qwen"), load(b), load("reference")
     ref_ids = {r["id"] for r in read_csv(sdir(data) / "reference_ids.csv")}
     if set(qwen) != set(key) or set(clip) != set(key) or set(ref) != ref_ids:
         raise SystemExit("an annotator is missing ids or has extra ones")
@@ -301,12 +339,13 @@ def cmd_gate(data: Path) -> None:
     rows = []
     for pid, f in sorted(key.items(), key=lambda kv: kv[1]):
         rows.append([f, *[consensus([qwen[pid][a]], [clip[pid][a]])[0] for a in ATTRS]])
-    p = sdir(data) / "attributes.csv"
+    p = sdir(data) / f"attributes{tag}.csv"
     write_csv(p, ["file", *ATTRS], rows)
     sha = hashlib.sha256(p.read_bytes()).hexdigest()
     res = {"gate": g, "passing": passing, "enough": len(passing) >= MIN_ATTRS,
            "attributes_sha256": sha}
-    (sdir(data) / "gate.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    res["second_annotator"] = b
+    (sdir(data) / f"gate{tag}.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     for a in ATTRS:
         r = g[a]
         print(f"  {a:<13} kappa {r['kappa']:.3f}  ref {r['ref_agree']:.3f} (n {r['ref_n']})  "
@@ -318,12 +357,19 @@ def cmd_gate(data: Path) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("command", choices=["blind", "qwen", "clipens", "refsample", "refmerge",
-                                        "gate"])
+                                        "pixtral", "gate"])
     ap.add_argument("--data-dir", required=True)
+    ap.add_argument("--b", default="clipens", choices=sorted(TAGS), help="second annotator")
+    ap.add_argument("--ids", default="", help="pixtral only: comma-separated ids to check")
     a = ap.parse_args()
     data = Path(a.data_dir)
-    {"blind": cmd_blind, "qwen": cmd_qwen, "clipens": cmd_clipens, "refsample": cmd_refsample,
-     "refmerge": cmd_refmerge, "gate": cmd_gate}[a.command](data)
+    if a.command == "gate":
+        cmd_gate(data, a.b)
+    elif a.command == "pixtral":
+        cmd_pixtral(data, [x for x in a.ids.split(",") if x] or None)
+    else:
+        {"blind": cmd_blind, "qwen": cmd_qwen, "clipens": cmd_clipens,
+         "refsample": cmd_refsample, "refmerge": cmd_refmerge}[a.command](data)
 
 
 if __name__ == "__main__":
