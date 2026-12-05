@@ -550,3 +550,65 @@ should rise. If it doesn't, the A6 boxes are wrong and the arm is reported as fa
 
 **What did not change:** the main H1 verdicts stay as registered (A3 boxes). A6 is reported
 alongside them.
+
+### A7, 2026-12-04: does the lens survive a real antenna? Registered before any antenna run
+
+**Why.** Every A1 image comes from a 2D model with an ideal line source. The paper's central
+physical claim (a dense target's strongest echo is its lens-focused base, and that is what moves
+the void-trained detector's box) could be an artifact of that idealized source. gprMax ships 3D
+models of two commercial antennas, a GSSI 1.5 GHz-like and a MALA 1.2 GHz-like, built from the
+real hardware (case, shielding, absorber, bowties, feed resistances) and checked against measured
+data by their authors. This check puts the same cylinder under them.
+
+**Setup** (`src/data/antenna_check.py`, gprMax 4.0.2, OpenCL on the RTX 5090, 1 mm cells).
+
+- Geometry: the A1 cells with the target top 13 cm deep and R = 5 cm, in limestone (eps 8.4) and
+  dry sand (eps 4). The cylinder runs along y through the whole domain, as in 2D. The bowties
+  are y-polarized, so the field along the cylinder axis is measured, as Ez was in 2D.
+- Targets: null, void, rp020, rm020, rm030 (A1 permittivities).
+- Sources: `gssi1500`, `mala1200`, and `dipole1500`, a 3D Hertzian dipole (y, Ricker 1.5 GHz,
+  Tx/Rx 59 mm apart as in the GSSI model). The dipole is the control: it separates "3D" from
+  "real antenna".
+- Time window 12 ns, the A1 window. Scattered trace = target run minus null run, same position.
+
+**Part 1, A-scans with the antenna centred over the apex. Fixed analysis rules.**
+
+- Antenna time zero t_ant, per source and host, comes only from the void: the first scattered
+  envelope peak of at least half the trace maximum (padded Hilbert, walk back as in D4), minus the
+  geometric top time 2 sqrt(d^2 + (sep/2)^2) sqrt(eps_host) / c.
+- Period T = 1 / f_peak, where f_peak is the peak of the void's scattered spectrum.
+- Predicted times for r < 0: t_top = geometric top time + t_ant; t_base = t_top + 4R sqrt(eps_t) / c.
+- Base over top: max envelope within T/2 of t_base over max envelope within T/2 of t_top.
+- Base timing error: envelope maximum in [t_top + lens/2, t_top + 3 lens/2] minus t_base, in T.
+- Top polarity: sign of the zero-lag correlation of the T-wide top window with the void's.
+
+**Predictions (part 1).**
+
+- P1, the lens survives: base over top > 1 for rm020 and rm030 in both hosts with both antennas.
+  Read as "survives" if at least 7 of these 8 cases hold, "fails" if 4 or fewer, partial otherwise.
+  The dipole is reported alongside; P1 is about the antennas.
+- P2, the base-echo model holds: timing error within 0.25 T in at least 7 of 8.
+- P3, polarity: rm020 and rm030 tops anticorrelate with the void top, rp020 correlates (12 cases
+  over both antennas, both hosts; reported as a count).
+
+**Part 2, B-scans through the detectors** (run after part 1, whatever it shows).
+
+- Limestone only; `gssi1500` and `mala1200`; null, void, rm020, rm030; 32 traces at 12 mm,
+  centred on the apex (span 0.37 m, as A1's 0.38 m). Moving-window domain per trace.
+- Image: raw B-scan (direct coupling included, as in A1), sign set so that the null's
+  largest-magnitude sample matches the sign of the A1 null's for the same cell at 800 MHz, then
+  the A1 pipeline (t^2 gain, 99th-percentile clip, 416 px).
+- The 25 main void-trained detectors (A3 labels, 5 folds x 5 seeds) each score each image.
+  Per detector and image: the highest-confidence box that contains the apex column.
+- P4, the box slides: for rm020 and rm030 the box's vertical centre is later than for the void,
+  on the same antenna. Read per antenna as the median over the 25 detectors; reported with the
+  25-detector spread. Supported if it holds for 4 of 4 (2 targets x 2 antennas).
+- P5, detection: median column-hit score on every target image above the median on the null.
+
+These detectors were trained at 800 MHz and 400 MHz; the antennas ring at 1 to 1.5 GHz with their
+own coupling. A failure of P5 would be a frequency and antenna domain gap, reported as such, and
+it would not count against P1 to P4. Part 2 is small (8 images, 25 detectors), so it's read
+descriptively; no test.
+
+**What did not change:** every registered verdict. A7 is a robustness check reported next to
+them. The H1d rewrite that `docs/planning/h1d_real_anchor_plan.md` called A7 becomes A8.
