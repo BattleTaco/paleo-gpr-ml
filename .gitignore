@@ -239,3 +239,6 @@ results/logs/
 .vscode/
 # Claude Code local settings
 .claude/
+
+# Elsevier figure crops (Garilli et al. 2023): local only, never committed (A8)
+data/external/garilli2023_local/
