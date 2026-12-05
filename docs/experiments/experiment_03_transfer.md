@@ -274,7 +274,8 @@ If T1 + F2 + F3 land, the paper's core claim is made. F4-F6 make it complete and
 ## 10. Milestones (gates, not dates)
 
 1. [ ] This spec reviewed/frozen.
-2. [ ] gprMax running on CUDA box; fidelity check passes (§3.2).
+2. [x] gprMax running on CUDA box; fidelity check passes (§3.2). Passed on the full A1 set after
+   the D4 windowing fix (2026-12-04, note 15).
    - 2026-12-03: first half done. gprMax 4.0.2 runs on the 5090 (OpenCL GPU backend, matches the
      CPU solver to ~6e-6). The fidelity check ran and **did not pass as written**: 800 MHz cells
      pass polarity and control magnitude, 400 MHz cells fail (target below tuning thickness), my
@@ -282,15 +283,19 @@ If T1 + F2 + F3 land, the paper's core claim is made. F4-F6 make it complete and
      bone signature, the opposite of the `bone` class. Details: `docs/notes/15_gprmax_on_5090.md`.
    - 2026-12-03, later the same day: amendment A1 (section 11) turns bone into an eps sweep. The
      gate has to be re-run against the amended criterion (porous point) before milestone 3.
-3. [ ] Controlled synthetic sets generated (void/bone/anti-bone/null), manifests logged.
+3. [x] Controlled synthetic sets generated (void/bone/anti-bone/null), manifests logged. Done as
+   the A1 permittivity sweep: 80 cells x 10 targets, `data/processed/synthetic/a1_full/manifest.csv`.
    - 2026-12-03: 32-model pilot simulated, merged, converted, with manifest and per-B-scan
      timing log. Full set held at the milestone 2 gate on purpose. Sized plan in note 15
      section 5 (about 80 min at pilot geometry, about 10 h for deeper scenes).
-4. [ ] Real-fossil digitized anchor collected + provenance logged.
-5. [ ] Physics baseline implemented (Cbase).
-6. [ ] C0-C2 run on 2 architectures -> H1a, H1b decided.
-7. [ ] C3 adaptation run -> H1c decided.
-8. [ ] C4 real anchor -> H1d decided.
+4. [x] Real-fossil digitized anchor collected + provenance logged (A8: 5 usable crops, log in
+   `papers/sources.md`, calibration in `src/data/a8_crops.json`).
+5. [x] Physics baseline implemented (Cbase, `src/models/run_cbase_sweep.py`).
+6. [ ] C0-C2 run on 2 architectures -> H1a, H1b decided. YOLOv8n done (both box-confounded);
+   the leak check (A9) and the second family (A10) are pending.
+7. [x] C3 adaptation run -> H1c decided: not supported. The DA baseline was dropped (D5).
+8. [x] C4 real anchor -> H1d decided (A8): detection not supported on published radargrams,
+   dense-bone box placement untestable.
 9. [ ] Tables/figures assembled; write-up.
 
 Gate after step 6: if H1a or H1b is refuted, I pivot the paper's story honestly (the data

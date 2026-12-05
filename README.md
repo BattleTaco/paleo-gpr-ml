@@ -6,8 +6,10 @@ fossil-like targets, and if not, characterizing exactly why.
 **Author:** Michael Ramirez (sole author)
 **Status:** active. The controlled transfer study (experiment 03) is done and its
 pre-registered verdict is in: on synthetic data, polarity is not what breaks
-transfer; echo geometry is. Everything below is synthetic; the real-data anchor is
-the open question.
+transfer; echo geometry is. That holds with a real antenna model too. On published
+fossil radargrams the detector doesn't find bone, and no published case has the dense
+bone the study is about, so the real-data question stays open. A leak check on the
+cross-validation folds and a second detector family are running now.
 **License:** MIT
 
 ## The claim being tested
@@ -52,6 +54,14 @@ YOLOv8n detectors under grouped 5-fold cross-validation with 5 seeds.
   what the detector boxes.
 - A control trained on envelope images, which carry no sign at all, shows the same
   residual gap (0.04 to 0.07). What's left is echo geometry, not polarity.
+- It isn't my label boxes. Boxes that run down to the base echo, with the detectors
+  retrained on them, still leave the IoU 0.5 gap at 0.67.
+- It isn't the idealized source. Under 3D models of a GSSI 1.5 GHz-like and a MALA
+  1.2 GHz-like antenna the base echo still beats the top on every dense case, and the
+  detectors still fail to box the top echo alone.
+- It doesn't reach real data yet. On published fossil radargrams (Schettino et al. 2024,
+  Garilli et al. 2023) the void-trained detector scores bone no higher than bare host
+  (3 of 5 pairs), and none of those bones is read as denser than its host.
 
 ![A void-trained detector stepped from void-like to bone-like](results/figures/showcase/r_sweep.gif)
 
