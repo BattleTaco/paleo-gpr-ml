@@ -208,8 +208,12 @@ Catch-up entry. Between March and now the work lived in notes 08 to 17 and in
   untestable on real data. The paper's real-data claim has to be scoped to that (note 15).
 - A9 (2026-12-05): the A2 folds leaked (62/64 test cells had a shifted twin in training). On
   geometry-grouped folds H1a becomes supported (column hit 0.103 [0.058, 0.141]) and H1c hit-only;
-  the sign control at column hit drops to 0.024 with a CI over zero. A9 is now the protocol; A5, A6
-  and occlusion are being rerun on it (note 15).
+  the sign control at column hit drops to 0.024 with a CI over zero. A9 is now the protocol (note 15).
+- A9 downstream (2026-12-05): on A9 folds the envelope arm (A5) keeps the main verdicts, so sign
+  still isn't what the detector uses. With physics labels (A6) the detection-level gap falls to
+  0.042, under the 0.10 bar, so H1a's "supported" depends on the label convention; the IoU 0.5 gap
+  (0.70) and mirror D (0.60) don't. Occlusion keeps its direction (base mask hurts more on 51/64
+  and 50/64 cells, p <= 4e-6).
 - Status: final for the main arms (10,000 resamples, same verdicts as the preview). Physics reader (Cbase) read sign right on 576 of 576 images at 800 MHz, so sign is readable; the detector just does not use it.
 
 ---
