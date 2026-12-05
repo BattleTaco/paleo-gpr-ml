@@ -52,7 +52,7 @@ def extent_90(scat: np.ndarray, q: float = 0.90) -> tuple[int, int]:
     return lo, hi
 
 
-def audit(raw_dir: Path) -> list[dict]:
+def audit(raw_dir: Path, labels: str = "geometry") -> list[dict]:
     rows = list(csv.DictReader((raw_dir / "manifest.csv").open()))
     cells: dict[str, dict[str, dict]] = defaultdict(dict)
     for r in rows:
@@ -74,7 +74,7 @@ def audit(raw_dir: Path) -> list[dict]:
                 continue
             b, _ = read_merged_bscan(p)
             scat = b - null
-            box = bbox_yolo(r, n_samples=b.shape[0], dt_s=dt)
+            box = bbox_yolo(r, n_samples=b.shape[0], dt_s=dt, labels=labels)
             px = box_pixels(box, *b.shape)
             lo, hi = extent_90(scat)
             out.append(
@@ -105,14 +105,31 @@ def plot(rows: list[dict], out_png: Path) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
     for host, color in (("dry_sand", "tab:orange"), ("limestone", "tab:blue")):
         for f, mk in ((800.0, "o"), (400.0, "s")):
-            sel = [r for r in rows if r["host"] == host and r["freq_mhz"] == f and r["target_type"] != "void"]
+            sel = [
+                r
+                for r in rows
+                if r["host"] == host and r["freq_mhz"] == f and r["target_type"] != "void"
+            ]
             if not sel:
                 continue
             x = [r["r"] for r in sel]
-            axes[0].scatter(x, [r["frac_energy_in_box"] for r in sel], c=color, marker=mk, s=18,
-                            alpha=0.7, label=f"{host} {f:.0f} MHz")
-            axes[1].scatter(x, [r["e90_t1_ns"] - r["box_t1_ns"] for r in sel], c=color, marker=mk,
-                            s=18, alpha=0.7)
+            axes[0].scatter(
+                x,
+                [r["frac_energy_in_box"] for r in sel],
+                c=color,
+                marker=mk,
+                s=18,
+                alpha=0.7,
+                label=f"{host} {f:.0f} MHz",
+            )
+            axes[1].scatter(
+                x,
+                [r["e90_t1_ns"] - r["box_t1_ns"] for r in sel],
+                c=color,
+                marker=mk,
+                s=18,
+                alpha=0.7,
+            )
     axes[0].set_ylabel("fraction of scattered energy inside label box")
     axes[1].set_ylabel("late edge of 90% energy minus box bottom (ns)")
     axes[1].axhline(0, color="k", lw=0.6)
@@ -131,8 +148,9 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--raw-dir", type=Path, required=True)
     p.add_argument("--tag", default="a1_full")
+    p.add_argument("--labels", choices=("geometry", "physics"), default="geometry")
     a = p.parse_args()
-    rows = audit(a.raw_dir)
+    rows = audit(a.raw_dir, a.labels)
     if not rows:
         print("no cell has its null merged yet")
         return
@@ -144,10 +162,13 @@ def main() -> None:
     plot(rows, RESULTS_DIR / "figures" / f"label_box_audit_{a.tag}.png")
     by = defaultdict(list)
     for r in rows:
-        by[(r["freq_mhz"], np.sign(r["r"]) if r["target_type"] != "void" else 2)].append(r["frac_energy_in_box"])
+        by[(r["freq_mhz"], np.sign(r["r"]) if r["target_type"] != "void" else 2)].append(
+            r["frac_energy_in_box"]
+        )
     for k, v in sorted(by.items()):
         side = {1.0: "r>0", -1.0: "r<0", 2: "void"}[k[1]]
-        print(f"{k[0]:.0f} MHz {side:5s}: in-box energy median {np.median(v):.3f}, min {min(v):.3f}, n {len(v)}")
+        stats = f"median {np.median(v):.3f}, min {min(v):.3f}, n {len(v)}"
+        print(f"{k[0]:.0f} MHz {side:5s}: in-box energy {stats}")
     print(f"wrote {tab}")
 
 

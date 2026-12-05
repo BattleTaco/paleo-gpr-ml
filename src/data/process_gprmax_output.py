@@ -92,14 +92,24 @@ def _host_velocity_m_per_ns(host_eps: float) -> float:
     return C_M_PER_NS / np.sqrt(host_eps)
 
 
+LABEL_MODES = ("geometry", "physics")
+
+
 def bbox_yolo(
-    row: dict, n_samples: int, dt_s: float
+    row: dict, n_samples: int, dt_s: float, labels: str = "geometry"
 ) -> tuple[int, float, float, float, float] | None:
     """Compute a YOLO box (class, cx, cy, w, h), normalized to [0,1], from a manifest row.
 
     Returns None for the null target (no object). The box is centered on the hyperbola apex
     and opened to about one target-depth of offset on each side.
+
+    *labels*: "geometry" (A3, the default) puts the target base at the host velocity, so every
+    r in a cell gets the same box. "physics" (A6) puts it at the base echo through the target
+    itself, 2 x 2R x sqrt(eps_target) / c after the top echo, checked against every 800 MHz cell
+    (``scripts/check_base_echo_model.py``).
     """
+    if labels not in LABEL_MODES:
+        raise ValueError(f"labels must be one of {LABEL_MODES}, got {labels!r}")
     if row["target_type"] == "null":
         return None
 
@@ -137,7 +147,12 @@ def bbox_yolo(
     # from one period before the top echo's peak down to one and a half periods after the later
     # of (limb at that offset, the target's base at host velocity).
     t_top = twt_ns(top, 0.0) + t0_ns - period_ns
-    t_bottom = max(twt_ns(top, half_off_m), twt_ns(depth + radius, 0.0)) + t0_ns + 1.5 * period_ns
+    if labels == "physics":
+        through = 4.0 * radius * np.sqrt(float(row["eps_target"])) / C_M_PER_NS
+        t_base = twt_ns(top, 0.0) + through
+    else:
+        t_base = twt_ns(depth + radius, 0.0)
+    t_bottom = max(twt_ns(top, half_off_m), t_base) + t0_ns + 1.5 * period_ns
 
     x_left = apex_trace - half_traces
     x_right = apex_trace + half_traces
@@ -214,6 +229,7 @@ def process_manifest(
     out_dir: Path,
     image_size: int = 416,
     representation: str = "signed",
+    labels: str = "geometry",
 ) -> Path:
     """Convert every merged .out referenced by the manifest into an image + YOLO label.
 
@@ -245,7 +261,7 @@ def process_manifest(
         lbl_dir.mkdir(parents=True, exist_ok=True)
 
         pil.save(img_dir / f"{stem}.png")
-        box = bbox_yolo(row, n_samples=bscan.shape[0], dt_s=dt)
+        box = bbox_yolo(row, n_samples=bscan.shape[0], dt_s=dt, labels=labels)
         apex = apex_point(row, n_samples=bscan.shape[0], dt_s=dt)
         label_path = lbl_dir / f"{stem}.txt"
         if box is None:
@@ -291,13 +307,24 @@ def parse_args() -> argparse.Namespace:
         default="signed",
         help="signed amplitude map (default) or sign-free envelope (amendment A5)",
     )
+    p.add_argument(
+        "--labels",
+        choices=LABEL_MODES,
+        default="geometry",
+        help="label box rule: geometry (A3, default) or physics (A6, target-velocity base echo)",
+    )
     return p.parse_args()
 
 
 def main() -> None:
     args = parse_args()
     process_manifest(
-        args.manifest, args.raw_dir, args.out_dir, args.image_size, args.representation
+        args.manifest,
+        args.raw_dir,
+        args.out_dir,
+        args.image_size,
+        args.representation,
+        args.labels,
     )
 
 
