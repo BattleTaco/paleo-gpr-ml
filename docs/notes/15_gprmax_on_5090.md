@@ -1039,6 +1039,40 @@ survives a real antenna instead of a point dipole, and click-prompted SAM for le
 boxes on the real H1d crops. Learned B-scan generators (diffusion, flow matching) stay out of the
 core claims, because they'd put a model between the physics and the detector.
 
+## A6: give the labels the target's velocity, and the cliff is still there (2026-12-04)
+
+**Status: final** (10,000 resamples; summaries `results/tables/transfer_h1_summary_a6.json`
+and `_a6gt.json`, box diagnostic `results/tables/box_placement_void_a6.csv`). Registered in
+experiment_03 (A6) before any physics label existed.
+
+The worry: the A3 label box stops at the host-velocity base, so on a dense target it ends above
+the lens-focused base echo, and maybe the IoU cliff is just my label convention. A6 boxes run to
+1.5 periods past the base echo predicted from the target's own velocity. The label audit gate
+passed (limestone r < 0 in-box energy 0.72 to 0.84, worst cell 0.35 to 0.70). Then I retrained
+void and rm020 on those labels (50 models). 800 MHz, mirror-pair D:
+
+| | A3 labels (main) | old detectors, A6 boxes | retrained on A6 labels |
+|---|---|---|---|
+| IoU 0.5 | 0.71 [0.67, 0.73] | 0.65 [0.60, 0.68] | 0.67 [0.63, 0.70] |
+| IoU 0.3 | 0.34 [0.30, 0.37] | 0.11 [0.08, 0.13] | 0.09 [0.05, 0.12] |
+| column hit | 0.061 [0.042, 0.075] | 0.053 [0.035, 0.067] | 0.017 [0.002, 0.031] |
+| H1a at IoU 0.5 | 0.75 [0.70, 0.78] | 0.68 [0.60, 0.72] | 0.72 [0.66, 0.76] |
+| box top shift, r = -0.3, dry sand / limestone | 0.42 / 0.61 | | 0.36 / 0.47 |
+
+The registered rule reads the retrained arm at IoU 0.5: D is 0.67 with an interval far from
+zero, so **the detector really mislocalizes dense targets**. The cliff is not my label convention.
+
+The other rows say what the labels did explain. At IoU 0.3 the gap mostly closes (0.34 to 0.09,
+under the 0.10 minimum effect), and the column-hit gap shrinks to 0.017. So with physics labels
+the box lands in the right column and overlaps the target's echo span loosely, but a detector
+trained on voids still puts its box on the strongest echo. On a dense target that's the base,
+so the box starts about half a box height below the true top (0.47 in limestone) and still
+fails a tight overlap. That fits A5 and the occlusion test: what limits transfer is where the
+echo energy sits.
+
+The main H1 verdicts don't change (box-confounded, as registered on A3 boxes). A6 goes in the
+paper as the check that rules out the label explanation.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.

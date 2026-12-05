@@ -551,6 +551,11 @@ should rise. If it doesn't, the A6 boxes are wrong and the arm is reported as fa
 **What did not change:** the main H1 verdicts stay as registered (A3 boxes). A6 is reported
 alongside them.
 
+**Result (2026-12-04, note 15).** Label audit gate passed (limestone r < 0 in-box energy 0.72 to
+0.84). Retrained arm, IoU 0.5: mirror D 0.67 [0.63, 0.70], clear of 0 and over 0.10, so the
+registered reading is "the detector really mislocalizes dense targets". Reported alongside: IoU 0.3 D
+0.09 [0.05, 0.12], column hit D 0.017 [0.002, 0.031].
+
 ### A7, 2026-12-04: does the lens survive a real antenna? Registered before any antenna run
 
 **Why.** Every A1 image comes from a 2D model with an ideal line source. The paper's central
