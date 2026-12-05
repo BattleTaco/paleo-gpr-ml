@@ -6,6 +6,7 @@
     (annotator C, Claude Sonnet, writes _groups/blind/annot_sonnet.csv: id,same)
     python -m src.vision.specimen_groups decide --data-dir D   # vote, threshold rule, groups.csv
     python -m src.vision.specimen_groups dedupe --data-dir D   # mark exact copies use = False
+    python -m src.vision.specimen_groups fixed  --data-dir D   # later sets: 0.97, no new vote
 
 A group joins photos with the same institution + catalog number, plus any two kept photos whose
 full-view DINOv2 cosine is at or above the threshold (connected components). The threshold starts
@@ -31,6 +32,7 @@ from src.vision.annotate_consensus import QWEN_ID, QWEN_REV, read_csv, write_csv
 
 DINO_ID, DINO_REV = "facebook/dinov2-large", "47b73ee"
 START, TOO_LOW_MOVE, TOO_HIGH_MOVE = 0.95, 0.97, 0.93
+FIXED_THRESHOLD = 0.97  # what experiment 04 settled on (milestone 3)
 N_SIDE = 30
 SIFT_RATIO, SIFT_MIN_INLIERS = 0.75, 25
 
@@ -235,6 +237,11 @@ def cmd_decide(data: Path) -> None:
               [[r["id"], r["side"], r["cosine"], vote[r["id"]], *[ann[w][r["id"]] for w in ann],
                 r["file_left"], r["file_right"]] for r in key])
 
+    build_groups(data, th)
+
+
+def build_groups(data: Path, th: float) -> None:
+    """Connected components over kept photos: cosine >= th, or same institution + catalog."""
     rows = kept_rows(data)
     x = load_embeddings(data, rows)
     edges = [(a, b) for a, b, _ in all_pairs_at_or_above(x, th)]
@@ -260,6 +267,13 @@ def cmd_decide(data: Path) -> None:
     print(f"  groups spanning two museums: {two_inst}, spanning two classes: {two_cls}")
 
 
+def cmd_fixed(data: Path) -> None:
+    """Groups at the threshold experiment 04 settled on (0.97), no new pair vote. For later
+    datasets from the same museums (experiment 07)."""
+    gdir(data).mkdir(exist_ok=True)
+    build_groups(data, FIXED_THRESHOLD)
+
+
 def cmd_dedupe(data: Path) -> None:
     """Keep one photo per set of byte-identical files (first file name), mark the rest unused."""
     rows = read_csv(gdir(data) / "groups.csv")
@@ -281,12 +295,12 @@ def cmd_dedupe(data: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["pairs", "sift", "qwen", "decide", "dedupe"])
+    ap.add_argument("command", choices=["pairs", "sift", "qwen", "decide", "fixed", "dedupe"])
     ap.add_argument("--data-dir", required=True)
     a = ap.parse_args()
     data = Path(a.data_dir)
     {"pairs": cmd_pairs, "sift": cmd_sift, "qwen": cmd_qwen, "decide": cmd_decide,
-     "dedupe": cmd_dedupe}[a.command](data)
+     "fixed": cmd_fixed, "dedupe": cmd_dedupe}[a.command](data)
 
 
 if __name__ == "__main__":
