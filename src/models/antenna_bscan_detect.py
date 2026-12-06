@@ -67,9 +67,15 @@ def best_in_column(res, col_px: float) -> dict:
 
 
 def main() -> None:
+    import argparse
+
     from PIL import Image
     from ultralytics import YOLO
 
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--cond", default="void", help="detector set under results/transfer_cv")
+    ap.add_argument("--suffix", default="", help="appended to the output table name")
+    a = ap.parse_args()
     cells = [
         c
         for c in cells_from_manifest(A1 / "manifest.csv", hosts=("limestone",), targets=TARGETS)
@@ -90,7 +96,7 @@ def main() -> None:
             Image.fromarray(images[(kind, c.target)]).save(img_dir / f"{kind}__{c.target}.png")
     rows = []
     for w in sorted(
-        (RESULTS_DIR / "transfer_cv" / "void").glob("fold*/seed*/train/weights/best.pt")
+        (RESULTS_DIR / "transfer_cv" / a.cond).glob("fold*/seed*/train/weights/best.pt")
     ):
         det = YOLO(str(w))
         fold, seed = w.parts[-5], w.parts[-4]
@@ -101,7 +107,7 @@ def main() -> None:
                 {"fold": fold, "seed": seed, "source": kind, "target": tt}
                 | best_in_column(res, SIZE / 2)
             )
-    out = RESULTS_DIR / "tables" / "a7_bscan_detect.csv"
+    out = RESULTS_DIR / "tables" / f"a7_bscan_detect{a.suffix}.csv"
     with out.open("w", newline="") as fh:
         wr = csv.DictWriter(fh, fieldnames=list(rows[0]))
         wr.writeheader()

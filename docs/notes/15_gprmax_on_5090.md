@@ -1149,6 +1149,26 @@ So A7 stands as: the lens physics survives a real antenna (P1 to P3, all cases),
 survives it (P5), and the box failure survives it in kind, but the specific "slides to the base"
 form held for one antenna of two (P4).
 
+**Rescored with the A9 detectors (2026-12-06).** A9 moved every downstream number to the
+leak-free folds, and this part still used the A2 detectors, so I rescored the same 8 images
+(`python -m src.models.antenna_bscan_detect --cond void_a9 --suffix _a9`):
+
+| antenna | target | median score | median box centre | centre later than the void's | tall box (over 4 ns) |
+|---|---|---|---|---|---|
+| GSSI-like | void | 0.80 | 4.66 ns | | |
+| GSSI-like | r = -0.2 | 0.65 | 7.21 ns | 21 of 25 | 3 of 25 |
+| GSSI-like | r = -0.3 | 0.71 | 7.95 ns | 23 of 25 | 5 of 25 |
+| MALA-like | void | 0.81 | 5.41 ns | | |
+| MALA-like | r = -0.2 | 0.85 | 4.85 ns | 10 of 25 | 21 of 25 |
+| MALA-like | r = -0.3 | 0.81 | 4.94 ns | 7 of 25 | 21 of 25 |
+
+P5 is still 6 of 6 (nulls 0.09 and 0.45). P4 drops to 2 of 4: the MALA-like r = -0.2 cell, which
+passed on a 14 to 11 split, now has most detectors drawing the tall box, and a tall box starting
+above the top has its centre earlier than the void's. That's the same failure in the other form.
+The check that matters holds: every box on a dense target ends past the midpoint between the top
+and base echoes (earliest box bottom 5.5 ns against a 5.0 ns midpoint with the GSSI-like antenna,
+6.3 against 5.5 with the MALA-like), so no detector boxes the top echo alone.
+
 ## A8: on real fossil radargrams the detector doesn't find bone (2026-12-05)
 
 **Status: final.** Registered in experiment_03 (A8, 4d13096) before any figure was cropped; the
@@ -1291,7 +1311,50 @@ On the A2 folds the envelope arm had H1a hit 0.070 and the A6 arm 0.075; both we
   the echo it was trained to box, the top of a void, and on a dense target that echo still carries
   nothing. Still one seed per fold, still exploratory.
 
-The RT-DETR run (A10) already uses A9 folds and is still training.
+## A10: a second detector family gives the same answer (2026-12-06)
+
+Section 5 promised two architecture families, and until now only YOLOv8n had run. A10 trains
+RT-DETR-l (ultralytics, COCO-pretrained, a transformer detector with about 32M parameters against
+YOLOv8n's 3M) on the A9 folds, `void` and `rm020`, 5 folds x 5 seeds, everything else unchanged.
+Driver `scripts/a10_rtdetr.sh`; I paused it at 30 of 50 models on 2026-12-05 and it resumed from
+there (finished runs are skipped).
+
+| 800 MHz, A9 folds | YOLOv8n | RT-DETR-l |
+|---|---|---|
+| H1a, column hit | 0.103 [0.058, 0.141] | 0.122 [0.069, 0.161] |
+| H1a, IoU 0.5 | 0.76 | 0.80 [0.68, 0.87] |
+| mirror D, column hit | 0.024 [-0.022, 0.061] | 0.017 [-0.003, 0.038] |
+| mirror D, IoU 0.5 | 0.60 | 0.62 [0.52, 0.69] |
+| verdicts H1a / D | supported / box-confounded | supported / box-confounded |
+| box top shift at r = -0.3, limestone / dry sand | 0.57 / 0.38 | 0.63 / 0.34 |
+
+(Summary `results/tables/transfer_h1_summary_a10_geomclust.json`, box diagnostic
+`results/tables/box_placement_void_a10.csv`.)
+
+Against the registered reading: both verdicts match and the box shift has the same sign, so the
+finding is **architecture-agnostic**. A transformer detector with ten times the parameters
+does the same thing: it finds dense targets about as well as YOLO does (column-hit AP 0.81 to 0.89
+at r = -0.2), boxes them half a box height too deep, and shows no sign effect at detection level.
+
+Two things that differ, for the record:
+
+- RT-DETR is noisier on empty ground: 2.98 false positives per null image at confidence 0.25,
+  against 0.25 for YOLOv8n. That's the 300 fixed queries showing; it doesn't touch the H1
+  estimates, which are AP differences on target images.
+- Its predictions are about 40 times larger (300 boxes per image survive the 0.001 floor), so the
+  16-group bootstrap took 1 h 50 min against 2 min for YOLO. Worth knowing before a third family.
+
+A8 on the A9 detectors. The A9 rule says every downstream number moves to the new folds, and
+A8 still used the A2 void detectors, so I reran it with the 25 A9 ones
+(`python -m src.models.a8_real_anchor --cond void_a9 --suffix _a9`,
+`results/tables/a8_real_anchor_a9.csv`). Nothing changes in kind: bone beats host on 2 of 5
+pairs (p = 0.81, was 3 of 5), bone scores 0.004 to 0.09 against 0.89 on the detectors' own
+synthetic voids, P2 still has no author-read dense bone to test, and the P3 reference is still
+split 4 to 4. That's paper figure F5 (`src/visualization/plot_a8_anchor.py`), which shows the
+Schettino crop (CC BY 4.0) and the Garilli pairs as scores only.
+
+All four arms are now in T1 and F2 to F4 (`results/figures/paper/`, built by
+`python -m src.visualization.paper_figures`).
 
 ## Things that bit me (for future-me)
 

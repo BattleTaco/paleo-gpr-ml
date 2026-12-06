@@ -63,7 +63,11 @@ def main() -> None:
     for r in pol:
         for i, k in enumerate(("right", "wrong", "abstain")):
             tot[r["freq_mhz"]][i] += r[k]
-    print(json.dumps({f"{f:.0f} MHz": dict(zip(("right", "wrong", "abstain"), v)) for f, v in tot.items()}))
+    print(
+        json.dumps(
+            {f"{f:.0f} MHz": dict(zip(("right", "wrong", "abstain"), v)) for f, v in tot.items()}
+        )
+    )
 
 
 if __name__ == "__main__":

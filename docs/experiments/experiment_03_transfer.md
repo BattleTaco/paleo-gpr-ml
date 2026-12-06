@@ -631,6 +631,13 @@ supported under the 4-of-4 rule: the GSSI-like antenna slides (24/25 and 23/25 d
 echo), the MALA-like antenna splits (14/25 and 8/25 on the base; the rest draw one tall box from top
 to base). No detector boxes the top echo alone with either antenna.
 
+**Part 2 on A9 detectors (2026-12-06).** Rescored with the 25 A9 void detectors, as the A9 rule
+requires (`results/tables/a7_bscan_detect_a9.csv`). P5 6/6. P4 2/4, still not supported: the
+GSSI-like antenna slides (21/25 and 23/25 detectors put the box centre later than the void's), and
+with the MALA-like antenna 21 of 25 detectors draw one tall box from above the top echo to the
+base on both dense targets, so the median centre lands earlier than the void's. Still no box on
+the top echo alone (every box ends past the top/base midpoint).
+
 ### A8, 2026-12-05: H1d rewritten to test what the controlled study predicts. Registered before any crop is seen
 
 **Why.** H1d as first registered asks whether a polarity-adapted detector beats the void-trained
@@ -718,6 +725,10 @@ indeterminate (the A1 reference sign splits 4 to 4). A first run with mis-placed
 1 of 5 for P1; fixed and rerun, verdicts unchanged. H1d verdict: the controlled findings can't be
 confirmed on published fossil radargrams, and the void-trained detector does not detect bone there.
 
+**A8 on A9 detectors (2026-12-06).** Rerun with the 25 A9 void detectors, as the A9 rule requires:
+P1 bone beats host 2 of 5 (p = 0.81), bone scores 0.004 to 0.09; P2 and P3 as before. H1d verdict
+unchanged (`results/tables/a8_real_anchor_a9.csv`, figure F5).
+
 ### A9, 2026-12-05: folds grouped by geometry, a leak check. Registered before it is run
 
 **Why.** The integrity check before drafting found that A2 folds the scenes, and a scene id
@@ -779,6 +790,13 @@ seeds, the same epochs, image size, augmentation, labels, metrics and 16-group b
 **Pre-registered reading.** The finding is architecture-agnostic if RT-DETR's verdicts for H1a
 and the mirror D match YOLOv8n's on A9 folds (both box-confounded, or both not), and its box top
 shift at r = -0.3 has the same sign. Otherwise it's reported as architecture-dependent.
+
+**A10 result (2026-12-06, note 15).** RT-DETR-l, 50 models, 16-group bootstrap: H1a **supported**
+(column hit 0.122 [0.069, 0.161], IoU 0.5 0.80), mirror D **box-confounded** (IoU 0.5 0.62,
+column hit 0.017 [-0.003, 0.038]), box top shift at r = -0.3 of +0.63 (limestone) and +0.34 (dry
+sand) box heights. Both verdicts match YOLOv8n's on A9 folds and the shift has the same sign:
+the finding is architecture-agnostic. Null false positives per image at 0.25 are higher for
+RT-DETR (2.98 against 0.25).
 
 ### Deviation D5, 2026-12-05: the domain-adaptation baseline (C3c) is dropped
 

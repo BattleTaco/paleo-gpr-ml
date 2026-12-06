@@ -214,6 +214,15 @@ Catch-up entry. Between March and now the work lived in notes 08 to 17 and in
   0.042, under the 0.10 bar, so H1a's "supported" depends on the label convention; the IoU 0.5 gap
   (0.70) and mirror D (0.60) don't. Occlusion keeps its direction (base mask hurts more on 51/64
   and 50/64 cells, p <= 4e-6).
+- A10 (2026-12-06): RT-DETR-l on A9 folds gives the same verdicts as YOLOv8n (H1a supported,
+  column hit 0.122; mirror D box-confounded, column hit 0.017 with a CI over zero) and the same
+  box slide (+0.63 box heights in limestone at r = -0.3). Architecture-agnostic, as registered.
+  Paper T1 and F2 to F4 now carry all four arms (`results/figures/paper/`).
+- A8 rerun on the A9 void detectors (2026-12-06): bone beats host 2/5 (p = 0.81), scores 0.004
+  to 0.09; same reading as before. Paper F5 drawn from it.
+- A7 part 2 rescored on the A9 detectors (2026-12-06): P5 6/6, P4 2/4 (was 3/4). The GSSI-like
+  antenna still slides; with the MALA-like one most detectors now draw a tall top-to-base box. No
+  box on the top echo alone with either antenna.
 - Status: final for the main arms (10,000 resamples, same verdicts as the preview). Physics reader (Cbase) read sign right on 576 of 576 images at 800 MHz, so sign is readable; the detector just does not use it.
 
 ---

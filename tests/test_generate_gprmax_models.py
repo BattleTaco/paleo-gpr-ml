@@ -242,6 +242,9 @@ def test_layout_rejects_duplicates_and_out_of_ground():
     block = {"freqs_mhz": [800], "depths_m": [0.1], "radii_m": [0.05], "x_centers_m": [0.25]}
     with pytest.raises(ValueError):
         layout_cells({"layout": [block, block]})
-    cfg = {**CONFIG, "grid": {"hosts": {"dry_sand": 4.0}, "layout": [{**block, "depths_m": [0.27]}]}}
+    cfg = {
+        **CONFIG,
+        "grid": {"hosts": {"dry_sand": 4.0}, "layout": [{**block, "depths_m": [0.27]}]},
+    }
     with pytest.raises(ValueError):
         build_scenes(cfg)

@@ -10,8 +10,8 @@ does lose dense targets (a 0.10 gap at detection level), but polarity is not wha
 causes it; echo geometry is. That holds with a real antenna model too. On published
 fossil radargrams the detector doesn't find bone, and no published case has the dense
 bone the study is about, so the real-data question stays open. A leak check on the
-cross-validation folds changed two verdicts (below, and note 15), and a second
-detector family is running now.
+cross-validation folds changed two verdicts (below, and note 15). A second detector
+family, the transformer RT-DETR, gives the same verdicts (A10).
 Photo side: pre-registered experiments 04 to 08 run on real museum specimen photos (December 2026).
 **License:** MIT
 
@@ -42,28 +42,34 @@ defensible contribution is characterizing the domain shift.
 
 ![Polarity vs detection transfer, controlled gprMax study](results/figures/showcase/hero.png)
 
-**Update, 2026-12-05:** the folds below leaked near-twin geometries between train and test.
-On leak-free folds the transfer gap (H1a) is **supported** at detection level (0.10), while the
-sign control still shows no sign effect. The numbers in this section are from the original
-folds; the corrected ones are in note 15 (A9).
-
 The claim above, as pre-registered, is **not supported** on the controlled set. I
 simulated 800 gprMax B-scans sweeping the target's reflection coefficient from
 void-like to bone-like (64 geometry cells at 800 MHz, two hosts) and trained 75
-YOLOv8n detectors under grouped 5-fold cross-validation with 5 seeds.
+YOLOv8n detectors under 5-fold cross-validation with 5 seeds. The folds group every
+shifted copy of a geometry together (A9): my first folds leaked near twins between
+train and test, and fixing that changed two verdicts. All numbers here are on the
+leak-free folds.
 
 - Physics reads the sign perfectly: the top echo flips at r = 0, and a plain
   matched-filter reader got the sign right on 576 of 576 images.
-- The void-trained detector's AP at IoU 0.5 collapses on bone-like targets (from 0.98 on
-  voids to 0.24 to 0.29 at r = -0.2). But it still puts its box in the right place:
-  column-hit AP stays at 0.87 to 0.97.
+- The void-trained detector's AP at IoU 0.5 collapses on bone-like targets (from 0.93 at
+  r = +0.3 to 0.19 to 0.28 at r = -0.2). It mostly still puts its box in the right place:
+  column-hit AP stays at 0.81 to 0.93.
+- There is a real transfer gap at detection level: a detector trained on dense targets
+  beats it by 0.10 [0.06, 0.14] at column hit on r = -0.2, just over the 0.10 bar I
+  registered. But the sign control (same reflection strength, opposite sign) differs
+  by only 0.02, with an interval over zero. Polarity isn't what costs the hits.
 - The reason is the target, not the sign. A dense cylinder acts as a lens and
   focuses energy onto its base, so its strongest echo is the base echo, and that is
   what the detector boxes.
-- A control trained on envelope images, which carry no sign at all, shows the same
-  residual gap (0.04 to 0.07). What's left is echo geometry, not polarity.
+- A control trained on envelope images, which carry no sign at all, gets the same
+  verdicts and the same detection gap (0.105). What's left is echo geometry, not polarity.
 - It isn't my label boxes. Boxes that run down to the base echo, with the detectors
-  retrained on them, still leave the IoU 0.5 gap at 0.67.
+  retrained on them, still leave the IoU 0.5 gap at 0.70. With those labels the
+  detection-level gap shrinks to 0.04, under the bar, so the mislocalization is the
+  robust finding and the hit gap partly depends on how boxes are drawn.
+- It isn't YOLO. RT-DETR-l, a transformer detector ten times the size, gets the same
+  verdicts, the same detection gap (0.12) and the same box slide.
 - It isn't the idealized source. Under 3D models of a GSSI 1.5 GHz-like and a MALA
   1.2 GHz-like antenna the base echo still beats the top on every dense case, and the
   detectors still fail to box the top echo alone.
@@ -73,8 +79,8 @@ YOLOv8n detectors under grouped 5-fold cross-validation with 5 seeds.
 
 ![A void-trained detector stepped from void-like to bone-like](results/figures/showcase/r_sweep.gif)
 
-Verdicts used a cell-cluster bootstrap (10,000 draws) and a column-hit check
-registered before training. Full write-up: `docs/notes/15_gprmax_on_5090.md`;
+Verdicts used a bootstrap over the 16 geometry groups (10,000 draws) and a column-hit
+check registered before training. Full write-up: `docs/notes/15_gprmax_on_5090.md`;
 protocol and amendments: `docs/experiments/experiment_03_transfer.md`. Regenerate
 both figures with `python -m src.visualization.showcase`.
 

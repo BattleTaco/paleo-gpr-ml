@@ -33,15 +33,13 @@ from pathlib import Path
 
 import yaml
 
-from src.config import RAW_DATA_DIR, PROCESSED_DATA_DIR
+from src.config import PROCESSED_DATA_DIR, RAW_DATA_DIR
 from src.data.build_splits import (
+    CLASS_DIRS,
     collect_images_by_original_id,
     stratified_id_split,
     verify_no_leakage,
-    CLASS_DIRS,
-    IMG_EXTENSIONS,
 )
-
 
 # YOLO annotation source directories
 ANNOTATION_DIRS = {
@@ -130,8 +128,15 @@ def prepare_detection_data(
                 lbl_path.touch()
                 n_negative += 1
 
-        stats[split_name] = {"positive": n_positive, "negative": n_negative, "total": n_positive + n_negative}
-        print(f"  {split_name}: {n_positive} positive, {n_negative} negative ({n_positive + n_negative} total)")
+        stats[split_name] = {
+            "positive": n_positive,
+            "negative": n_negative,
+            "total": n_positive + n_negative,
+        }
+        print(
+            f"  {split_name}: {n_positive} positive, {n_negative} negative "
+            f"({n_positive + n_negative} total)"
+        )
 
     # Write dataset.yaml for YOLOv8
     dataset_config = {

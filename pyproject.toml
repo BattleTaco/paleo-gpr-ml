@@ -44,6 +44,7 @@ include = ["src*"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+extend-exclude = ["notebooks"]  # exploratory; not held to the src/tests lint bar
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]

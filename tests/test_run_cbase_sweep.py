@@ -13,7 +13,9 @@ def test_stack_finds_apex_even_when_limbs_are_brighter():
     delay = np.sqrt(2) / (freq * 1e6)
     dtr = dt * 1e9
     t0 = (2 * 0.09 / v + delay * 1e9) / dtr  # apex rows
-    rows = hyperbola_rows(np.array([t0]), (np.arange(n_x) - x0) * step, v * dtr, delay * 1e9 / dtr)[0]
+    rows = hyperbola_rows(np.array([t0]), (np.arange(n_x) - x0) * step, v * dtr, delay * 1e9 / dtr)[
+        0
+    ]
     env = np.zeros((n_t, n_x))
     for j, rr in enumerate(rows):
         i = int(round(rr))
