@@ -175,11 +175,17 @@ def a1_expected_sign() -> int:
 
 
 def main() -> None:
+    import argparse
+
     from PIL import Image
     from ultralytics import YOLO
 
     from src.models.antenna_bscan_detect import best_in_column
 
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--cond", default="void", help="detector set under results/transfer_cv")
+    ap.add_argument("--suffix", default="", help="appended to the output table name")
+    a = ap.parse_args()
     spec = json.loads(SPEC.read_text())
     local = ROOT / "data" / "external" / "a8_crops_local"
     local.mkdir(parents=True, exist_ok=True)
@@ -193,7 +199,7 @@ def main() -> None:
             Image.fromarray(images[(crop["id"], kind)]).save(local / f"{crop['id']}__{kind}.png")
         print(f"{crop['id']}: {mask.mean():.1%} of panel pixels filled")
     weights = sorted(
-        (RESULTS_DIR / "transfer_cv" / "void").glob("fold*/seed*/train/weights/best.pt")
+        (RESULTS_DIR / "transfer_cv" / a.cond).glob("fold*/seed*/train/weights/best.pt")
     )
     rows = []
     for w in weights:
@@ -203,7 +209,7 @@ def main() -> None:
             res = det.predict(rgb, imgsz=SIZE, conf=0.001, device="cpu", verbose=False)[0]
             r = best_in_column(res, SIZE / 2)
             rows.append({"model": f"{w.parts[-5]}/{w.parts[-4]}", "crop": cid, "kind": kind} | r)
-    out = RESULTS_DIR / "tables" / "a8_real_anchor.csv"
+    out = RESULTS_DIR / "tables" / f"a8_real_anchor{a.suffix}.csv"
     with out.open("w", newline="") as fh:
         wr = csv.DictWriter(fh, fieldnames=list(rows[0]))
         wr.writeheader()

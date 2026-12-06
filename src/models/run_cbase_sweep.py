@@ -64,7 +64,9 @@ def hyperbola_rows(t0_rows: np.ndarray, dx_m: np.ndarray, v_m_per_row: float, de
     return np.sqrt(tg[:, None] ** 2 + (2.0 * dx_m[None, :] / v_m_per_row) ** 2) + delay_rows
 
 
-def diffraction_stack(env: np.ndarray, dt_s: float, v_m_per_ns: float, step_m: float, delay_s: float):
+def diffraction_stack(
+    env: np.ndarray, dt_s: float, v_m_per_ns: float, step_m: float, delay_s: float
+):
     """Sum of env along every apex hyperbola. Returns the stack (rows of env/DECIMATE, traces)."""
     e = env[::DECIMATE]
     n_t, n_x = e.shape
@@ -98,7 +100,9 @@ def detect(env, dt_s, freq_mhz, v_m_per_ns, step_m, t_min_s):
     n_t, n_x = e.shape
     dtr = dt_s * DECIMATE * 1e9
     xs = np.arange(n_x)
-    rows = hyperbola_rows(np.array([float(ti)]), (xs - xi) * step_m, v_m_per_ns * dtr, delay_s * 1e9 / dtr)[0]
+    rows = hyperbola_rows(
+        np.array([float(ti)]), (xs - xi) * step_m, v_m_per_ns * dtr, delay_s * 1e9 / dtr
+    )[0]
     ri = np.minimum(np.rint(rows).astype(int), n_t - 1)
     along = e[ri, xs]
     keep = along >= REL_EXTENT * along[xi]
@@ -157,10 +161,17 @@ def main() -> None:
             _, cx, cy, w, h = map(float, line.split())
             gt.append([(cx - w / 2) * s, (cy - h / 2) * s, (cx + w / 2) * s, (cy + h / 2) * s])
         base = {
-            "stem": stem, "cell": r["scene_id"], "target_type": r["target_type"],
-            "r": float(r["r_target"]), "host": r["host_name"], "freq_mhz": freq, "gt": gt,
+            "stem": stem,
+            "cell": r["scene_id"],
+            "target_type": r["target_type"],
+            "r": float(r["r_target"]),
+            "host": r["host_name"],
+            "freq_mhz": freq,
+            "gt": gt,
             "gt_pts": [] if (ap := apex_point(r, ns, dt)) is None else [[ap[0] * s, ap[1] * s]],
-            "boxes": [[round(q, 2) for q in box]], "polarity": sign, "apex_col": aj,
+            "boxes": [[round(q, 2) for q in box]],
+            "polarity": sign,
+            "apex_col": aj,
         }
         outs["cbase_blind"].write(json.dumps({**base, "scores": [score]}) + "\n")
         if sign > 0:

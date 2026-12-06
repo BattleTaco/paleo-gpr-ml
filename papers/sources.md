@@ -1,6 +1,6 @@
 # Sources & Reference Library
 
-**Last updated**: 2026-12-03
+**Last updated**: 2026-12-06
 
 This is my master list of every paper and source I'm using for this project. It exists for two reasons:
 
@@ -11,7 +11,8 @@ Everything here is for both my learning and the benefit of the research. When I 
 
 **Where the files live:**
 - `papers/references/`, the 6 core PDFs I curated at the start (each has a reading note).
-- `papers/references/external/`, PDFs I pulled while researching the gap (open-access only; the rest are links).
+- `papers/references/external/`, PDFs I pulled while researching the gap (the rest are links).
+- Licence check (2026-12-06): every PDF in the repo is CC BY or CC BY-NC. Three aren't redistributable and are kept local only (gitignored): Garilli 2023 (Elsevier, all rights reserved) and arXiv 2207.06527 and 2008.08731 (arXiv's non-exclusive licence). They're cited by DOI or arXiv id. The licence for each is noted next to its entry.
 - `papers/reading_notes/`, my detailed notes, one per core paper.
 
 ---
@@ -24,7 +25,7 @@ These are the backbone of the literature review. Reading notes are in `papers/re
 |---|---|---|---|---|
 | 1 | Yu et al., *AI in Paleontology* (review) | `references/AI_in_Paleontology.pdf` | `reading_notes/01_ai_in_paleontology.md` | The big-picture map of where ML is (and isn't) used in paleo. Shows data scarcity is the field's bottleneck. |
 | 2 | Schettino, Ghezzi, Collareta, Pierantoni, Tassi & Di Celma, *Detection of Vertebrate Skeletons by Ground Penetrating Radars: An Example from the Ica Desert Fossil-Lagerstätte*, Remote Sensing 16(20), 3858 (2024), doi:10.3390/rs16203858. (Was mis-cited as "Peredo et al." until 2026-12-03.) | `references/GPR_Vertebrate_Skeleton_Detection_2024.pdf` | `reading_notes/02_gpr_vertebrate_skeleton_detection.md` | Proof that GPR physically detects large vertebrate bones. Forward modeling + polarity triplet analysis, my physics anchor for synthetic targets. The only fossil GPR paper that reports polarity, and it's the *low*-eps (porous bone) case. |
-| 3 | Garilli et al., *Ground Penetrating Radar to detect dinosaur bones within a Cretaceous hard limestone in Sicily*, Cretaceous Research 150, 105582 (2023), doi:10.1016/j.cretres.2023.105582 | `references/GPR_Dinosaur_Bones_Sicily_2023.pdf` | `reading_notes/03_gpr_dinosaur_bones_sicily.md` | **The dinosaur one.** Theropod bones found with 2 GHz GPR + Kirchhoff migration + Hilbert transform. My "this is real for dinosaurs" justification. |
+| 3 | Garilli et al., *Ground Penetrating Radar to detect dinosaur bones within a Cretaceous hard limestone in Sicily*, Cretaceous Research 150, 105582 (2023), doi:10.1016/j.cretres.2023.105582 | `references/GPR_Dinosaur_Bones_Sicily_2023.pdf` (local only, Elsevier) | `reading_notes/03_gpr_dinosaur_bones_sicily.md` | **The dinosaur one.** Theropod bones found with 2 GHz GPR + Kirchhoff migration + Hilbert transform. My "this is real for dinosaurs" justification. |
 | 4 | Kücükdemirci & Sarris, *GPR AI Review* (2022) | `references/GPR_AI_Review_2022.pdf` | `reading_notes/04_gpr_ai_review_2022.md` | How ML is actually applied to GPR (R-CNN, U-Net, ResNet, gprMax synthetic data), but for archaeology/infrastructure, not fossils. Methods menu. |
 | 5 | Yu et al., *Fossil CT Segmentation* (2022) | `references/Fossil_CT_Segmentation_2022.pdf` | `reading_notes/05_fossil_ct_segmentation_2022.md` | DeepLab v3+ for fossil-vs-rock segmentation. Architecture reference + shows the CV-in-paleo side. |
 | 6 | Knutsen & Konovalov, *Fossil CT Acceleration* (2024) | `references/Fossil_CT_Acceleration_2024.pdf` | `reading_notes/06_fossil_ct_acceleration_2024.md` | UNet + EfficientNet-V2-XL, 0.96 Dice from only 18 slices. Lessons on training under extreme data scarcity (my situation too). |
@@ -65,10 +66,10 @@ Pulled while confirming the gap is still open. PDFs marked saved are in `papers/
 
 ### DL + GPR methods I can borrow (infrastructure/threats, transferable techniques)
 
-- **A Deep Learning-Based GPR Forward Solver for Predicting B-Scans**, arXiv 2207.06527. *Saved:* `external/GPR_DL_Forward_Solver_arxiv_2207.06527.pdf`
+- **A Deep Learning-Based GPR Forward Solver for Predicting B-Scans**, arXiv 2207.06527. *Saved locally (arXiv non-exclusive licence, not in the repo):* `external/GPR_DL_Forward_Solver_arxiv_2207.06527.pdf`
   Bimodal encoder-decoder that predicts B-scans of buried objects in heterogeneous soil. Directly relevant to fast synthetic-data generation as an alternative/complement to gprMax.
 
-- **GPR Subsurface Object Detection & Reconstruction (DepthNet)**, arXiv 2008.08731. *Saved:* `external/GPR_DepthNet_arxiv_2008.08731.pdf`
+- **GPR Subsurface Object Detection & Reconstruction (DepthNet)**, arXiv 2008.08731. *Saved locally (arXiv non-exclusive licence, not in the repo):* `external/GPR_DepthNet_arxiv_2008.08731.pdf`
   Detects B-scan hyperbolas, denoises, predicts dielectric to get depth. Good architecture reference for the detection side.
 
 - **Automatic Road Subsurface Distress Recognition via DL Cross-Verification**, arXiv 2507.11081. *Saved:* `external/GPR_Road_Subsurface_DL_arxiv_2507.11081.pdf`
@@ -103,7 +104,7 @@ Found while pressure-testing the hypothesis (2026-06-10). These establish that m
 ### Real-fossil GPR figures to digitize (H1d test anchor, TODO)
 
 Per the plan, build a small *real* fossil-GPR test set by digitizing B-scan figures from these (cite + seek permission; log crops + provenance here as I extract them):
-- Garilli et al. 2023 (theropod, Sicily), `references/GPR_Dinosaur_Bones_Sicily_2023.pdf`
+- Garilli et al. 2023 (theropod, Sicily), `references/GPR_Dinosaur_Bones_Sicily_2023.pdf` (local only)
 - Schettino et al. 2024 (whale skeleton, Peru), `references/GPR_Vertebrate_Skeleton_Detection_2024.pdf`
 - Bargiano fossil-GPR FDTD paper (Italy), link in the gap-validation section above.
 
