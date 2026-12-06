@@ -53,6 +53,8 @@ result.
 - `28_species_matched_probe_results.md` experiment 11: inside one species the museum is named
   as well as inside the genus (K 0.96 and 1.00), so it isn't the species mix; 13 of 14 cells are
   FMNH against YPM
+- `29_locality_matched_probe_results.md` experiment 12: same species from one state; the guard
+  failed (7 cells against 8, county infeasible), so not decided, but K is 1.00 and 1.01
 
 The 2026-12-03 literature sweep on picking, polarity, gprMax fidelity, sim-to-real and bone
 permittivity (report, five topic notes, tagged reference list) lives in
