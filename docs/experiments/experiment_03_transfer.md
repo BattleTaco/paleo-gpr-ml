@@ -830,3 +830,27 @@ goes away with base-echo labels. At IoU 0.5 recall is near zero for the void-tra
 those differences (0.85 to 1.00) mostly measure the box slide. The 0.10 bar was set for AP, so I treat
 these as a reading, not verdicts. H1c recovery on recall is 0.75 at column hit with an interval over
 zero [-0.13, 0.89].
+
+### P1, 2026-12-06: small-cluster check on the bootstrap. Post hoc, logged before it is run
+
+With 16 geometry groups, a percentile cluster bootstrap can under-cover: the interval is built from
+resamples of only 16 units, and a reviewer can fairly ask whether a verdict rests on that. This is a
+post hoc robustness check, added after every registered verdict was in. **It cannot change any
+registered verdict.** The verdicts stay as A4 and A9 define them; this only says whether a reading
+would look different under other small-sample tools.
+
+For each A9 arm in T1 (YOLOv8n main, envelope A5, base-echo labels A6, RT-DETR-l A10), H1a and mirror
+D at IoU 0.5 and at column hit, AP, 800 MHz, the same selections as `analyze_transfer`:
+
+1. Leave one group out: the point estimate with each of the 16 groups dropped in turn; report the
+   minimum and maximum.
+2. A group-level sign-flip test against 0. Within each group, swap which side of the difference its
+   images count toward (the two detectors for H1a, the +|r| and -|r| targets for D). All 2^16 = 65,536
+   flips, two-sided p. Under the null that the two sides are exchangeable within a group, this is
+   exact and needs no large-sample argument.
+3. BCa intervals (bias from the 10,000 bootstrap draws, acceleration from the leave-one-out values)
+   next to the percentile ones.
+
+A reading "changes" if the sign-flip p is above 0.05 where the percentile interval excluded 0 (or the
+reverse), if BCa moves an interval across 0 or across the 0.10 bar, or if dropping one group takes
+the point across 0.10. Result: `results/figures/paper/s_small_cluster_check.md`, note 15.
