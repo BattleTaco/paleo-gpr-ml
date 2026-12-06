@@ -1,6 +1,6 @@
 # Sources & Reference Library
 
-**Last updated**: 2026-06-10
+**Last updated**: 2026-12-03
 
 This is my master list of every paper and source I'm using for this project. It exists for two reasons:
 
@@ -23,8 +23,8 @@ These are the backbone of the literature review. Reading notes are in `papers/re
 | # | Paper | PDF | Note | Why it matters to me |
 |---|---|---|---|---|
 | 1 | Yu et al., *AI in Paleontology* (review) | `references/AI_in_Paleontology.pdf` | `reading_notes/01_ai_in_paleontology.md` | The big-picture map of where ML is (and isn't) used in paleo. Shows data scarcity is the field's bottleneck. |
-| 2 | Peredo et al., *GPR Vertebrate Skeleton Detection* (2024) | `references/GPR_Vertebrate_Skeleton_Detection_2024.pdf` | `reading_notes/02_gpr_vertebrate_skeleton_detection.md` | Proof that GPR physically detects large vertebrate bones. Forward modeling + polarity triplet analysis, my physics anchor for synthetic targets. |
-| 3 | Catanzariti et al., *GPR Dinosaur Bones, Sicily* (2023) | `references/GPR_Dinosaur_Bones_Sicily_2023.pdf` | `reading_notes/03_gpr_dinosaur_bones_sicily.md` | **The dinosaur one.** Theropod bones found with 2 GHz GPR + Kirchhoff migration + Hilbert transform. My "this is real for dinosaurs" justification. |
+| 2 | Schettino, Ghezzi, Collareta, Pierantoni, Tassi & Di Celma, *Detection of Vertebrate Skeletons by Ground Penetrating Radars: An Example from the Ica Desert Fossil-Lagerstätte*, Remote Sensing 16(20), 3858 (2024), doi:10.3390/rs16203858. (Was mis-cited as "Peredo et al." until 2026-12-03.) | `references/GPR_Vertebrate_Skeleton_Detection_2024.pdf` | `reading_notes/02_gpr_vertebrate_skeleton_detection.md` | Proof that GPR physically detects large vertebrate bones. Forward modeling + polarity triplet analysis, my physics anchor for synthetic targets. The only fossil GPR paper that reports polarity, and it's the *low*-eps (porous bone) case. |
+| 3 | Garilli et al., *Ground Penetrating Radar to detect dinosaur bones within a Cretaceous hard limestone in Sicily*, Cretaceous Research 150, 105582 (2023), doi:10.1016/j.cretres.2023.105582 | `references/GPR_Dinosaur_Bones_Sicily_2023.pdf` | `reading_notes/03_gpr_dinosaur_bones_sicily.md` | **The dinosaur one.** Theropod bones found with 2 GHz GPR + Kirchhoff migration + Hilbert transform. My "this is real for dinosaurs" justification. |
 | 4 | Kücükdemirci & Sarris, *GPR AI Review* (2022) | `references/GPR_AI_Review_2022.pdf` | `reading_notes/04_gpr_ai_review_2022.md` | How ML is actually applied to GPR (R-CNN, U-Net, ResNet, gprMax synthetic data), but for archaeology/infrastructure, not fossils. Methods menu. |
 | 5 | Yu et al., *Fossil CT Segmentation* (2022) | `references/Fossil_CT_Segmentation_2022.pdf` | `reading_notes/05_fossil_ct_segmentation_2022.md` | DeepLab v3+ for fossil-vs-rock segmentation. Architecture reference + shows the CV-in-paleo side. |
 | 6 | Knutsen & Konovalov, *Fossil CT Acceleration* (2024) | `references/Fossil_CT_Acceleration_2024.pdf` | `reading_notes/06_fossil_ct_acceleration_2024.md` | UNet + EfficientNet-V2-XL, 0.96 Dice from only 18 slices. Lessons on training under extreme data scarcity (my situation too). |
@@ -37,7 +37,7 @@ Pulled while confirming the gap is still open. PDFs marked saved are in `papers/
 
 ### Confirms the gap (most important)
 
-- **GPR Detection of Fossil Structures in Conductive Media, FDTD + Attributes (Bargiano, Italy)**, MDPI Geosciences 2021. *Link only.*
+- **GPR Detection of Fossil Structures in Conductive Media, FDTD + Attributes (Bargiano, Italy)**, MDPI Geosciences 2021. *Link only.* Probably Ercoli, Bizzarri, Baldanza, Bertinelli, Mercantili & Pauselli (2021), Geosciences 11, 386 (authors not yet checked against the paper).
   https://www.mdpi.com/2076-3263/11/9/386
   Does GPR fossil detection with **FDTD modeling + attribute analysis, NOT machine learning**, and literally says GPR fossil prospecting is *"currently poorly exploited in paleontology."* This is my single best citation that the gap is real. Also a model for how to set up FDTD/gprMax for fossil-like targets.
 
@@ -55,11 +55,11 @@ Pulled while confirming the gap is still open. PDFs marked saved are in `papers/
 
 ### Dinosaur / fossil GPR precedent (physics-based, no ML)
 
-- **Use of GPR in Detecting Fossilized Dinosaur Bones (Texas sauropod quarry)**, ResearchGate. *Link only.*
+- **Use of GPR in Detecting Fossilized Dinosaur Bones (Texas sauropod quarry)**, ResearchGate. *Link only.* Likely Main & Hammon (2003), Cretaceous Research 24(3), 335-345, doi:10.1016/S0195-6671(03)00047-8 (unverified). Bones were excavated, but GPR couldn't tell bone from carbonate concretions.
   https://www.researchgate.net/publication/252789955_Use_of_ground_penetrating_radar_in_detecting_fossilized_dinosaur_bones
   Sauropod bones located + excavated with GPR in Cretaceous Texas. More dinosaur precedent for the intro.
 
-- **GPR Detection of Sirenian Fossil Bones under a Sunflower Field, Tuscany**, ScienceDirect. *Link only.*
+- **GPR Detection of Sirenian Fossil Bones under a Sunflower Field, Tuscany**, ScienceDirect. *Link only.* Tinelli, Ribolini, Bianucci, Bini & Landini (2012), Comptes Rendus Palevol 11, 445-454, doi:10.1016/j.crpv.2012.04.002 (verified). 200 MHz, confirmed by excavation, about 12 cm/ns (eps ~6.2). A strong real-data anchor for H1d, figures worth digitizing.
   https://www.sciencedirect.com/science/article/pii/S1631068312000796
   Another real fossil-GPR success (sea cow). Breadth for "GPR finds fossils, manually."
 
@@ -103,9 +103,49 @@ Found while pressure-testing the hypothesis (2026-06-10). These establish that m
 ### Real-fossil GPR figures to digitize (H1d test anchor, TODO)
 
 Per the plan, build a small *real* fossil-GPR test set by digitizing B-scan figures from these (cite + seek permission; log crops + provenance here as I extract them):
-- Catanzariti et al. 2023 (theropod, Sicily), `references/GPR_Dinosaur_Bones_Sicily_2023.pdf`
-- Peredo et al. 2024 (whale skeleton, Peru), `references/GPR_Vertebrate_Skeleton_Detection_2024.pdf`
+- Garilli et al. 2023 (theropod, Sicily), `references/GPR_Dinosaur_Bones_Sicily_2023.pdf`
+- Schettino et al. 2024 (whale skeleton, Peru), `references/GPR_Vertebrate_Skeleton_Detection_2024.pdf`
 - Bargiano fossil-GPR FDTD paper (Italy), link in the gap-validation section above.
+
+---
+
+## Research sweep on readout, fidelity and transfer (2026-12-03)
+
+Five parallel literature searches after the gprMax fidelity check, written up in
+`docs/research/gpr_readout_and_transfer/report.md` (the full reference table, every entry tagged
+Verified / Partially verified / Needs verification, is at the end of that report; the five topic
+notes sit next to it). Anything tagged "Needs verification" there gets checked against its DOI
+before I cite it in the paper. The ones I'm leaning on, all verified unless marked:
+
+**Picking and velocity**
+- Wunderlich, Wilken et al. (2022), Hyperbola detection with RetinaNet and comparison of hyperbola fitting methods, Remote Sensing 14(15), 3665, doi:10.3390/rs14153665 (author list partly verified). Onset picks bias velocity; a consistent later phase doesn't. My most likely explanation for the +10-17%.
+- Ristic, Petrovacki & Govedarica (2009), Computers & Geosciences 35(8), 1620-1630, doi:10.1016/j.cageo.2009.01.003. Joint velocity + radius fitting.
+- Dou, Wei, Magee & Cohn (2017), Real-time hyperbola recognition and fitting in GPR data, IEEE TGRS 55(1), 51-62, doi:10.1109/TGRS.2016.2592679 (pages unverified). C3 clustering + orthogonal fit.
+- Delf, Giannopoulos, Bingham & Curtis (2021), A sliced-3D approach to FDTD modeling, Geophysics 86(6), H43-H52, doi:10.1190/geo2020-0222.1. 2D vs 3D: travel times are fine, wavelet phase shifts by pi/4.
+
+**Polarity and thin beds**
+- Zeng & Backus (2005), Interpretive advantages of 90-degree-phase wavelets, Parts 1 and 2, Geophysics 70(3), C7-C15 and C17-C24, doi:10.1190/1.1925740 and 10.1190/1.1925741. Thin layers read as a 90-degree rotated wavelet, which is my 400 MHz void reference problem.
+- Puryear & Castagna (2008), Layer-thickness determination using spectral inversion, Geophysics 73(2), R37-R48, doi:10.1190/1.2838274. Sign of the top reflection below tuning.
+- Deparis & Garambois (2009), Geophysics 74(1), J1-J12, doi:10.1190/1.3008545. Thin-bed GPR phase/amplitude vs offset.
+- Jazayeri, Kazemi & Kruse (2019), Sparse blind deconvolution of GPR data, IEEE TGRS 57(6), 3703-3712, doi:10.1109/TGRS.2018.2886741.
+- Bradford & Deeds (2006), GPR thin-bed offset-dependent reflectivity, Geophysics 71(3), doi:10.1190/1.2194524 (pages unverified).
+
+**gprMax fidelity**
+- Warren, Giannopoulos & Giannakis (2016), gprMax, Computer Physics Communications 209, 163-170, doi:10.1016/j.cpc.2016.08.020 (DOI from memory, check).
+- Giannakis, Giannopoulos & Warren (2016), A realistic FDTD numerical modeling framework of GPR for landmine detection, IEEE JSTARS 9(1), 37-51, doi:10.1109/JSTARS.2015.2468597.
+- gprMax docs, analytical comparisons, and the v4.0.0-4.0.2 release notes (v4 is not bit-for-bit v3; 4.0.2 fixed a boundary bug). https://docs.gprmax.org and https://github.com/gprMax/gprMax/releases
+
+**Sim-to-real**
+- Kang et al. (2025), Shape-aware topological representation for pipeline hyperbola detection, IEEE Sensors J., doi:10.1109/JSEN.2025.3642308, arXiv:2506.06311. gprMax-only YOLO got mAP@0.5 = 0.031 on a field site, 0.59-0.64 after fine-tuning on ~125 real images.
+- Wang & Sun (2026), FFDT sim-to-real transfer for far-field GPR, arXiv:2610.19265 (preprint).
+- Zhou et al. (2022), arXiv:2210.11833. gprMax targets pasted into real empty backgrounds.
+- Sun, Cheng & Fan (2022), Learning to remove clutter in real-world GPR images, IEEE TGRS, doi:10.1109/TGRS.2022.3176029. Comes with the CLT-GPR clutter set.
+
+**Bone and host permittivity**
+- Schneider (2017), GPR imaging of prehistoric animal bone-beds, PhD dissertation, University of Kansas. The only bone permittivity data at GPR frequencies I found: modern bone 7.7-10.6.
+- Shannon & Rossman (1992), Phys. Chem. Minerals 19(3), 157-165, doi:10.1007/BF00202103. Apatite 8.3-10.5 (1 MHz).
+- Martinez & Byrnes (2001), KGS Bulletin 247. Gypsum 6.5 at 750 MHz, and other rock values.
+- Meaney et al. (2012), Int. J. Biomed. Imaging 2012, 649612, doi:10.1155/2012/649612. Bone eps vs mineralization.
 
 ## How I add to this list
 
@@ -115,3 +155,22 @@ When I read or find something new:
 3. If it changes the gap or the plan, update `docs/notes/05_research_contribution.md` and `docs/reference/literature_matrix.md`.
 
 Keep it honest, note what a source actually shows, and where it stops short of what I'm trying to do.
+
+
+## A8 crop log (real-fossil anchor, H1d)
+
+Logged 2026-12-05 before any detector or Cbase saw a crop. Calibration and exclusions:
+`src/data/a8_crops.json`. Side labels are the source authors' own readings.
+
+| crop | source and figure | freq | processing | bone (authors' mark) | side | host crop | polarity ref |
+|---|---|---|---|---|---|---|---|
+| S10_T1 | Schettino et al. 2024, Fig 10, profile x = 3 m | 400 MHz | regained, grey, no colour bar | vertebral column at y = 6.75 m (trace T1), top about 7.2 ns | r > 0 | y = 11.81 m | direct wave |
+| G5_LID10002 | Garilli et al. 2023, Fig 5 | 2 GHz | bandpass, background removal, gain | x = 2.0 m, apex 0.19 m | unread | x = 0.19 m | none |
+| G5_TID10017 | Garilli et al. 2023, Fig 5 | 2 GHz | same | x = 0.31 m, apex 0.19 m | unread | x = 1.11 m | none |
+| G5_LID10012 | Garilli et al. 2023, Fig 5 | 2 GHz | same | x = 0.72 m, apex 0.28 m | unread | x = 0.16 m | none |
+| G5_LID10001 | Garilli et al. 2023, Fig 5 | 2 GHz | same | x = 2.68 m, apex 0.23 m | unread | x = 3.39 m | none |
+
+Schettino figures are CC BY 4.0 (doi:10.3390/rs16203858) and committed under
+`papers/figures/schettino2024/` with this attribution. Garilli et al. 2023 (doi:10.1016/j.cretres.2023.105582)
+is Elsevier, all rights reserved: its figure images and crops stay in the gitignored
+`data/external/garilli2023_local/`, and only derived numbers are committed.

@@ -7,8 +7,8 @@ Structured comparison of papers relevant to GPR-based fossil prospecting with ML
 | Paper | Year | Domain | Data Type | Task | Best Model | Key Metric | Training Data Size | Synthetic Data? | Relevance |
 |---|---|---|---|---|---|---|---|---|---|
 | Yu et al. - AI in Paleontology | 2024 | Paleo+AI | Mixed | Review | N/A | N/A | N/A | N/A | HIGH |
-| Peredo et al. - Vertebrate Skeleton GPR | 2024 | GPR+Paleo | 400 MHz B-scans | Detection | Physics (trace analysis) | Qualitative | N/A | Forward modeled | VERY HIGH |
-| Catanzariti et al. - Dinosaur GPR Sicily | 2023 | GPR+Paleo | 2 GHz B-scans | Detection | Signal processing (Kirchhoff migration) | Qualitative | N/A | No | VERY HIGH |
+| Schettino et al. - Vertebrate Skeleton GPR | 2024 | GPR+Paleo | 400 MHz B-scans | Detection | Physics (trace analysis) | Qualitative | N/A | Forward modeled | VERY HIGH |
+| Garilli et al. - Dinosaur GPR Sicily | 2023 | GPR+Paleo | 2 GHz B-scans | Detection | Signal processing (Kirchhoff migration) | Qualitative | N/A | No | VERY HIGH |
 | Kücükdemirci & Sarris - GPR AI Review | 2022 | GPR+Archaeology | B-scans + C-scans | Review | Various (R-CNN, U-Net, ResNet) | Up to 94% acc | ~1000 real + synthetic | Yes (gprMax) | HIGH |
 | Yu et al. - Fossil CT Segmentation | 2022 | Paleo+CV | Micro-CT slices | Segmentation | DeepLab v3+ (MobileNet v1) | 0.894 Dice | 7986 slices | No | MODERATE-HIGH |
 | Knutsen & Konovalov - Fossil CT Acceleration | 2024 | Paleo+CV | Synchrotron micro-CT | Segmentation | UNet (EfficientNet-V2-XL) | 0.96 Dice | 18 slices (!) | No | MODERATE |
@@ -18,16 +18,16 @@ Structured comparison of papers relevant to GPR-based fossil prospecting with ML
 | Method | Used By | My Applicability |
 |---|---|---|
 | gprMax synthetic data | Green et al. (via GPR AI Review), multiple B-scan studies | Core to my synthetic data pipeline |
-| Forward modeling (Ricker wavelet) | Peredo et al. (Vertebrate Skeleton GPR) | Validate synthetic signatures |
-| Kirchhoff migration | Catanzariti et al. (Dinosaur Sicily) | Preprocessing option for detection |
-| Hilbert transform / instantaneous amplitude | Catanzariti et al. (Dinosaur Sicily) | Already implemented in my features |
+| Forward modeling (Ricker wavelet) | Schettino et al. (Vertebrate Skeleton GPR) | Validate synthetic signatures |
+| Kirchhoff migration | Garilli et al. (Dinosaur Sicily) | Preprocessing option for detection |
+| Hilbert transform / instantaneous amplitude | Garilli et al. (Dinosaur Sicily) | Already implemented in my features |
 | U-Net segmentation | Yu et al. (CT), Knutsen (CT), Kücükdemirci (GPR C-scans) | Candidate for GPR anomaly segmentation |
 | DeepLab v3+ | Yu et al. (CT) | Candidate architecture |
 | Faster R-CNN | Verdonck, Pham et al. (via GPR AI Review) | Compare with YOLO for detection |
 | ResNet152 transfer learning | Green et al. (via GPR AI Review) | My ResNet18 already works; deeper may help for harder tasks |
 | Iterative annotation (human-in-the-loop) | Knutsen & Konovalov (CT) | Practical for scaling GPR annotations |
 | Test-time augmentation | Knutsen & Konovalov (CT) | Free performance boost at inference |
-| Polarity triplet analysis | Peredo et al. (Vertebrate Skeleton GPR) | Physics constraint for synthetic data |
+| Polarity triplet analysis | Schettino et al. (Vertebrate Skeleton GPR) | Physics constraint for synthetic data |
 
 ## Gap Analysis: What Nobody Has Done
 
@@ -42,7 +42,7 @@ Structured comparison of papers relevant to GPR-based fossil prospecting with ML
 ## What This Means for My Project
 
 The literature says:
-- GPR can physically detect buried fossils (Peredo, Catanzariti). The physics works.
+- GPR can physically detect buried fossils (Schettino, Garilli). The physics works.
 - ML can detect objects in GPR B-scans (Green, Verdonck, Pham). The method works.
 - Nobody has combined these two things. The intersection is empty.
 

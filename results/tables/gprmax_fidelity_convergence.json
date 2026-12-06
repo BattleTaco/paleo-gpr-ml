@@ -1,0 +1,175 @@
+{
+  "0.002": {
+    "porous_e2p5": {
+      "sequence": "+ - +",
+      "spike_times_ns": [
+        7.42,
+        8.18,
+        8.92
+      ],
+      "peak": 58.2134211063385
+    },
+    "porous_e2p5_mn": {
+      "sequence": "+ - +",
+      "spike_times_ns": [
+        7.26,
+        7.99,
+        8.78
+      ],
+      "peak": 222.68656474351883
+    },
+    "bone_e9": {
+      "sequence": "- + -",
+      "spike_times_ns": [
+        7.55,
+        8.37,
+        9.22
+      ],
+      "peak": 95.91262114048004
+    },
+    "bone_e9_mn": {
+      "sequence": "- + -",
+      "spike_times_ns": [
+        8.26,
+        9.09,
+        9.89
+      ],
+      "peak": 216.72194427251816
+    },
+    "bone_e15": {
+      "sequence": "- + -",
+      "spike_times_ns": [
+        7.6,
+        8.54,
+        9.48
+      ],
+      "peak": 152.5555056333542
+    },
+    "bone_e15_mn": {
+      "sequence": "- - + -",
+      "spike_times_ns": [
+        7.47,
+        8.56,
+        9.34,
+        10.18
+      ],
+      "peak": 185.40728828310966
+    }
+  },
+  "0.001": {
+    "porous_e2p5": {
+      "sequence": "+ - +",
+      "spike_times_ns": [
+        7.42,
+        8.17,
+        8.91
+      ],
+      "peak": 58.23058903217316
+    },
+    "porous_e2p5_mn": {
+      "sequence": "+ - +",
+      "spike_times_ns": [
+        7.25,
+        7.98,
+        8.78
+      ],
+      "peak": 222.7350156903267
+    },
+    "bone_e9": {
+      "sequence": "- + -",
+      "spike_times_ns": [
+        7.55,
+        8.37,
+        9.22
+      ],
+      "peak": 95.96665585041046
+    },
+    "bone_e9_mn": {
+      "sequence": "- + -",
+      "spike_times_ns": [
+        8.26,
+        9.08,
+        9.89
+      ],
+      "peak": 216.9959381222725
+    },
+    "bone_e15": {
+      "sequence": "- + -",
+      "spike_times_ns": [
+        7.6,
+        8.53,
+        9.48
+      ],
+      "peak": 152.6710307598114
+    },
+    "bone_e15_mn": {
+      "sequence": "- - + -",
+      "spike_times_ns": [
+        7.47,
+        8.55,
+        9.34,
+        10.18
+      ],
+      "peak": 185.70292979478836
+    }
+  },
+  "0.0005": {
+    "porous_e2p5": {
+      "sequence": "+ - +",
+      "spike_times_ns": [
+        7.42,
+        8.17,
+        8.91
+      ],
+      "peak": 58.23281979560852
+    },
+    "porous_e2p5_mn": {
+      "sequence": "+ - +",
+      "spike_times_ns": [
+        7.25,
+        7.99,
+        8.78
+      ],
+      "peak": 222.73551750183105
+    },
+    "bone_e9": {
+      "sequence": "- + -",
+      "spike_times_ns": [
+        7.55,
+        8.37,
+        9.22
+      ],
+      "peak": 95.97542190551758
+    },
+    "bone_e9_mn": {
+      "sequence": "- + -",
+      "spike_times_ns": [
+        8.26,
+        9.08,
+        9.89
+      ],
+      "peak": 217.05423486232758
+    },
+    "bone_e15": {
+      "sequence": "- + -",
+      "spike_times_ns": [
+        7.6,
+        8.53,
+        9.48
+      ],
+      "peak": 152.6947773694992
+    },
+    "bone_e15_mn": {
+      "sequence": "- - + -",
+      "spike_times_ns": [
+        7.47,
+        8.55,
+        9.34,
+        10.18
+      ],
+      "peak": 185.76871067285538
+    }
+  },
+  "max_peak_change_vs_finest": 0.0019455504020921,
+  "sequences_stable": true
+}

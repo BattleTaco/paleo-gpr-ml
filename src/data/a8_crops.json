@@ -1,0 +1,176 @@
+{
+ "_doc": "A8 crop calibration, read off labelled pixel grids before any detector saw a crop. Pixel coordinates are in the full-resolution embedded figure image. dist_px_per_m and dist0 map a column to distance: d = dist0_m + (x - dist0_px) / dist_px_per_m. Time: Schettino panels give TWT directly (t = (y - t0_px) / time_px_per_ns); Garilli panels give depth, converted with the authors' own velocity, t = 2 z / v. Bone column and bone top come from the authors' marks (Schettino: yellow trace line and the arrow-marked bone event; Garilli: the cyan crosshair and the reported apex depth). Host crops: the 0.38 m window farthest from the bone column inside the same panel. Label boxes are found automatically (white rectangles); a hand-read set had a y offset error and was dropped (note 15).",
+ "window_m": 0.38,
+ "window_ns": 12.0,
+ "crops": [
+  {
+   "id": "S10_T1",
+   "source": "schettino2024",
+   "figure": "papers/figures/schettino2024/fig10.png",
+   "committed": true,
+   "panel_px": [
+    1378,
+    1357,
+    2572,
+    1935
+   ],
+   "dist0_px": 154,
+   "dist0_m": 0.0,
+   "dist_px_per_m": 202.1,
+   "axis": "time",
+   "t0_px": 1357,
+   "time_px_per_ns": 11.56,
+   "bone_m": 6.75,
+   "bone_top_ns": 7.2,
+   "host_m": 11.77,
+   "freq_mhz": 400,
+   "side": "r>0",
+   "processing": "regained profile (filename PR-04A-400_018), grey scale with no colour bar, direct wave kept",
+   "polarity_ref": "direct wave at 0 to 3 ns",
+   "what": "vertebral column (V) at trace T1, profile x = 3 m along y",
+   "has_label_boxes": false
+  },
+  {
+   "id": "G5_LID10002",
+   "source": "garilli2023",
+   "figure": "data/external/garilli2023_local/p6.png",
+   "committed": false,
+   "panel_px": [
+    190,
+    72,
+    1145,
+    750
+   ],
+   "dist0_px": 205,
+   "dist0_m": 0.0,
+   "dist_px_per_m": 291.7,
+   "axis": "depth",
+   "z0_px": 85,
+   "depth_px_per_m": 1485,
+   "v_m_per_ns": 0.1037,
+   "bone_m": 2.0,
+   "bone_top_z_m": 0.19,
+   "host_m": 0.19,
+   "freq_mhz": 2000,
+   "side": "unread",
+   "processing": "bandpass, move start time, background removal, smoothed gain; signed grey colour bar",
+   "polarity_ref": "none (background removed)",
+   "what": "hyperbola LID002, area A4 (bone)",
+   "has_label_boxes": true
+  },
+  {
+   "id": "G5_TID10017",
+   "source": "garilli2023",
+   "figure": "data/external/garilli2023_local/p6.png",
+   "committed": false,
+   "panel_px": [
+    1737,
+    72,
+    2135,
+    765
+   ],
+   "dist0_px": 1755,
+   "dist0_m": 0.0,
+   "dist_px_per_m": 293.0,
+   "axis": "depth",
+   "z0_px": 77,
+   "depth_px_per_m": 1515,
+   "v_m_per_ns": 0.1037,
+   "bone_m": 0.31,
+   "bone_top_z_m": 0.19,
+   "host_m": 1.11,
+   "freq_mhz": 2000,
+   "side": "unread",
+   "processing": "as LID10002",
+   "polarity_ref": "none (background removed)",
+   "what": "hyperbola TID017, area A4 (bone)",
+   "has_label_boxes": true
+  },
+  {
+   "id": "G5_LID10012",
+   "source": "garilli2023",
+   "figure": "data/external/garilli2023_local/p6.png",
+   "committed": false,
+   "panel_px": [
+    200,
+    855,
+    655,
+    1620
+   ],
+   "dist0_px": 210,
+   "dist0_m": 0.0,
+   "dist_px_per_m": 305.0,
+   "axis": "depth",
+   "z0_px": 857,
+   "depth_px_per_m": 1516,
+   "v_m_per_ns": 0.0977,
+   "bone_m": 0.72,
+   "bone_top_z_m": 0.28,
+   "host_m": 0.16,
+   "freq_mhz": 2000,
+   "side": "unread",
+   "processing": "as LID10002",
+   "polarity_ref": "none (background removed)",
+   "what": "hyperbola TID012/LID012, area A1 (bone)",
+   "has_label_boxes": true
+  },
+  {
+   "id": "G5_LID10001",
+   "source": "garilli2023",
+   "figure": "data/external/garilli2023_local/p6.png",
+   "committed": false,
+   "panel_px": [
+    1715,
+    840,
+    2170,
+    1620
+   ],
+   "dist0_px": 1715,
+   "dist0_m": 2.0,
+   "dist_px_per_m": 288.0,
+   "axis": "depth",
+   "z0_px": 795,
+   "depth_px_per_m": 1523,
+   "v_m_per_ns": 0.1037,
+   "bone_m": 2.68,
+   "bone_top_z_m": 0.23,
+   "host_m": 3.39,
+   "freq_mhz": 2000,
+   "side": "unread",
+   "processing": "as LID10002",
+   "polarity_ref": "none (background removed)",
+   "what": "hyperbola LID001, area A5 (bone)",
+   "has_label_boxes": true
+  }
+ ],
+ "excluded": [
+  {
+   "id": "S10_T2",
+   "why": "white arrowheads (Ox, v) inside the bone window"
+  },
+  {
+   "id": "S11_T1",
+   "why": "white arrowheads (Cranium, Fe-Ox) inside the bone window"
+  },
+  {
+   "id": "S11_T2",
+   "why": "white arrowheads (Supraorbital Process, Fe-Ox) inside the bone window"
+  },
+  {
+   "id": "S12_T1",
+   "why": "white arrowheads (Rostrum/Mandible, Fe-Ox) inside the bone window"
+  },
+  {
+   "id": "S12_T2",
+   "why": "white arrowheads and text (Detached Cervical Vertebra, Fe-Ox) inside the bone window"
+  },
+  {
+   "id": "G6, G7",
+   "why": "migrated and Hilbert figures: excluded from the detector by the A8 registration"
+  },
+  {
+   "id": "G4 B to G",
+   "why": "bone areas painted over with opaque cyan polygons"
+  }
+ ]
+}

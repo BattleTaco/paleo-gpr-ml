@@ -79,6 +79,6 @@ The utility result is consistent with the model doing "whole-image texture class
 
 ## Connection to literature
 
-The Vertebrate Skeleton Detection paper (Peredo et al.) found that bone signatures appear at specific depth ranges determined by the burial depth and permittivity contrast. If my model's attention depth profile matches the known anomaly depth distribution in my dataset, that's consistent with the model learning real physics.
+The Vertebrate Skeleton Detection paper (Schettino et al.) found that bone signatures appear at specific depth ranges determined by the burial depth and permittivity contrast. If my model's attention depth profile matches the known anomaly depth distribution in my dataset, that's consistent with the model learning real physics.
 
 The GPR AI Review (Kücükdemirci & Sarris) noted that most GPR ML studies don't validate *what* the model learns. This Grad-CAM analysis puts me ahead of most published work in terms of interpretability.

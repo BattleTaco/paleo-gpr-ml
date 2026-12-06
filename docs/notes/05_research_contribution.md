@@ -14,7 +14,7 @@ public benchmark). The defensible contribution is the mechanistic transfer study
 
 After reading the literature, the picture is clear. Three things exist independently:
 
-1. **GPR can detect buried fossils.** Demonstrated by Peredo et al. (whale skeleton, Peru) and Catanzariti et al. (theropod bones, Sicily). Both used physics-based interpretation, not ML.
+1. **GPR can detect buried fossils.** Demonstrated by Schettino et al. (whale skeleton, Peru) and Garilli et al. (theropod bones, Sicily). Both used physics-based interpretation, not ML.
 
 2. **ML can detect objects in GPR B-scans.** Demonstrated by multiple groups for infrastructure (pipes, cavities, graves). Uses CNN-based detection (YOLO, R-CNN) with synthetic and real training data.
 
@@ -64,7 +64,7 @@ To make the contribution credible, I need:
 **Title concept**: "Toward ML-Based Fossil Prospecting: Detecting Subsurface Anomalies in GPR Radargrams with Synthetic Training Data"
 
 **Story**:
-- GPR is physically capable of detecting buried fossils (cite Peredo, Catanzariti)
+- GPR is physically capable of detecting buried fossils (cite Schettino, Garilli)
 - ML detection of GPR anomalies is established for infrastructure (cite Green, Kücükdemirci, others)
 - I bridge these by training on infrastructure data, generating synthetic fossil-like targets, and testing transfer
 - Results: [baseline detection performance, Grad-CAM analysis, synthetic data quality, transfer results]

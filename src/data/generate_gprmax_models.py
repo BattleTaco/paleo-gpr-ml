@@ -17,6 +17,15 @@ docs/) is to hold geometry, depth, host, and clutter constant and vary only the 
 dielectric. That is what makes H1b (polarity is the cause) a causal claim rather than a
 correlation. anti_bone is the key control: same |reflection coefficient| as bone, opposite sign.
 
+Amendment A1 sweep mode
+-----------------------
+If the config has ``target.sweep_r`` (a list of signed reflection coefficients), the four fixed
+types are replaced by a sweep defined *relative to each host*: every cell gets ``void`` plus one
+target per r, with eps_t = eps_h ((1 - r) / (1 + r))^2. r = 0 is written as ``null``; the rest are
+named ``rp020`` (r = +0.20), ``rm020`` (r = -0.20) and so on. Fixed absolute eps values meant
+different things in different hosts (eps 9 is a strong reflector in sand but almost a null in
+limestone at 8.4), so A1 sets the points by r. See experiment_03 sections 1 and 3.2.
+
 Run
 ---
     python -m src.data.generate_gprmax_models --config configs/synthetic_controlled.yaml
@@ -59,13 +68,37 @@ def matched_low_eps_target(host_eps: float, high_eps_target: float) -> float:
     return sa**2
 
 
+def eps_for_reflection(host_eps: float, r: float) -> float:
+    """Target permittivity that gives signed normal-incidence reflection *r* from *host_eps*.
+
+    Inverse of ``reflection_coefficient(host, target)``: r > 0 is a target below the host
+    (void-like polarity), r < 0 above it (inverted polarity).
+
+        r = (sh - st) / (sh + st)   ->   eps_t = eps_h ((1 - r) / (1 + r))^2
+    """
+    if not -1.0 < r < 1.0:
+        raise ValueError(f"r must be in (-1, 1), got {r}")
+    return host_eps * ((1.0 - r) / (1.0 + r)) ** 2
+
+
+def sweep_label(r: float) -> str:
+    """Target-type name for a sweep point: 0 -> 'null', +0.2 -> 'rp020', -0.05 -> 'rm005'."""
+    hundredths = round(abs(r) * 100)
+    if hundredths == 0:
+        return "null"
+    if abs(abs(r) * 100 - hundredths) > 1e-6:
+        raise ValueError(f"sweep r must be a multiple of 0.01, got {r}")
+    return f"r{'p' if r > 0 else 'm'}{hundredths:03d}"
+
+
 @dataclass(frozen=True)
 class Scene:
-    """One controlled scene cell. The four target types share everything but eps_target."""
+    """One controlled scene cell. All target types of a cell share everything but the target."""
 
     scene_id: str
     target_type: str
     eps_target: float
+    r_target: float  # signed normal-incidence reflection, host -> target
     host_name: str
     host_eps: float
     depth_m: float
@@ -86,22 +119,42 @@ def _resolve_eps(target_type: str, host_eps: float, bone_eps: float, void_eps: f
     raise ValueError(f"Unknown target type: {target_type}")
 
 
+def target_set(config: dict, host_eps: float) -> list[tuple[str, float]]:
+    """(target_type, eps_target) pairs for one host: A1 sweep if configured, else the 4 types."""
+    t = config["target"]
+    sweep = t.get("sweep_r")
+    if sweep is None:
+        return [
+            (tt, _resolve_eps(tt, host_eps, t["bone_eps"], t["void_eps"])) for tt in TARGET_TYPES
+        ]
+    labels = [sweep_label(float(r)) for r in sweep]
+    if len(set(labels)) != len(labels):
+        raise ValueError(f"duplicate sweep_r values: {sweep}")
+    out = [("void", float(t["void_eps"]))]
+    out += [(lab, eps_for_reflection(host_eps, float(r))) for lab, r in zip(labels, sweep)]
+    return out
+
+
 def build_scenes(config: dict) -> list[Scene]:
-    """Expand the config grid into paired Scene objects (4 target types per cell)."""
+    """Expand the config grid into paired Scene objects (all target types per cell)."""
     g = config["grid"]
     t = config["target"]
+    if "layout" in g:
+        return _build_layout_scenes(config)
     scenes: list[Scene] = []
     for host_name, host_eps in g["hosts"].items():
+        targets = target_set(config, float(host_eps))
         for depth in g["depths_m"]:
             for freq in g["freqs_mhz"]:
                 cell = f"{host_name}_d{int(depth * 100):03d}_f{int(freq):04d}"
-                for target_type in TARGET_TYPES:
-                    eps = _resolve_eps(target_type, host_eps, t["bone_eps"], t["void_eps"])
+                for target_type, eps in targets:
+                    eps = round(eps, 4)
                     scenes.append(
                         Scene(
                             scene_id=cell,
                             target_type=target_type,
-                            eps_target=round(eps, 4),
+                            eps_target=eps,
+                            r_target=round(reflection_coefficient(float(host_eps), eps), 4),
                             host_name=host_name,
                             host_eps=float(host_eps),
                             depth_m=float(depth),
@@ -110,6 +163,63 @@ def build_scenes(config: dict) -> list[Scene]:
                             x_center_m=float(g["x_center_m"]),
                         )
                     )
+    return scenes
+
+
+def layout_cells(grid: dict) -> list[dict]:
+    """Geometry cells from ``grid.layout``: each block is a full product of its lists.
+
+    A block is ``{freqs_mhz, depths_m, radii_m, x_centers_m}``. Cells are unique across blocks.
+    """
+    cells, seen = [], set()
+    for block in grid["layout"]:
+        for freq in block["freqs_mhz"]:
+            for depth in block["depths_m"]:
+                for radius in block["radii_m"]:
+                    for x in block["x_centers_m"]:
+                        key = (float(freq), float(depth), float(radius), float(x))
+                        if key in seen:
+                            raise ValueError(f"duplicate layout cell {key}")
+                        seen.add(key)
+                        cells.append(dict(zip(("freq", "depth", "radius", "x"), key)))
+    return cells
+
+
+def layout_cell_id(host: str, cell: dict) -> str:
+    """'dry_sand_d013_r040_x23_f0800': depth cm, radius mm, x cm, frequency MHz."""
+    return (
+        f"{host}_d{round(cell['depth'] * 100):03d}_r{round(cell['radius'] * 1000):03d}"
+        f"_x{round(cell['x'] * 100):02d}_f{round(cell['freq']):04d}"
+    )
+
+
+def _build_layout_scenes(config: dict) -> list[Scene]:
+    g = config["grid"]
+    cells = layout_cells(g)
+    ground = float(config["domain"]["ground_depth_m"])
+    scenes: list[Scene] = []
+    for host_name, host_eps in g["hosts"].items():
+        targets = target_set(config, float(host_eps))
+        for c in cells:
+            if c["depth"] - c["radius"] <= 0 or c["depth"] + c["radius"] >= ground - 0.03:
+                raise ValueError(f"cell {c} puts the target outside the ground (with PML margin)")
+            cid = layout_cell_id(host_name, c)
+            for target_type, eps in targets:
+                eps = round(eps, 4)
+                scenes.append(
+                    Scene(
+                        scene_id=cid,
+                        target_type=target_type,
+                        eps_target=eps,
+                        r_target=round(reflection_coefficient(float(host_eps), eps), 4),
+                        host_name=host_name,
+                        host_eps=float(host_eps),
+                        depth_m=c["depth"],
+                        radius_m=c["radius"],
+                        freq_mhz=c["freq"],
+                        x_center_m=c["x"],
+                    )
+                )
     return scenes
 
 

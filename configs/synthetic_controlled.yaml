@@ -5,8 +5,8 @@
 # scene geometry, depth, host medium, and target geometry constant across target types, and
 # vary only the target dielectric. That is what lets us read the result causally.
 #
-# For every (host, depth, freq, x_center) cell we emit the same scene four times, once per
-# target type, sharing a scene_id so they pair exactly:
+# Pilot mode (no target.sweep_r): for every (host, depth, freq, x_center) cell we emit the same
+# scene four times, once per target type, sharing a scene_id so they pair exactly:
 #   void      eps = 1            (air-filled, low eps, positive top polarity, matches real cavities)
 #   bone      eps = bone_eps     (fossil-like, high eps, negative top polarity)
 #   anti_bone eps computed        (low eps, |reflection| matched to bone, positive polarity, H1b control)
@@ -28,7 +28,12 @@ antenna:
   time_window_ns: 12.0   # record length
 
 target:
-  bone_eps: 9.0          # mid of Peredo's 7-12 range
+  # Amendment A1 (experiment_03 s1, s3.2): the target is a sweep of the signed reflection r
+  # relative to each host, eps_t = eps_h ((1 - r) / (1 + r))^2. Each cell gets void plus one
+  # model per r (r = 0 is written as "null"). Named points: porous bone r = +0.20, null r = 0,
+  # mineralized bone r = -0.20. Delete sweep_r to get the old pilot's 4 fixed types back.
+  sweep_r: [0.30, 0.20, 0.10, 0.05, 0.0, -0.05, -0.10, -0.20, -0.30]
+  bone_eps: 9.0          # pilot only (used when sweep_r is absent): mid of Schettino's 7-12 range
   void_eps: 1.0
   radius_m: 0.05         # 10 cm diameter idealized cross-section (cylinder)
   host_sigma_s_m: 0.005  # mild ground loss; same for all target types
@@ -37,7 +42,10 @@ target:
 grid:
   hosts:                 # name: relative permittivity
     dry_sand: 4.0
-    limestone: 6.0
+    limestone: 8.4       # Garilli et al. 2023 p.9 velocities 9.77-11.20 cm/ns -> eps 9.4-7.2;
+                         # 8.4 = their most-reported v (10.37 cm/ns). No eps in the paper. If
+                         # their hyperbola fits read high like mine (note 15), true eps is higher.
+                         # Was 6.0 (12.2 cm/ns, faster than any velocity they report).
   depths_m: [0.10, 0.20]
   freqs_mhz: [400, 800]
   x_center_m: 0.25       # target horizontal position (centered)

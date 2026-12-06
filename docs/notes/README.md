@@ -21,8 +21,12 @@ result.
 - `13_specimen_photo_setup.md` the env and foundation models (SAM 2, DINOv2) for the specimen photo track.
 - `14_gbif_pilot_pipeline.md` the GBIF fossil photo pilot: downloader, photo-type filter, box-prompted SAM 2,
   the AI-consensus audits, specimen groups, and the two failed mask gates.
+- `15_gprmax_on_5090.md` gprMax 4 on the 5090 (OpenCL GPU), the first simulated B-scans, and a fidelity
+  check that did not pass. Also where I found that Schettino's triplet is a low-eps bone signature.
 - `16_museum_shortcut_results.md` experiment 04 results: museum identity is strongly decodable from
   frozen fossil photo embeddings, and class accuracy drops about 0.3 on an unseen museum.
+- `17_amplitude_offset.md` why the Schettino FDTD peaks ran 1.19 to 1.31 times the 1D prediction
+  (slab width against the Fresnel zone), and what that means for the mirror pairs.
 - `18_edge_blanking_results.md` experiment 05 results: the museum style fills the outer band of the
   photo, but blanking it doesn't help on an unseen museum, and the museum stays readable from the middle.
 - `19_museum_erasure_results.md` experiment 06 results: erasing the linear museum-within-class
@@ -33,6 +37,10 @@ result.
   gate (the zero-shot ensemble is the weak link), so S1 to S5 weren't decided
 - `22_setup_attributes_rerun_results.md` experiment 08b: with Pixtral as the second annotator only
   views passes the gate; the two VLMs fail in different places and fill is a definition problem
+
+The 2026-12-03 literature sweep on picking, polarity, gprMax fidelity, sim-to-real and bone
+permittivity (report, five topic notes, tagged reference list) lives in
+`../research/gpr_readout_and_transfer/`.
 
 The experiment specs these notes refer to live in `../experiments/`. The active to-do list is
 `../planning/next_steps_todo.md`. The runnable notebook for the synthetic step is

@@ -24,14 +24,16 @@ Output: synthetic A-scans (traces) that can be assembled into B-scans.
 
 ## Physical parameters from the literature
 
-From Peredo et al. (2024) - Vertebrate Skeleton GPR:
+From Schettino et al. (2024) - Vertebrate Skeleton GPR:
 - Mineralized bone permittivity: ~7-12 (depends on mineralization degree)
 - Dry sand/sediment permittivity: ~3-5
 - Wet sediment permittivity: ~10-25
 - The contrast ratio matters more than absolute values
 
-From Catanzariti et al. (2023) - Dinosaur Bones Sicily:
-- Limestone matrix permittivity: ~4-8
+From Garilli et al. (2023) - Dinosaur Bones Sicily:
+- Limestone matrix permittivity: the paper gives no eps. Its hyperbola-fit velocities (9.77 to
+  11.20 cm/ns) imply eps of about 7.2 to 9.4. (Correction 2026-12-03: this line used to say ~4-8
+  and credit this paper. That range is generic and has no source in my notes.)
 - The 2 GHz frequency resolves features at centimeter scale
 - Bone in limestone produces clear diffraction hyperbolas
 
@@ -76,7 +78,7 @@ General GPR material properties:
 
 ### Source parameters
 
-- **Frequency**: 400 MHz (matches Peredo) and 800 MHz (common survey frequency)
+- **Frequency**: 400 MHz (matches Schettino) and 800 MHz (common survey frequency)
 - **Waveform**: Ricker wavelet (standard in gprMax)
 - **Antenna spacing**: 0.025-0.05 m trace interval
 - **Time window**: adjusted per depth of interest
@@ -105,7 +107,7 @@ This is modest but matches what others have done. Green et al. used ~1000 images
 Before using synthetic data for training:
 
 1. **Visual plausibility**: Do the synthetic B-scans look like real GPR data? Compare side by side.
-2. **Polarity triplet**: Verify that bone targets produce the positive-negative-positive pattern described by Peredo.
+2. **Polarity triplet**: Verify that bone targets produce the positive-negative-positive pattern described by Schettino.
 3. **Hyperbola shape**: Compare synthetic hyperbolas from bone with real hyperbolas from utilities. They should be geometrically similar (scaled by velocity).
 4. **Noise level**: Add realistic noise to synthetic data. Real GPR has system noise, ground clutter, and interference.
 5. **Amplitude consistency**: Normalize synthetic and real data to the same scale.

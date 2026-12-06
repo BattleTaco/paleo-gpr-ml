@@ -4,9 +4,15 @@ Testing whether subsurface anomaly detectors transfer from voids and utilities t
 fossil-like targets, and if not, characterizing exactly why.
 
 **Author:** Michael Ramirez (sole author)
-**Status:** active. Radar side: physics validated, controlled synthetic benchmark built,
-physics baseline and learned detectors evaluated, all synthetic so far. Photo side: four
-pre-registered experiments run on real museum specimen photos (December 2026).
+**Status:** active. Radar side: the controlled transfer study (experiment 03) has its
+pre-registered verdicts on leak-free folds (A9, 2026-12-05): a void-trained detector
+does lose dense targets (a 0.10 gap at detection level), but polarity is not what
+causes it; echo geometry is. That holds with a real antenna model too. On published
+fossil radargrams the detector doesn't find bone, and no published case has the dense
+bone the study is about, so the real-data question stays open. A leak check on the
+cross-validation folds changed two verdicts (below, and note 15), and a second
+detector family is running now.
+Photo side: pre-registered experiments 04 to 08 run on real museum specimen photos (December 2026).
 **License:** MIT
 
 ## The claim being tested
@@ -31,6 +37,46 @@ and "first to do X" dies the moment a reviewer finds one paper I missed. The
 defensible contribution is characterizing the domain shift.
 
 ## Results so far
+
+### Headline: the detector finds the bone, then boxes the wrong echo
+
+![Polarity vs detection transfer, controlled gprMax study](results/figures/showcase/hero.png)
+
+**Update, 2026-12-05:** the folds below leaked near-twin geometries between train and test.
+On leak-free folds the transfer gap (H1a) is **supported** at detection level (0.10), while the
+sign control still shows no sign effect. The numbers in this section are from the original
+folds; the corrected ones are in note 15 (A9).
+
+The claim above, as pre-registered, is **not supported** on the controlled set. I
+simulated 800 gprMax B-scans sweeping the target's reflection coefficient from
+void-like to bone-like (64 geometry cells at 800 MHz, two hosts) and trained 75
+YOLOv8n detectors under grouped 5-fold cross-validation with 5 seeds.
+
+- Physics reads the sign perfectly: the top echo flips at r = 0, and a plain
+  matched-filter reader got the sign right on 576 of 576 images.
+- The void-trained detector's AP at IoU 0.5 collapses on bone-like targets (from 0.98 on
+  voids to 0.24 to 0.29 at r = -0.2). But it still puts its box in the right place:
+  column-hit AP stays at 0.87 to 0.97.
+- The reason is the target, not the sign. A dense cylinder acts as a lens and
+  focuses energy onto its base, so its strongest echo is the base echo, and that is
+  what the detector boxes.
+- A control trained on envelope images, which carry no sign at all, shows the same
+  residual gap (0.04 to 0.07). What's left is echo geometry, not polarity.
+- It isn't my label boxes. Boxes that run down to the base echo, with the detectors
+  retrained on them, still leave the IoU 0.5 gap at 0.67.
+- It isn't the idealized source. Under 3D models of a GSSI 1.5 GHz-like and a MALA
+  1.2 GHz-like antenna the base echo still beats the top on every dense case, and the
+  detectors still fail to box the top echo alone.
+- It doesn't reach real data yet. On published fossil radargrams (Schettino et al. 2024,
+  Garilli et al. 2023) the void-trained detector scores bone no higher than bare host
+  (3 of 5 pairs), and none of those bones is read as denser than its host.
+
+![A void-trained detector stepped from void-like to bone-like](results/figures/showcase/r_sweep.gif)
+
+Verdicts used a cell-cluster bootstrap (10,000 draws) and a column-hit check
+registered before training. Full write-up: `docs/notes/15_gprmax_on_5090.md`;
+protocol and amendments: `docs/experiments/experiment_03_transfer.md`. Regenerate
+both figures with `python -m src.visualization.showcase`.
 
 ### Physics baseline, zero learned parameters
 
@@ -140,5 +186,5 @@ gprMax scene generation is the expensive step and is driven by
 
 The infrastructure dataset is the published Morocco utilities/voids/intact set
 (2,239 images, Bestagini / El Mahdaoui et al., *Data in Brief*). Bone permittivity
-range follows Peredo et al. Full literature matrix in
+range follows Schettino et al. Full literature matrix in
 `docs/reference/literature_matrix.md`.
