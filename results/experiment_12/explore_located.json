@@ -1,0 +1,190 @@
+{
+  "level": "state",
+  "explore": "located",
+  "dinov2": {
+    "n_loc_cells": 7,
+    "L0": false,
+    "n_species": 7,
+    "n_genera": 7,
+    "P1n_loc": 0.9182745825602969,
+    "P1n_sp": 0.9111225371875719,
+    "K_loc": 1.0078497074551593,
+    "ci": [
+      0.9429169828965474,
+      1.062053055000526
+    ],
+    "verdict": "not decided",
+    "per_cell": [
+      {
+        "cell": "Atrypa nitida @ united states of america|indiana",
+        "museums": [
+          "FMNH",
+          "YPM"
+        ],
+        "n_loc": 12,
+        "n_sp": 35,
+        "P1n_loc": 1.0,
+        "P1n_sp": 0.9411764705882351
+      },
+      {
+        "cell": "Dalmanella testudinaria @ united states of america|ohio",
+        "museums": [
+          "FMNH",
+          "YPM"
+        ],
+        "n_loc": 30,
+        "n_sp": 47,
+        "P1n_loc": 1.0,
+        "P1n_sp": 0.9571428571428573
+      },
+      {
+        "cell": "Flexicalymene meeki @ united states of america|ohio",
+        "museums": [
+          "FMNH",
+          "YPM"
+        ],
+        "n_loc": 16,
+        "n_sp": 21,
+        "P1n_loc": 0.875,
+        "P1n_sp": 0.8890909090909092
+      },
+      {
+        "cell": "Meristina maria @ united states of america|indiana",
+        "museums": [
+          "FMNH",
+          "YPM"
+        ],
+        "n_loc": 19,
+        "n_sp": 45,
+        "P1n_loc": 1.0,
+        "P1n_sp": 0.9047619047619047
+      },
+      {
+        "cell": "Orthis plicatella @ united states of america|ohio",
+        "museums": [
+          "FMNH",
+          "YPM"
+        ],
+        "n_loc": 39,
+        "n_sp": 44,
+        "P1n_loc": 0.875,
+        "P1n_sp": 0.9166666666666665
+      },
+      {
+        "cell": "Orthis subquadrata @ united states of america|ohio",
+        "museums": [
+          "FMNH",
+          "YPM"
+        ],
+        "n_loc": 18,
+        "n_sp": 36,
+        "P1n_loc": 0.7636363636363637,
+        "P1n_sp": 0.9056856187290971
+      },
+      {
+        "cell": "Pentamerus oblongus @ united states of america|new york",
+        "museums": [
+          "FMNH",
+          "YPM"
+        ],
+        "n_loc": 12,
+        "n_sp": 44,
+        "P1n_loc": 0.9142857142857141,
+        "P1n_sp": 0.8633333333333333
+      }
+    ]
+  },
+  "siglip2": {
+    "n_loc_cells": 7,
+    "L0": false,
+    "n_species": 7,
+    "n_genera": 7,
+    "P1n_loc": 1.0,
+    "P1n_sp": 0.989010989010989,
+    "K_loc": 1.011111111111111,
+    "ci": [
+      1.0,
+      1.0340909090909092
+    ],
+    "verdict": "not decided",
+    "per_cell": [
+      {
+        "cell": "Atrypa nitida @ united states of america|indiana",
+        "museums": [
+          "FMNH",
+          "YPM"
+        ],
+        "n_loc": 12,
+        "n_sp": 35,
+        "P1n_loc": 1.0,
+        "P1n_sp": 1.0
+      },
+      {
+        "cell": "Dalmanella testudinaria @ united states of america|ohio",
+        "museums": [
+          "FMNH",
+          "YPM"
+        ],
+        "n_loc": 30,
+        "n_sp": 47,
+        "P1n_loc": 1.0,
+        "P1n_sp": 1.0
+      },
+      {
+        "cell": "Flexicalymene meeki @ united states of america|ohio",
+        "museums": [
+          "FMNH",
+          "YPM"
+        ],
+        "n_loc": 16,
+        "n_sp": 21,
+        "P1n_loc": 1.0,
+        "P1n_sp": 1.0
+      },
+      {
+        "cell": "Meristina maria @ united states of america|indiana",
+        "museums": [
+          "FMNH",
+          "YPM"
+        ],
+        "n_loc": 19,
+        "n_sp": 45,
+        "P1n_loc": 1.0,
+        "P1n_sp": 1.0
+      },
+      {
+        "cell": "Orthis plicatella @ united states of america|ohio",
+        "museums": [
+          "FMNH",
+          "YPM"
+        ],
+        "n_loc": 39,
+        "n_sp": 44,
+        "P1n_loc": 1.0,
+        "P1n_sp": 1.0
+      },
+      {
+        "cell": "Orthis subquadrata @ united states of america|ohio",
+        "museums": [
+          "FMNH",
+          "YPM"
+        ],
+        "n_loc": 18,
+        "n_sp": 36,
+        "P1n_loc": 1.0,
+        "P1n_sp": 0.9230769230769229
+      },
+      {
+        "cell": "Pentamerus oblongus @ united states of america|new york",
+        "museums": [
+          "FMNH",
+          "YPM"
+        ],
+        "n_loc": 12,
+        "n_sp": 44,
+        "P1n_loc": 1.0,
+        "P1n_sp": 1.0
+      }
+    ]
+  }
+}

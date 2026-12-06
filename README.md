@@ -126,12 +126,24 @@ and 95% bootstrap CIs over specimen groups. Each experiment was pre-registered i
 | 05, edge blanking | Is the museum style mostly in the photo border (rulers, labels, color charts)? | The border carries it, but blanking it does not help transfer. The museum is still readable from the middle 70% |
 | 06, museum erasure | Does erasing the museum directions from the embedding (LEACE, written in NumPy) help? | No. Slightly worse on DINOv2 than erasing random directions, no change on SigLIP 2 |
 | 07, genus matched | Is it just that museums hold different fossils? | No. Comparing museums on the same genus (47 genera), the museum is still easy to tell apart |
+| 10, cutout | Is it the background? | Partly. The background alone keeps all of the museum signal, and the fossil cut out on white still keeps 83 to 86% of it |
+| 10b, 10c, outline | What in the cutout? | Gross shape, largely elongation. Smoothing the outline keeps 93 to 96%, and a box-free segmenter measures the same elongation |
+| 11, species matched | Is it which species a museum holds? | No. Inside one species the museum is named as well as inside its genus (96 to 100%) |
+| 12, locality matched | Is it where the fossils were collected? | Not decided: 7 cells against a guard of 8. The numbers (100 and 101%) point the same way |
+
+Experiments 08, 08b, 09 and 09b failed their annotator or mask gates and are reported as
+such in notes 21 to 24.
+
+![Share of the museum signal each control keeps](results/figures/museum_photo_summary.png)
 
 What I can claim: frozen embeddings of museum fossil photos carry strong museum identity,
 and a classifier trained on them loses about 0.3 balanced accuracy on a museum it hasn't
-seen. What I can't claim yet is why. The cutout test that would separate background from
-content failed its mask quality gate twice, so it never ran. Full write-ups are notes 16,
-18, 19, and 20 in `docs/notes/`.
+seen. The museum is readable from the setup alone and from the fossil alone; in the fossil,
+much of it is gross shape. It isn't which genera or species a museum holds. What I can't
+claim is why the fossils differ in shape between museums: preparation, completeness and
+which pieces get photographed are all still open. Experiments 11 and 12 are almost all
+FMNH against YPM. Full write-ups are notes 16 to 29 in `docs/notes/`, and a draft of the
+paper section is `docs/paper/museum_photos_section.md`.
 
 ## Controlled synthetic benchmark
 
