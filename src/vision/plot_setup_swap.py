@@ -1,4 +1,4 @@
-"""Figures for experiments 08, 08b, 09 and 09b (setup labels and background swap).
+"""Figures for experiments 08 to 12 (setup labels, background swap, cutout and content controls).
 
     python -m src.vision.plot_setup_swap --data-dir D
 
@@ -357,11 +357,87 @@ def fig_elongation(data: Path) -> None:
     plt.close(fig)
 
 
+def _ratio(path: str, *keys) -> tuple[float, float, float] | None:
+    f = Path(path)
+    if not f.exists():
+        return None
+    d = json.loads(f.read_text())
+    for k in keys[:-1]:
+        d = d[k]
+    v, ci = (d[keys[-1]]["value"], d[keys[-1]]["ci"]) if isinstance(d[keys[-1]], dict)         else (d[keys[-1]], d["ci"])
+    return float(v), float(ci[0]), float(ci[1])
+
+
+def museum_summary_rows() -> list[dict]:
+    """One row per pre-registered ratio in experiments 10 to 12: what fraction of the museum
+    signal is kept under each control. None where a backbone doesn't apply."""
+    r10 = {b: f"results/experiment_10/{b}.json" for b in ("dinov2", "siglip2")}
+    rows = [
+        {"exp": "10", "what": "fossil cutout / full photo", "verdict": "M1 refuted",
+         **{b: _ratio(r10[b], "R", "C") for b in r10}},
+        {"exp": "10", "what": "background only / full photo", "verdict": "M2 supported",
+         **{b: _ratio(r10[b], "R", "B") for b in r10}},
+        {"exp": "10b", "what": "smoothed outline / SAM outline", "verdict": "O1 refuted",
+         **{b: _ratio("results/experiment_10b/result.json", b, "K", "Sm") for b in r10}},
+        {"exp": "10b", "what": "convex hull / SAM outline", "verdict": "O2 supported",
+         **{b: _ratio("results/experiment_10b/result.json", b, "K", "H") for b in r10}},
+        {"exp": "10c", "what": "box-free elongation / SAM elongation", "verdict": "E2 inconclusive",
+         "shape": _ratio("results/experiment_10c/result.json", "E2", "K_R")},
+        {"exp": "11", "what": "one species / its genus", "verdict": "S1 supported",
+         **{b: _ratio("results/experiment_11/result.json", b, "K_sp") for b in r10}},
+        {"exp": "12", "what": "one species in one state / that species",
+         "verdict": "not decided (L0 failed)",
+         **{b: _ratio("results/experiment_12/result.json", b, "K_loc") for b in r10}},
+    ]
+    return rows
+
+
+def fig_museum_summary() -> None:
+    """Experiments 10 to 12 on one axis: share of the museum signal each control keeps."""
+    rows = museum_summary_rows()
+    fig, ax = plt.subplots(figsize=(9.6, 4.8))
+    style(ax)
+    ax.axvspan(0.5, 0.8, color="#f5f5f5", zorder=0)
+    for x in (0.5, 0.8, 1.0):
+        ax.axvline(x, color=INK if x != 1.0 else INK2, lw=0.8,
+                   ls=(0, (3, 3)) if x != 1.0 else "-", zorder=1)
+    y = np.arange(len(rows))[::-1]
+    series = (("dinov2", "DINOv2", BLUE, 0.13), ("siglip2", "SigLIP 2", ORANGE, -0.13),
+              ("shape", "one shape feature", INK2, 0.0))
+    seen = set()
+    for r, yi in zip(rows, y):
+        weak = not r["verdict"].split()[-1] in ("supported", "refuted")
+        for key, lab, c, dy in series:
+            v = r.get(key)
+            if v is None:
+                continue
+            ax.plot([v[1], v[2]], [yi + dy] * 2, color=c, lw=2, zorder=2)
+            ax.scatter(v[0], yi + dy, s=55, zorder=3, lw=2,
+                       color="white" if weak else c, edgecolor=c,
+                       label=None if lab in seen else lab)
+            seen.add(lab)
+        ax.text(1.42, yi, r["verdict"], fontsize=8, color=INK2, va="center")
+    ax.set_yticks(y, [f"{r['exp']}  {r['what']}" for r in rows], color=INK, fontsize=8)
+    ax.set_xlim(0.3, 1.4)
+    ax.set_xlabel("share of the museum signal kept (ratio of normalised probe scores, 95% CI)",
+                  color=INK2, fontsize=8)
+    ax.text(0.65, -0.75, "inconclusive band", fontsize=7, color=INK2, ha="center")
+    ax.legend(frameon=False, fontsize=7, loc="upper left")
+    ax.set_ylim(-0.95, len(rows) - 0.4)
+    fig.suptitle("Experiments 10 to 12: no control removes the museum signal; "
+                 "hollow markers: inconclusive or not decided", fontsize=10, color=INK,
+                 x=0.01, ha="left")
+    fig.tight_layout()
+    fig.savefig(OUT / "museum_photo_summary.png", dpi=200)
+    plt.close(fig)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", required=True)
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
+    fig_museum_summary()
     fig_outline()
     fig_elongation(Path(a.data_dir))
     fig_gate()

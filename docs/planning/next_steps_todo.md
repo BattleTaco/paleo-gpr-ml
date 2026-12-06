@@ -56,7 +56,9 @@
 - [x] ~~Optional: specimen dimensions from catalogue records.~~ Not possible: in a GBIF sample of 10 records per museum only MNHNL publishes dimensions, so museums can't be compared.
 - [x] Experiment 11 (note 28): species-matched probe. S1 supported on both backbones (K_sp 0.96, 1.00); the species mix isn't the museum signal. 13 of 14 cells are FMNH against YPM.
 - [x] Same species and same locality for FMNH and YPM (experiment 12, note 29). GBIF only shares state and county across the two; county left 2 cells, state 7, so the guard failed and it's not decided. K_loc 1.00 and 1.01 point the same way as experiment 11.
-- [ ] Next: write up experiments 07 to 12 for the museum-photo part of the paper. No more content controls at this level.
+- [x] Draft of the museum-photo paper section, experiments 04 to 12 (`docs/paper/museum_photos_section.md`), with the summary figure `results/figures/museum_photo_summary.png`.
+- [ ] Before submission: screen the YPM rock close-ups out and report the count; decide sentence or footnote for experiment 12; run `research-integrity-check` on the draft next to the radar sections.
+- [ ] README status line still says photo experiments 04 to 08; update it after PR #10 merges (that PR edits the lines next to it).
 - [ ] **Next on the photo side**: separate setup from content below genus. Same specimen photographed by two museums (casts, exchanged material) if GBIF has enough, or a within-genus check of what the probe uses (background, scale bars, fossil crop).
 
 ### Key results so far
