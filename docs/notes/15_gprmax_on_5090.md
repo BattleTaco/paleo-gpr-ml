@@ -1149,6 +1149,26 @@ So A7 stands as: the lens physics survives a real antenna (P1 to P3, all cases),
 survives it (P5), and the box failure survives it in kind, but the specific "slides to the base"
 form held for one antenna of two (P4).
 
+**Rescored with the A9 detectors (2026-12-06).** A9 moved every downstream number to the
+leak-free folds, and this part still used the A2 detectors, so I rescored the same 8 images
+(`python -m src.models.antenna_bscan_detect --cond void_a9 --suffix _a9`):
+
+| antenna | target | median score | median box centre | centre later than the void's | tall box (over 4 ns) |
+|---|---|---|---|---|---|
+| GSSI-like | void | 0.80 | 4.66 ns | | |
+| GSSI-like | r = -0.2 | 0.65 | 7.21 ns | 21 of 25 | 3 of 25 |
+| GSSI-like | r = -0.3 | 0.71 | 7.95 ns | 23 of 25 | 5 of 25 |
+| MALA-like | void | 0.81 | 5.41 ns | | |
+| MALA-like | r = -0.2 | 0.85 | 4.85 ns | 10 of 25 | 21 of 25 |
+| MALA-like | r = -0.3 | 0.81 | 4.94 ns | 7 of 25 | 21 of 25 |
+
+P5 is still 6 of 6 (nulls 0.09 and 0.45). P4 drops to 2 of 4: the MALA-like r = -0.2 cell, which
+passed on a 14 to 11 split, now has most detectors drawing the tall box, and a tall box starting
+above the top has its centre earlier than the void's. That's the same failure in the other form.
+The check that matters holds: every box on a dense target ends past the midpoint between the top
+and base echoes (earliest box bottom 5.5 ns against a 5.0 ns midpoint with the GSSI-like antenna,
+6.3 against 5.5 with the MALA-like), so no detector boxes the top echo alone.
+
 ## A8: on real fossil radargrams the detector doesn't find bone (2026-12-05)
 
 **Status: final.** Registered in experiment_03 (A8, 4d13096) before any figure was cropped; the
