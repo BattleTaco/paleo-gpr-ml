@@ -32,6 +32,9 @@ GREEN_BOX, RED_BOX = "#00b894", "#ec4647"  # label box, detector box (palette sl
 CELL = "limestone_d013_r050_x23_f0800"
 SWEEP = ("rp030", "rp020", "rp010", "rp005", "rm005", "rm010", "rm020", "rm030")
 TABLES = RESULTS_DIR / "tables"
+# A9 geometry-grouped folds are the reported protocol (experiment_03, A9).
+CURVE_SUFFIX = "_a9_geomclust"
+COND = "void_a9"
 STUDY = "Controlled gprMax study  |  800 MHz  |  64 geometry cells  |  75 YOLOv8n detectors"
 
 
@@ -58,7 +61,7 @@ def physics_curve() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
 def ap_curve(tag: str) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Host-mean AP per r at 800 MHz; band spans both hosts' 95% CIs (min lo, max hi)."""
     by_r = defaultdict(list)
-    for r in _rows(TABLES / f"transfer_curve_{tag}.csv"):
+    for r in _rows(TABLES / f"transfer_curve_{tag}{CURVE_SUFFIX}.csv"):
         if float(r["freq_mhz"]) == 800.0 and r["r"] != "void":
             by_r[float(r["r"])].append((float(r["point"]), float(r["lo"]), float(r["hi"])))
     rs = np.array(sorted(by_r))
@@ -71,7 +74,7 @@ def ap_curve(tag: str) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     )
 
 
-def predictions(cond: str = "void") -> dict[str, dict]:
+def predictions(cond: str = COND) -> dict[str, dict]:
     out = {}
     for f in sorted((RESULTS_DIR / "transfer_cv" / cond).glob("fold*/seed0/predictions.jsonl")):
         for line in f.open():
@@ -215,8 +218,8 @@ def hero(out: Path, images: Path) -> None:
     fig.text(
         0.04,
         0.085,
-        "The void-trained detector finds dense targets in the right place (column hit 0.87 to "
-        "0.97 at r = -0.2) but anchors its box on the lens-focused base echo.",
+        "The void-trained detector finds dense targets in the right place (column hit 0.81 to "
+        "0.93 at r = -0.2) but anchors its box on the lens-focused base echo.",
         color=INK,
         fontsize=12,
     )
@@ -224,14 +227,15 @@ def hero(out: Path, images: Path) -> None:
         0.04,
         0.050,
         "A control trained on envelope images (no sign at all) shows the same pattern: the gap "
-        "is echo geometry, not polarity. Pre-registered, grouped CV, 10,000-draw cell bootstrap.",
+        "is echo geometry, not polarity. Pre-registered, geometry-grouped CV, 16-group bootstrap.",
         color=INK,
         fontsize=12,
     )
     fig.text(
         0.04,
         0.015,
-        "Synthetic controlled study; the real-fossil test (H1d) is still open.",
+        "Synthetic controlled study. On published fossil radargrams the detector does not find "
+        "bone (A8).",
         color=INK2,
         fontsize=10,
         style="italic",

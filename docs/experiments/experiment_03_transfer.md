@@ -780,6 +780,13 @@ seeds, the same epochs, image size, augmentation, labels, metrics and 16-group b
 and the mirror D match YOLOv8n's on A9 folds (both box-confounded, or both not), and its box top
 shift at r = -0.3 has the same sign. Otherwise it's reported as architecture-dependent.
 
+**A10 result (2026-12-06, note 15).** RT-DETR-l, 50 models, 16-group bootstrap: H1a **supported**
+(column hit 0.122 [0.069, 0.161], IoU 0.5 0.80), mirror D **box-confounded** (IoU 0.5 0.62,
+column hit 0.017 [-0.003, 0.038]), box top shift at r = -0.3 of +0.63 (limestone) and +0.34 (dry
+sand) box heights. Both verdicts match YOLOv8n's on A9 folds and the shift has the same sign:
+the finding is architecture-agnostic. Null false positives per image at 0.25 are higher for
+RT-DETR (2.98 against 0.25).
+
 ### Deviation D5, 2026-12-05: the domain-adaptation baseline (C3c) is dropped
 
 C3c (DANN-style adversarial adaptation) was registered as a stretch condition for H1c and was never

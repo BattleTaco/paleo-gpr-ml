@@ -214,6 +214,10 @@ Catch-up entry. Between March and now the work lived in notes 08 to 17 and in
   0.042, under the 0.10 bar, so H1a's "supported" depends on the label convention; the IoU 0.5 gap
   (0.70) and mirror D (0.60) don't. Occlusion keeps its direction (base mask hurts more on 51/64
   and 50/64 cells, p <= 4e-6).
+- A10 (2026-12-06): RT-DETR-l on A9 folds gives the same verdicts as YOLOv8n (H1a supported,
+  column hit 0.122; mirror D box-confounded, column hit 0.017 with a CI over zero) and the same
+  box slide (+0.63 box heights in limestone at r = -0.3). Architecture-agnostic, as registered.
+  Paper T1 and F2 to F4 now carry all four arms (`results/figures/paper/`).
 - Status: final for the main arms (10,000 resamples, same verdicts as the preview). Physics reader (Cbase) read sign right on 576 of 576 images at 800 MHz, so sign is readable; the detector just does not use it.
 
 ---
