@@ -94,8 +94,8 @@ be checked on published data.
 > dense-bone prediction is untested on field data. I release the generator, the sweep, the
 > trained models' predictions and the full amendment log.
 
-Numbers to recheck against the merged `gprmax-5090` tables before submission: the 0.76 and the
-A8 count (2 of 5 on A9 detectors in the research log, 3 of 5 in the README on main).
+Checked against T1 on main after PR #15: the 0.76 is the IoU 0.5 H1a gap (0.759 [0.659, 0.823]).
+The A8 count is 2 of 5 on the A9 detectors (p = 0.81); the README now says so.
 
 ### 2.3 Sections
 
@@ -128,12 +128,12 @@ Contributions, as I'd list them:
 
 ### 2.4 Figures and tables
 
-All in `results/figures/paper/` on `gprmax-5090` (README there).
+All in `results/figures/paper/` on main (README there).
 
 | Item | What | Status |
 |---|---|---|
 | T1 | H1a, mirror D, H1c by arm, at IoU 0.5, IoU 0.3 and column hit | done |
-| T1b | Recall at 0.1 FP per image, same arms | done (91dd68f, not pushed when I checked) |
+| T1b | Recall at 0.1 FP per image, same arms, no verdicts (the bar was set for AP) | done |
 | F1 | Synthetic examples and the sign flip | done |
 | F2 | H1a by arm | done |
 | F3 | Mirror D by arm | done |
@@ -201,30 +201,43 @@ FMNH and YPM it isn't which species.
 
 ## 5. Related work to cover
 
-These are references I know of. **Check each one (authors, year, venue, DOI) before it goes into
-a bibliography**; none has been checked against the source for this outline.
+Checked 2026-12-06 against the publisher, proceedings or PMC record (web search, plus the PMC and
+Mendeley pages for the infrastructure set). "Check" in the last column means one detail still has
+to be read off the publisher page before it goes in a bibliography.
 
-| Area | Reference | Use |
-|---|---|---|
-| Fossil GPR | Schettino et al. 2024, *Remote Sensing* 16, 3858 | Porous bone, the triplet, F5 crops (in `papers/sources.md`) |
-| Fossil GPR | Garilli et al. 2023, *Cretaceous Research* 150, 105582 | Limestone velocities, F5 crops (in `papers/sources.md`) |
-| GPR and AI review | Kücükdemirci and Sarris 2022 | Archaeological GPR plus ML (in `papers/sources.md`) |
-| GPR simulation | Warren, Giannopoulos and Giannakis 2016, gprMax, *Computer Physics Communications* | The simulator |
-| GPR detection | Pham and Lefèvre 2018, Faster R-CNN on B-scans (IGARSS) | Prior GPR detectors |
-| Infrastructure data | The *Data in Brief* utilities and voids set (PMC11847285) | Source domain |
-| Detectors | YOLOv8 (Ultralytics software citation); Zhao et al. 2024, RT-DETR (CVPR) | Two families |
-| Domain adaptation | Ganin et al. 2016, DANN (JMLR) | Why it was dropped (D5) |
-| Sim-to-real | Tobin et al. 2017, domain randomization | Framing |
-| Shortcut learning | Geirhos et al. 2020, *Nature Machine Intelligence* | Both papers' framing |
-| Dataset bias | Torralba and Efros 2011 (CVPR); Liu and He 2024, "A decade's battle on dataset bias" | Paper B: "name that dataset" is the closest prior result |
-| Location shortcuts | Beery, Van Horn and Perona 2018, "Recognition in terra incognita" (ECCV); Koh et al. 2021, WILDS (ICML) | Paper B: camera traps are the nearest analogue to museums |
-| Site confounding | Zech et al. 2018 (*PLOS Medicine*); DeGrave, Janizek and Lee 2021 (*Nature Machine Intelligence*) | Paper B: hospital as the setting |
-| Concept erasure | Belrose et al. 2023, LEACE (NeurIPS) | Experiment 06 |
-| Backbones and masks | Oquab et al. DINOv2; Tschannen et al. 2025, SigLIP 2; Ravi et al. 2024, SAM 2; Zheng et al. 2024, BiRefNet | Paper B methods |
-| Leakage in ML science | Kapoor and Narayanan 2023, "Leakage and the reproducibility crisis in ML-based science" (*Patterns*) | A9 is an instance of their leak types |
-| Grouped validation | Roberts et al. 2017, block cross-validation (*Ecography*) | Why the folds group by geometry or specimen |
-| Reporting | Kapoor et al. 2024, REFORMS (*Science Advances*); Pineau et al. 2021, ML reproducibility checklist (JMLR) | Section 8 |
-| Collections | Hedrick et al. 2020, digitization of natural history collections (*BioScience*) | Paper B motivation |
+| Area | Reference | Identifier | Use | Status |
+|---|---|---|---|---|
+| Fossil GPR | Schettino, Ghezzi, Collareta, Pierantoni, Tassi and Di Celma 2024, *Remote Sensing* 16(20), 3858 | doi:10.3390/rs16203858 | Porous bone, the triplet, F5 crops | checked (`papers/sources.md`) |
+| Fossil GPR | Garilli et al. 2023, *Cretaceous Research* 150, 105582 | doi:10.1016/j.cretres.2023.105582 | Limestone velocities, F5 scores | checked (`papers/sources.md`) |
+| GPR and AI review | Küçükdemirci and Sarris 2022, "GPR data processing and interpretation based on artificial intelligence approaches: future perspectives for archaeological prospection", *Remote Sensing* 14(14), 3377 | doi:10.3390/rs14143377 | Archaeological GPR plus ML | checked (DOI from the Crossref record) |
+| GPR simulation | Warren, Giannopoulos and Giannakis 2016, gprMax, *Computer Physics Communications* 209, 163 to 170 | doi:10.1016/j.cpc.2016.08.020 | The simulator | checked |
+| GPR detection | Pham and Lefèvre 2018, "Buried object detection from B-scan ground penetrating radar data using Faster-RCNN", IGARSS 2018, 6804 to 6807 | arXiv:1803.08414 | Prior GPR detectors | check: IEEE DOI not found yet |
+| Infrastructure data | Mojahid, El Ouai, El Amraoui, El-Hami and Aitbenamer 2025, *Data in Brief* 59, 111338; data on Mendeley, CC BY 4.0 | doi:10.1016/j.dib.2025.111338; data doi:10.17632/ww7fd9t325.1 | Source domain | checked. The repo had the authors wrong ("Bestagini / El Mahdaoui"); fixed in README, note 09 and `papers/sources.md` |
+| Detectors | Jocher, Chaurasia and Qiu, Ultralytics YOLOv8, software, v8.0.0 (2023); cite the version actually run (8.4.226, `requirements-5090.lock.txt`) | github.com/ultralytics/ultralytics | Detector family 1 | checked: no paper or DOI exists, cite as software |
+| Detectors | Zhao, Lv, Xu, Wei, Wang, Dang, Liu and Chen 2024, "DETRs beat YOLOs on real-time object detection", CVPR 2024, 16965 to 16974 | arXiv:2304.08069 | RT-DETR, family 2 | checked |
+| Domain adaptation | Ganin et al. 2016, "Domain-adversarial training of neural networks", JMLR 17(59), 1 to 35 | arXiv:1505.07818 | Why DA was dropped (D5) | checked |
+| Sim-to-real | Tobin et al. 2017, "Domain randomization for transferring deep neural networks from simulation to the real world", IROS 2017, 23 to 30 | arXiv:1703.06907 | Framing | check: IEEE DOI likely 10.1109/IROS.2017.8202133, not confirmed |
+| Shortcut learning | Geirhos, Jacobsen, Michaelis, Zemel, Brendel, Bethge and Wichmann 2020, *Nature Machine Intelligence* 2(11), 665 to 673 | doi:10.1038/s42256-020-00257-z | Both papers' framing | checked |
+| Dataset bias | Torralba and Efros 2011, "Unbiased look at dataset bias", CVPR 2011, 1521 to 1528 | doi:10.1109/CVPR.2011.5995347 | Paper B: "name that dataset" | checked |
+| Dataset bias | Liu and He 2025, "A decade's battle on dataset bias: are we there yet?", ICLR 2025 (oral) | arXiv:2403.08632 | Paper B: the closest recent result | checked |
+| Location shortcuts | Beery, Van Horn and Perona 2018, "Recognition in terra incognita", ECCV 2018, 456 to 473 | doi:10.1007/978-3-030-01270-0_28 | Paper B: camera traps, the nearest analogue to museums | checked |
+| Location shortcuts | Koh et al. 2021, "WILDS: a benchmark of in-the-wild distribution shifts", ICML 2021, PMLR 139, 5637 to 5664 | arXiv:2012.07421 | Paper B | checked |
+| Site confounding | Zech, Badgeley, Liu, Costa, Titano and Oermann 2018, *PLOS Medicine* 15(11), e1002683 | doi:10.1371/journal.pmed.1002683 | Paper B: hospital as the setting | checked |
+| Site confounding | DeGrave, Janizek and Lee 2021, "AI for radiographic COVID-19 detection selects shortcuts over signal", *Nature Machine Intelligence* 3, 610 to 619 | doi:10.1038/s42256-021-00338-7 | Paper B | checked |
+| Concept erasure | Belrose, Schneider-Joseph, Ravfogel, Cotterell, Raff and Biderman 2023, "LEACE: perfect linear concept erasure in closed form", NeurIPS 2023 | arXiv:2306.03819 | Experiment 06 | checked |
+| Backbones | Oquab et al., "DINOv2: learning robust visual features without supervision", TMLR | arXiv:2304.07193 | Paper B | check: TMLR year (2023 or 2024) on OpenReview |
+| Backbones | Tschannen et al. 2025, "SigLIP 2: multilingual vision-language encoders with improved semantic understanding, localization, and dense features" | arXiv:2502.14786 | Paper B | checked (preprint) |
+| Masks | Ravi et al., "SAM 2: segment anything in images and videos", ICLR 2025 | arXiv:2408.00714 | Paper B | checked |
+| Masks | Zheng, Gao, Fan, Liu, Laaksonen, Ouyang and Sebe 2024, "Bilateral reference for high-resolution dichotomous image segmentation", *CAAI Artificial Intelligence Research* 3, 9150038 | doi:10.26599/AIR.2024.9150038 | BiRefNet, experiment 10c | checked |
+| Leakage | Kapoor and Narayanan 2023, "Leakage and the reproducibility crisis in machine-learning-based science", *Patterns* 4(9), 100804 | doi:10.1016/j.patter.2023.100804 | A9 is an instance of their leak types | checked |
+| Grouped validation | Roberts et al. 2017, "Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure", *Ecography* 40(8), 913 to 929 | doi:10.1111/ecog.02881 | Why folds group by geometry or specimen | checked |
+| Reporting | Kapoor et al. 2024, "REFORMS: consensus-based recommendations for machine-learning-based science", *Science Advances* 10(18), eadk3452 | doi:10.1126/sciadv.adk3452 | Section 8 | checked |
+| Reporting | Pineau et al. 2021, "Improving reproducibility in machine learning research", JMLR 22(164), 1 to 20 | arXiv:2003.12206 | Section 8 | checked |
+| Collections | Hedrick et al. 2020, "Digitization and the future of natural history collections", *BioScience* 70(3), 243 to 251 | doi:10.1093/biosci/biz163 | Paper B motivation | checked |
+
+Also cite the models and tools by version where a venue asks: Qwen3-VL, Pixtral and Claude Sonnet
+as annotators (notes 16, 21 to 24), scikit-learn, PyTorch. Those are software citations; take each
+one's own recommended citation from its repository.
 
 The literature matrix in `docs/reference/literature_matrix.md` is from June and still says "the
 intersection is empty". Don't carry that line into the papers. "Nobody has done X" is the claim
@@ -279,7 +292,7 @@ note 09 retired.
 
 Repository: github.com/BattleTaco/paleo-gpr-ml, MIT licence. Before submission:
 
-- Merge PR #14 and the `gprmax-5090` work into main.
+- Merge PR #14 and PR #16 into main (`gprmax-5090` is in, PR #15).
 - Tag a release (for example `v1.0-paper-a`) and archive it on Zenodo through its GitHub
   integration, which gives a DOI. That needs my GitHub and Zenodo accounts.
 - `CITATION.cff` is in the repo root (added with this outline); add the Zenodo DOI once it exists.
@@ -339,8 +352,20 @@ and a reviewer who reads the git log will see it. Draft wording, to adjust:
 
 ### 7.6 Compute
 
-Sum GPU and CPU hours per experiment from note 15 and the photo notes (gprMax runs, all detector
-trainings, embeddings, masks). One table in the supplement. Not collected yet.
+Summed 2026-12-06 from the logs the runs wrote, on one machine (RTX 5090, Windows 11):
+
+| Work | Runs | Time | Source |
+|---|---|---|---|
+| gprMax A1 sweep | 800 B-scans | 21.5 h CPU wall (4 threads each), summed per B-scan | `data/processed/synthetic/a1_full/run_log.csv` |
+| gprMax pilot and gate reruns | 136 B-scans | 4.2 h (3.8 h CPU, 0.4 h OpenCL GPU) | `controlled*/run_log.csv`, `confirm_arc/run_log.csv` |
+| gprMax 3D antenna models (A7) | about 30 | about 0.25 h GPU (about 30 s each, note 15) | note 15 A7 |
+| Detector training, all arms and folds | 400 runs | 6.8 GPU h of training (YOLOv8n 4.5 h, RT-DETR-l 2.3 h), prediction not included | ultralytics `results.csv` under `results/transfer_cv/` |
+| Bootstraps | 10,000 draws per arm | minutes per arm after the rewrite (note 15); RT-DETR 1 h 50 min once | note 15 |
+| Photo side: embeddings, masks, probes | 04 to 12 | not logged; DINOv2 runs at about 690 images/s and SAM 2 at 0.036 s per mask (note 13), so minutes per experiment. The vision-language annotation runs (04, 08, 08b, 09) took longer and weren't timed | note 13 |
+
+So roughly 33 hours of compute on one desktop for the radar side, most of it CPU FDTD. Superseded
+runs (A2 folds, A6 relabels) are included because they're reported. Times are wall clock, not
+energy. If a venue wants energy, the honest figure is "not measured".
 
 ---
 
@@ -361,7 +386,7 @@ trainings, embeddings, masks). One table in the supplement. Not collected yet.
 | Negative results | H1b, H1d, A6 | 08, 08b, 09, 09b, 10c, 12 |
 | Code and environment | repo, lock file, CI (lint and tests) | same |
 | Data availability | Zenodo deposit to do | derived dataset to do |
-| Compute | to collect | to collect |
+| Compute | section 7.6 | partly: photo runs not timed |
 | AI use | statement 7.5 | statement 7.5 plus annotators |
 
 ---
@@ -370,17 +395,16 @@ trainings, embeddings, masks). One table in the supplement. Not collected yet.
 
 **Blocks submission** (owner in brackets):
 
-1. Merge PR #14 and the `gprmax-5090` work (recall, T1b, integrity log) into main. [me: Michael]
-2. Fix the A8 count on main's README (3 of 5 there, 2 of 5 on A9 detectors) when `gprmax-5090`
-   merges. [Claude]
+1. Merge PR #14, then this outline's PR #16, into main. [me: Michael] (`gprmax-5090` merged as
+   PR #15 on 2026-12-06.)
+2. ~~Fix the A8 count on the README.~~ Done: 2 of 5 on the A9 detectors. [Claude]
 3. Decide one paper or two, and the venue (section 1). [me]
 4. GBIF derived dataset: fetch `datasetKey` per record (needs my yes on the download), then
    register it on gbif.org. [Claude, then me]
 5. Zenodo: link the repo, tag a release, deposit the synthetic set and the prediction files. [me]
 6. Small-cluster check on the radar bootstrap (section 6.1), labelled post hoc. [Claude]
-7. Check every reference in section 5 against its source. [Claude, then me]
-8. Write the statements in section 7 (ORCID, funding, AI use, compute). [me, with Claude for
-   compute numbers]
+7. ~~Check every reference in section 5.~~ Done 2026-12-06; four details left to read off publisher pages (marked "check"). One wrong attribution found and fixed (the infrastructure dataset). [Claude]
+8. Write the statements in section 7 (ORCID, funding, AI use). Compute is drafted in 7.6. [me]
 9. Draft both papers, methods first, then run `research-integrity-check` on each full draft. [both]
 
 **Strengthens it, doesn't block**:

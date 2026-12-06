@@ -79,10 +79,11 @@ note 09.
 The full submission punch list, with what blocks submission and what doesn't, is section 9 of
 `docs/paper/outline.md`. The short version:
 
-1. **Merge the open work into main.** PR #14 (photo integrity fixes) and the `gprmax-5090`
-   recall@0.1 FPPI commit (6f27234; T1 row, note 15 and research log still to add on that branch).
-2. **Rerun `research-integrity-check` on the radar results** before drafting the radar sections
-   (the gprMax session's point: the last full pass predates A9 and A10).
+1. **Merge the open work into main.** PR #14 (photo integrity fixes), then PR #16 (this plan).
+   The radar recall@0.1 FPPI work and its integrity check are on main (PR #15).
+2. ~~Rerun `research-integrity-check` on the radar results.~~ Done 2026-12-06 on the final state
+   (note 15); it found the missing recall metric, now T1b. Still open from it: say in the paper that
+   the column-hit H1a verdict depends on the label convention (A6).
 3. **Decide the paper's shape and venue** (outline section 1): one paper with both threads, or
    radar first and photos as their own short paper.
 4. **Things only I can do**: register the GBIF photo set as a derived dataset (DOI), link the repo

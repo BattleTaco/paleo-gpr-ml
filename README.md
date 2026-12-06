@@ -77,7 +77,7 @@ leak-free folds.
   detectors still fail to box the top echo alone.
 - It doesn't reach real data yet. On published fossil radargrams (Schettino et al. 2024,
   Garilli et al. 2023) the void-trained detector scores bone no higher than bare host
-  (3 of 5 pairs), and none of those bones is read as denser than its host.
+  (bone beats host on 2 of 5 pairs, p = 0.81), and none of those bones is read as denser than its host.
 
 ![A void-trained detector stepped from void-like to bone-like](results/figures/showcase/r_sweep.gif)
 
@@ -231,6 +231,6 @@ run commands and timings). Each photo experiment's commands are in its pre-regis
 ## References
 
 The infrastructure dataset is the published Morocco utilities/voids/intact set
-(2,239 images, Bestagini / El Mahdaoui et al., *Data in Brief*). Bone permittivity
+(2,239 images; Mojahid, El Ouai, El Amraoui, El-Hami and Aitbenamer, *Data in Brief* 59, 111338 (2025), doi:10.1016/j.dib.2025.111338; data CC BY 4.0, doi:10.17632/ww7fd9t325.1). Bone permittivity
 range follows Schettino et al. Full literature matrix in
 `docs/reference/literature_matrix.md`.
