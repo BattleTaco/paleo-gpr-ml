@@ -25,12 +25,20 @@ def _write(root, cond, hit_prob, seeds=2, cells=12, rng_seed=0, tall_neg=False):
                     for tt, r in [("void", 0.4)] + [(f"r{r:+.2f}", r) for r in RS]:
                         null = tt != "void" and r == 0.0
                         hit = (not null) and rng.random() < hit_prob(r if tt != "void" else 1.0)
-                        rec = {"stem": f"{cell}_{tt}", "cell": cell,
-                               "target_type": "null" if null else tt, "r": r, "host": host,
-                               "freq_mhz": 800.0, "gt": [] if null else GT,
-                               "gt_pts": [] if null else PT,
-                               "boxes": [TALL if (tall_neg and tt != "void" and r < 0) else HIT] if hit else [],
-                               "scores": [0.9] if hit else []}
+                        rec = {
+                            "stem": f"{cell}_{tt}",
+                            "cell": cell,
+                            "target_type": "null" if null else tt,
+                            "r": r,
+                            "host": host,
+                            "freq_mhz": 800.0,
+                            "gt": [] if null else GT,
+                            "gt_pts": [] if null else PT,
+                            "boxes": [TALL if (tall_neg and tt != "void" and r < 0) else HIT]
+                            if hit
+                            else [],
+                            "scores": [0.9] if hit else [],
+                        }
                         fh.write(json.dumps(rec) + "\n")
 
 

@@ -14,14 +14,13 @@ from __future__ import annotations
 
 import re
 import shutil
-from pathlib import Path
 from collections import defaultdict
+from pathlib import Path
 
 import numpy as np
 import yaml
 
-from src.config import RAW_DATA_DIR, PROCESSED_DATA_DIR
-
+from src.config import PROCESSED_DATA_DIR, RAW_DATA_DIR
 
 # Class directory mapping
 CLASS_DIRS = {
@@ -80,7 +79,9 @@ def stratified_id_split(
     """
     rng = np.random.RandomState(seed)
     splits: dict[str, list[tuple[str, str, Path]]] = {
-        "train": [], "val": [], "test": [],
+        "train": [],
+        "val": [],
+        "test": [],
     }
 
     for cls_name, id_to_paths in grouped.items():
@@ -92,11 +93,13 @@ def stratified_id_split(
         n_val = int(n * val_ratio)
 
         train_ids = orig_ids[:n_train]
-        val_ids = orig_ids[n_train:n_train + n_val]
-        test_ids = orig_ids[n_train + n_val:]
+        val_ids = orig_ids[n_train : n_train + n_val]
+        test_ids = orig_ids[n_train + n_val :]
 
         for split_name, id_list in [
-            ("train", train_ids), ("val", val_ids), ("test", test_ids),
+            ("train", train_ids),
+            ("val", val_ids),
+            ("test", test_ids),
         ]:
             for oid in id_list:
                 for img_path in id_to_paths[oid]:
@@ -177,7 +180,10 @@ def build_splits(
 
     Returns path to the manifest file.
     """
-    print(f"Building splits with seed={seed}, ratios={train_ratio}/{val_ratio}/{1-train_ratio-val_ratio:.2f}")
+    print(
+        f"Building splits with seed={seed}, "
+        f"ratios={train_ratio}/{val_ratio}/{1 - train_ratio - val_ratio:.2f}"
+    )
 
     grouped = collect_images_by_original_id(CLASS_DIRS)
     for cls, ids in grouped.items():
@@ -203,19 +209,24 @@ def build_splits(
 
     print(f"\nManifest written to {manifest_path}")
     for split_name, counts in manifest["split_counts"].items():
-        print(f"  {split_name}: {counts['total']} images, "
-              f"unique IDs: {counts['unique_ids_per_class']}")
+        print(
+            f"  {split_name}: {counts['total']} images, "
+            f"unique IDs: {counts['unique_ids_per_class']}"
+        )
 
     return manifest_path
 
 
 if __name__ == "__main__":
     import argparse
+
     parser = argparse.ArgumentParser(description="Build train/val/test splits by original ID")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--train-ratio", type=float, default=0.70)
     parser.add_argument("--val-ratio", type=float, default=0.15)
-    parser.add_argument("--no-copy", action="store_true", help="Skip copying files, just write manifest")
+    parser.add_argument(
+        "--no-copy", action="store_true", help="Skip copying files, just write manifest"
+    )
     args = parser.parse_args()
 
     build_splits(
