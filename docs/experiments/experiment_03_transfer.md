@@ -854,3 +854,10 @@ D at IoU 0.5 and at column hit, AP, 800 MHz, the same selections as `analyze_tra
 A reading "changes" if the sign-flip p is above 0.05 where the percentile interval excluded 0 (or the
 reverse), if BCa moves an interval across 0 or across the 0.10 bar, or if dropping one group takes
 the point across 0.10. Result: `results/figures/paper/s_small_cluster_check.md`, note 15.
+
+**P1 change, 2026-12-06, before any P1 number was seen.** The exact enumeration of all 65,536 flips
+ran 2.5 hours without finishing its first arm (it shares the CPU with another job, and RT-DETR's
+300 boxes per image make each flip costly). I stopped it with no output read, and the test now uses
+10,000 random flips plus the identity, a valid Monte Carlo p with a standard error under 0.005 near
+p = 0.05. Everything else in P1 is unchanged. A test checks the Monte Carlo p against the exact one on
+a small case.
