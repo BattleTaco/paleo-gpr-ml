@@ -1,0 +1,12 @@
+{
+  "good_share": 0.68,
+  "n_real": 50,
+  "controls_caught": 10,
+  "n_controls": 10,
+  "ratings": {
+    "good": 34,
+    "partial": 15,
+    "bad": 1
+  },
+  "passes": false
+}

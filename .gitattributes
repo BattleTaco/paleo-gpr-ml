@@ -1,0 +1,2 @@
+# Results are hashed in the experiment logs; keep them byte-exact on every checkout.
+results/** -text
