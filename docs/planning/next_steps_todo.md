@@ -50,7 +50,9 @@
 - [x] Pre-register experiment 10 (`docs/experiments/experiment_10_cutout_probe.md`): museum probe trained and scored inside full, cutout and background-only views of the 09b pool; M1 to M3 plus a genus guard D0.
 - [x] Run experiment 10 (note 25): D0 passes, M1 refuted, M2 and M3 supported. Cutting out the background doesn't remove the museum signal.
 - [x] Pre-register and run the outline follow-up, experiment 10b (note 26): O1 refuted, O2 and O3 supported, O4 supported. The signal is in gross shape, much of it elongation; O3 is weak because GrabCut started from SAM's box.
-- [ ] Open: is the museum's elongation difference the material or the mask? Needs a segmenter that doesn't start from SAM's box, or per-specimen measurements from catalogue records.
+- [x] Experiment 10c (note 27): box-free BiRefNet elongation. R0 passes, E1 supported, E2 inconclusive (0.72 [0.38, 1.15]); 54 YPM rock close-ups with arbitrary SAM masks explain the spread, and without them K_R is 1.00 (post hoc). Leans material.
+- [ ] Screen rock close-ups (BiRefNet empty or disagreeing with SAM) out of the pool before any later mask-based experiment.
+- [ ] Optional: specimen dimensions from catalogue records, as a mask-free check of elongation by museum.
 - [ ] **Next on the photo side**: separate setup from content below genus. Same specimen photographed by two museums (casts, exchanged material) if GBIF has enough, or a within-genus check of what the probe uses (background, scale bars, fossil crop).
 
 ### Key results so far

@@ -17,6 +17,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 
 from src.vision.annotate_consensus import read_csv  # noqa: E402
 
@@ -312,12 +313,57 @@ def fig_outline() -> None:
     plt.close(fig)
 
 
+def fig_elongation(data: Path) -> None:
+    """Experiment 10c: elongation from SAM against BiRefNet per photo, and per-cell museum P1n."""
+    f, g = Path("results/experiment_10c/result.json"), data / "_elong" / "elong.csv"
+    if not (f.exists() and g.exists()):
+        return
+    res = json.loads(f.read_text())
+    rows = read_csv(g)
+    e_s = np.array([float(r["e_S"]) for r in rows])
+    e_r = np.array([float(r["e_R"]) for r in rows])
+    ok = ~np.isnan(e_r)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(9, 4.2))
+    for ax in (a, b):
+        style(ax)
+    a.scatter(e_s[ok], e_r[ok], s=6, color=BLUE, alpha=0.5, lw=0,
+              label=f"both found ({ok.sum()})")
+    a.scatter(e_s[~ok], np.zeros((~ok).sum()) - 0.12, s=10, color=ORANGE, marker="|",
+              label=f"BiRefNet found nothing ({(~ok).sum()}, 54 YPM)")
+    lim = max(np.nanmax(e_s), np.nanmax(e_r)) * 1.03
+    a.plot([0, lim], [0, lim], color=INK2, lw=0.8, ls=(0, (3, 3)))
+    a.set_xlim(-0.05, lim)
+    a.set_ylim(-0.2, lim)
+    a.set_xlabel("elongation, SAM mask (box prompt)", color=INK2, fontsize=8)
+    a.set_ylabel("elongation, BiRefNet mask (no prompt)", color=INK2, fontsize=8)
+    a.legend(frameon=False, fontsize=7, loc="upper left")
+    a.set_title(f"Per photo: Spearman {res['spearman_eS_eR']:.2f}", fontsize=9, color=INK,
+                loc="left")
+    ps, pr = np.array(res["P1n_per_cell"]["S"]), np.array(res["P1n_per_cell"]["R"])
+    b.scatter(ps, pr, s=30, color=BLUE, edgecolor="white", lw=1, zorder=3)
+    lo, hi = min(ps.min(), pr.min()) - 0.05, max(ps.max(), pr.max()) + 0.05
+    b.plot([lo, hi], [lo, hi], color=INK2, lw=0.8, ls=(0, (3, 3)))
+    b.axhline(0, color=GRID, lw=1)
+    b.axvline(0, color=GRID, lw=1)
+    b.set_xlabel("museum signal from SAM elongation (P1n)", color=INK2, fontsize=8)
+    b.set_ylabel("museum signal from BiRefNet elongation (P1n)", color=INK2, fontsize=8)
+    e2 = res["E2"]
+    b.set_title(f"Per genus cell: K_R {e2['K_R']:.2f} [{e2['ci'][0]:.2f}, {e2['ci'][1]:.2f}],"
+                f" {e2['verdict']}", fontsize=9, color=INK, loc="left")
+    fig.suptitle("Experiment 10c: a box-free segmenter sees the same elongation, except on "
+                 "YPM rock close-ups", fontsize=10, color=INK, x=0.01, ha="left")
+    fig.tight_layout()
+    fig.savefig(OUT / "exp10c_elongation.png", dpi=200)
+    plt.close(fig)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", required=True)
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     fig_outline()
+    fig_elongation(Path(a.data_dir))
     fig_gate()
     fig_annotators()
     fig_k0(Path(a.data_dir))
