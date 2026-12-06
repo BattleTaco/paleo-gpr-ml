@@ -4,9 +4,9 @@ Testing whether subsurface anomaly detectors transfer from voids and utilities t
 fossil-like targets, and if not, characterizing exactly why.
 
 **Author:** Michael Ramirez (sole author)
-**Status:** active. Physics validated, controlled synthetic benchmark built, physics
-baseline and learned detectors evaluated. Everything below is synthetic; the
-real-data anchor is the open question.
+**Status:** active. Radar side: physics validated, controlled synthetic benchmark built,
+physics baseline and learned detectors evaluated, all synthetic so far. Photo side: four
+pre-registered experiments run on real museum specimen photos (December 2026).
 **License:** MIT
 
 ## The claim being tested
@@ -60,6 +60,27 @@ that. Details in `docs/notes/11_polarity_baseline.md`.
 | YOLOv8n (2-class) | 0.581 | 0.296 |
 | YOLOv8n (binary) | 0.600 | 0.312 |
 
+### Second thread: museum specimen photos
+
+Same question on real data: does a model learn the fossil, or the setting it was captured
+in? Here the setting is the museum that photographed the specimen. About 8K CC0 fossil
+photos from GBIF, six museums, frozen DINOv2-large and SigLIP 2 embeddings, a linear probe,
+and 95% bootstrap CIs over specimen groups. Each experiment was pre-registered in
+`docs/experiments/` before it ran.
+
+| Experiment | Question | Result |
+|---|---|---|
+| 04, museum shortcut | Does class accuracy hold on a museum the probe never saw? | No. Balanced accuracy over 15 classes falls from 0.76 to 0.47 (DINOv2) and 0.77 to 0.44 (SigLIP 2) |
+| 05, edge blanking | Is the museum style mostly in the photo border (rulers, labels, color charts)? | The border carries it, but blanking it does not help transfer. The museum is still readable from the middle 70% |
+| 06, museum erasure | Does erasing the museum directions from the embedding (LEACE, written in NumPy) help? | No. Slightly worse on DINOv2 than erasing random directions, no change on SigLIP 2 |
+| 07, genus matched | Is it just that museums hold different fossils? | No. Comparing museums on the same genus (47 genera), the museum is still easy to tell apart |
+
+What I can claim: frozen embeddings of museum fossil photos carry strong museum identity,
+and a classifier trained on them loses about 0.3 balanced accuracy on a museum it hasn't
+seen. What I can't claim yet is why. The cutout test that would separate background from
+content failed its mask quality gate twice, so it never ran. Full write-ups are notes 16,
+18, 19, and 20 in `docs/notes/`.
+
 ## Controlled synthetic benchmark
 
 `configs/synthetic_controlled.yaml` drives a gprMax generator that holds scene
@@ -75,7 +96,7 @@ the design tells you whether that is polarity, contrast magnitude, or just
 
 ## What is not yet established
 
-- **Everything here is synthetic.** No result in this repo has touched real fossil
+- **The radar results are all synthetic.** No result in this repo has touched real fossil
   GPR. The anchor experiment is a small set of real B-scans digitized from the
   literature, and it is not done.
 - **The early fossil-image classification numbers in `results/tables/baseline_results.csv`
