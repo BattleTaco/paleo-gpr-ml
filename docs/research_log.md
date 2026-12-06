@@ -220,6 +220,10 @@ Catch-up entry. Between March and now the work lived in notes 08 to 17 and in
   Paper T1 and F2 to F4 now carry all four arms (`results/figures/paper/`).
 - A8 rerun on the A9 void detectors (2026-12-06): bone beats host 2/5 (p = 0.81), scores 0.004
   to 0.09; same reading as before. Paper F5 drawn from it.
+- Recall at 0.1 FPPI (2026-12-06): the registered secondary metric was never computed until the
+  integrity check caught it. Now in T1b. Same reading as AP: a gap at column hit on both families
+  (YOLOv8n 0.31, RT-DETR 0.29), no sign effect clear of zero, gap gone with base-echo labels (0.05).
+  No verdicts, since the 0.10 bar was set for AP. Note 15.
 - A7 part 2 rescored on the A9 detectors (2026-12-06): P5 6/6, P4 2/4 (was 3/4). The GSSI-like
   antenna still slides; with the MALA-like one most detectors now draw a tall top-to-base box. No
   box on the top echo alone with either antenna.
