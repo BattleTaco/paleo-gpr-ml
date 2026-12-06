@@ -1,0 +1,87 @@
+{
+  "note": "exploratory, post hoc, fold seed 0, not part of L1 to L3",
+  "dinov2": {
+    "raw": {
+      "mean_excess": 0.4615388298480176,
+      "per_class": {
+        "Anthozoa": 0.4291240995365611,
+        "Bivalvia": 0.49380599462007035,
+        "Cephalopoda": 0.49440383949167294,
+        "Crinoidea": 0.6138957816377172,
+        "Echinoidea": 0.32621322385681734,
+        "Elasmobranchii": 0.47572230496620094,
+        "Gastropoda": 0.6563874071638047,
+        "Insecta": 0.6584707396472103,
+        "Magnoliopsida": 0.28920454545454555,
+        "Malacostraca": 0.3636116226915258,
+        "Mammalia": 0.49100080710250205,
+        "Merostomata": 0.3255454545454546,
+        "Polypodiopsida": 0.36377964037538507,
+        "Rhynchonellata": 0.49547649611834466,
+        "Trilobita": 0.4464404905124519
+      }
+    },
+    "erased": {
+      "mean_excess": 0.30703613853967177,
+      "per_class": {
+        "Anthozoa": 0.2647285594323769,
+        "Bivalvia": 0.31551842959405996,
+        "Cephalopoda": 0.273962179655088,
+        "Crinoidea": 0.467004128869544,
+        "Echinoidea": 0.24573054175410586,
+        "Elasmobranchii": 0.31838575897632415,
+        "Gastropoda": 0.563189283686178,
+        "Insecta": 0.361201028862435,
+        "Magnoliopsida": 0.10606060606060608,
+        "Malacostraca": 0.27282590009587593,
+        "Mammalia": 0.37100652407855805,
+        "Merostomata": 0.13236363636363635,
+        "Polypodiopsida": 0.22305501826778423,
+        "Rhynchonellata": 0.3941447353438594,
+        "Trilobita": 0.29636574705464575
+      }
+    }
+  },
+  "siglip2": {
+    "raw": {
+      "mean_excess": 0.622701252045331,
+      "per_class": {
+        "Anthozoa": 0.5804978260002394,
+        "Bivalvia": 0.7105215697390068,
+        "Cephalopoda": 0.751667525707864,
+        "Crinoidea": 0.7046526054590571,
+        "Echinoidea": 0.5931620335154946,
+        "Elasmobranchii": 0.5982698659065095,
+        "Gastropoda": 0.7053041563911129,
+        "Insecta": 0.7178438943144826,
+        "Magnoliopsida": 0.46212121212121215,
+        "Malacostraca": 0.5845658980495542,
+        "Mammalia": 0.5796626984126985,
+        "Merostomata": 0.488,
+        "Polypodiopsida": 0.5864675119994269,
+        "Rhynchonellata": 0.6297603765511339,
+        "Trilobita": 0.6480216065121724
+      }
+    },
+    "erased": {
+      "mean_excess": 0.29832196815871054,
+      "per_class": {
+        "Anthozoa": 0.30998672382173914,
+        "Bivalvia": 0.35711215041572186,
+        "Cephalopoda": 0.3222236774286222,
+        "Crinoidea": 0.4841191066997519,
+        "Echinoidea": 0.4459243914324916,
+        "Elasmobranchii": 0.22256488605912905,
+        "Gastropoda": 0.4310381934605537,
+        "Insecta": 0.33264598452180494,
+        "Magnoliopsida": 0.19071969696969693,
+        "Malacostraca": 0.13624593981736832,
+        "Mammalia": 0.2183817594834544,
+        "Merostomata": 0.41999999999999993,
+        "Polypodiopsida": 0.05987176731857591,
+        "Rhynchonellata": 0.3405974285306763,
+        "Trilobita": 0.20339781642107224
+      }
+    }
+  }
+}

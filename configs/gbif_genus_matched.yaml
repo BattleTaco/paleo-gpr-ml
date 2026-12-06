@@ -1,0 +1,536 @@
+# Written by src/data/download_gbif_genus.py select. Experiment 07.
+query:
+  basisOfRecord: FOSSIL_SPECIMEN
+  mediaType: StillImage
+  license: CC0_1_0
+museums:
+- ypm
+- nhmuk
+- fmnh
+- usnm
+- mnhnl
+- lacm
+min_records: 50
+min_museums: 2
+per_cell: 40
+seed: 7
+max_side_px: 1600
+jpeg_quality: 92
+workers: 8
+out_dir: data/raw/specimen_photos/gbif_genus
+selected_on: '2026-12-04'
+genera:
+- label: Bivalvia
+  class_key: 137
+  genus_key: 2286059
+  genus: Ostrea
+  records:
+    ypm: 240
+    nhmuk: 93
+    mnhnl: 148
+- label: Bivalvia
+  class_key: 137
+  genus_key: 2287271
+  genus: Astarte
+  records:
+    ypm: 103
+    nhmuk: 56
+- label: Bivalvia
+  class_key: 137
+  genus_key: 4595513
+  genus: Gryphaea
+  records:
+    ypm: 184
+    mnhnl: 218
+- label: Insecta
+  class_key: 216
+  genus_key: 1590132
+  genus: Plecia
+  records:
+    ypm: 67
+    lacm: 237
+- label: Insecta
+  class_key: 216
+  genus_key: 3264603
+  genus: Hexatoma
+  records:
+    ypm: 60
+    nhmuk: 63
+- label: Gastropoda
+  class_key: 225
+  genus_key: 2300399
+  genus: Euspira
+  records:
+    ypm: 249
+    nhmuk: 55
+- label: Gastropoda
+  class_key: 225
+  genus_key: 3245029
+  genus: Platyceras
+  records:
+    ypm: 52
+    fmnh: 116
+- label: Gastropoda
+  class_key: 225
+  genus_key: 3245560
+  genus: Turritella
+  records:
+    ypm: 268
+    lacm: 177
+- label: Gastropoda
+  class_key: 225
+  genus_key: 9819702
+  genus: Conus
+  records:
+    nhmuk: 55
+    usnm: 57
+- label: Mammalia
+  class_key: 359
+  genus_key: 2440874
+  genus: Rhinoceros
+  records:
+    nhmuk: 204
+    mnhnl: 89
+- label: Mammalia
+  class_key: 359
+  genus_key: 3239442
+  genus: Teleoceras
+  records:
+    ypm: 1188
+    nhmuk: 98
+- label: Mammalia
+  class_key: 359
+  genus_key: 3240495
+  genus: Gomphotherium
+  records:
+    ypm: 61
+    nhmuk: 76
+- label: Mammalia
+  class_key: 359
+  genus_key: 3240497
+  genus: Mammut
+  records:
+    ypm: 80
+    nhmuk: 266
+- label: Mammalia
+  class_key: 359
+  genus_key: 3240750
+  genus: Hyaenodon
+  records:
+    ypm: 75
+    nhmuk: 51
+- label: Mammalia
+  class_key: 359
+  genus_key: 4825873
+  genus: Arsinoitherium
+  records:
+    ypm: 69
+    nhmuk: 131
+- label: Mammalia
+  class_key: 359
+  genus_key: 8411230
+  genus: Mammuthus
+  records:
+    ypm: 160
+    nhmuk: 1152
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 2252816
+  genus: Argyrotheca
+  records:
+    ypm: 111
+    nhmuk: 88
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 3252282
+  genus: Spirifer
+  records:
+    ypm: 842
+    nhmuk: 260
+    fmnh: 140
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 3252489
+  genus: Pentamerus
+  records:
+    ypm: 86
+    fmnh: 3039
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4572358
+  genus: Atrypa
+  records:
+    ypm: 876
+    nhmuk: 50
+    fmnh: 269
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4864759
+  genus: Subcuspidella
+  records:
+    ypm: 172
+    mnhnl: 82
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4865257
+  genus: Camarotoechia
+  records:
+    ypm: 914
+    fmnh: 106
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4867724
+  genus: Cleiothyridina
+  records:
+    ypm: 228
+    nhmuk: 84
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4867978
+  genus: Eospirifer
+  records:
+    ypm: 68
+    fmnh: 257
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4868034
+  genus: Crurithyris
+  records:
+    ypm: 442
+    nhmuk: 60
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4868443
+  genus: Cyrtina
+  records:
+    ypm: 142
+    nhmuk: 102
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4868494
+  genus: Spiriferellina
+  records:
+    ypm: 83
+    nhmuk: 80
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4868945
+  genus: Terebratula
+  records:
+    ypm: 85
+    nhmuk: 193
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4870176
+  genus: Hustedia
+  records:
+    ypm: 385
+    nhmuk: 73
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4870195
+  genus: Whitfieldella
+  records:
+    ypm: 94
+    fmnh: 112
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4870201
+  genus: Meristina
+  records:
+    ypm: 72
+    fmnh: 84
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4870305
+  genus: Plaesiomys
+  records:
+    ypm: 273
+    fmnh: 77
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4870328
+  genus: Rhipidomella
+  records:
+    ypm: 641
+    nhmuk: 57
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4870361
+  genus: Glyptorthis
+  records:
+    ypm: 78
+    fmnh: 54
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4870496
+  genus: Orthis
+  records:
+    ypm: 96
+    nhmuk: 55
+    fmnh: 90
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4870611
+  genus: Plectorthis
+  records:
+    ypm: 290
+    fmnh: 88
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4870617
+  genus: Platystrophia
+  records:
+    ypm: 1543
+    fmnh: 374
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 4870632
+  genus: Hebertella
+  records:
+    ypm: 140
+    fmnh: 172
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 5430296
+  genus: Dalmanella
+  records:
+    ypm: 692
+    fmnh: 157
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 5430297
+  genus: Dinorthis
+  records:
+    ypm: 114
+    fmnh: 60
+- label: Rhynchonellata
+  class_key: 210
+  genus_key: 7974628
+  genus: Rhynchonella
+  records:
+    ypm: 152
+    nhmuk: 149
+    fmnh: 131
+- label: Cephalopoda
+  class_key: 136
+  genus_key: 3246147
+  genus: Orthoceras
+  records:
+    ypm: 184
+    fmnh: 269
+- label: Cephalopoda
+  class_key: 136
+  genus_key: 4621721
+  genus: Acrocoelites
+  records:
+    nhmuk: 126
+    mnhnl: 232
+- label: Cephalopoda
+  class_key: 136
+  genus_key: 4624567
+  genus: Cenoceras
+  records:
+    nhmuk: 53
+    mnhnl: 61
+- label: Magnoliopsida
+  class_key: 220
+  genus_key: 2877951
+  genus: Quercus
+  records:
+    ypm: 70
+    usnm: 244
+- label: Magnoliopsida
+  class_key: 220
+  genus_key: 2888195
+  genus: Magnolia
+  records:
+    ypm: 80
+    usnm: 77
+- label: Magnoliopsida
+  class_key: 220
+  genus_key: 2888580
+  genus: Viburnum
+  records:
+    ypm: 74
+    usnm: 102
+- label: Magnoliopsida
+  class_key: 220
+  genus_key: 2984588
+  genus: Ficus
+  records:
+    ypm: 134
+    usnm: 317
+- label: Magnoliopsida
+  class_key: 220
+  genus_key: 3039576
+  genus: Salix
+  records:
+    ypm: 117
+    usnm: 100
+- label: Magnoliopsida
+  class_key: 220
+  genus_key: 3040183
+  genus: Populus
+  records:
+    ypm: 275
+    usnm: 231
+- label: Magnoliopsida
+  class_key: 220
+  genus_key: 3152811
+  genus: Platanus
+  records:
+    ypm: 151
+    usnm: 141
+- label: Magnoliopsida
+  class_key: 220
+  genus_key: 3189834
+  genus: Acer
+  records:
+    ypm: 63
+    usnm: 83
+- label: Crinoidea
+  class_key: 215
+  genus_key: 3249973
+  genus: Actinocrinites
+  records:
+    nhmuk: 215
+    fmnh: 53
+    usnm: 95
+- label: Crinoidea
+  class_key: 215
+  genus_key: 4874476
+  genus: Megistocrinus
+  records:
+    ypm: 51
+    usnm: 78
+- label: Crinoidea
+  class_key: 215
+  genus_key: 4874594
+  genus: Gilbertsocrinus
+  records:
+    nhmuk: 109
+    usnm: 337
+- label: Trilobita
+  class_key: 9273948
+  genus_key: 3266763
+  genus: Calymene
+  records:
+    ypm: 124
+    nhmuk: 118
+    fmnh: 215
+- label: Trilobita
+  class_key: 9273948
+  genus_key: 4632973
+  genus: Dalmanites
+  records:
+    ypm: 82
+    fmnh: 155
+- label: Trilobita
+  class_key: 9273948
+  genus_key: 4633116
+  genus: Ceraurus
+  records:
+    ypm: 84
+    fmnh: 53
+- label: Trilobita
+  class_key: 9273948
+  genus_key: 4633551
+  genus: Flexicalymene
+  records:
+    ypm: 90
+    fmnh: 62
+- label: Trilobita
+  class_key: 9273948
+  genus_key: 4634562
+  genus: Triarthrus
+  records:
+    ypm: 137
+    fmnh: 85
+- label: Trilobita
+  class_key: 9273948
+  genus_key: 4635813
+  genus: Isotelus
+  records:
+    ypm: 136
+    fmnh: 168
+- label: Polypodiopsida
+  class_key: 7228684
+  genus_key: 11337062
+  genus: Calamites
+  records:
+    ypm: 134
+    nhmuk: 112
+    fmnh: 472
+- label: Polypodiopsida
+  class_key: 7228684
+  genus_key: 2650583
+  genus: Asplenium
+  records:
+    ypm: 104
+    usnm: 53
+- label: Polypodiopsida
+  class_key: 7228684
+  genus_key: 2650791
+  genus: Saccoloma
+  records:
+    nhmuk: 184
+    fmnh: 56
+    usnm: 82
+- label: Polypodiopsida
+  class_key: 7228684
+  genus_key: 2687913
+  genus: Equisetum
+  records:
+    ypm: 116
+    usnm: 81
+- label: Polypodiopsida
+  class_key: 7228684
+  genus_key: 3229093
+  genus: Asterophyllites
+  records:
+    ypm: 197
+    fmnh: 282
+- label: Polypodiopsida
+  class_key: 7228684
+  genus_key: 3229105
+  genus: Annularia
+  records:
+    ypm: 869
+    fmnh: 845
+- label: Polypodiopsida
+  class_key: 7228684
+  genus_key: 4895272
+  genus: Pecopteris
+  records:
+    ypm: 893
+    nhmuk: 179
+    fmnh: 369
+- label: Polypodiopsida
+  class_key: 7228684
+  genus_key: 4897451
+  genus: Cladophlebis
+  records:
+    ypm: 204
+    usnm: 122
+- label: Elasmobranchii
+  class_key: 121
+  genus_key: 4824544
+  genus: Otodus
+  records:
+    nhmuk: 247
+    usnm: 80
+- label: Anthozoa
+  class_key: 206
+  genus_key: 4882915
+  genus: Heliolites
+  records:
+    ypm: 73
+    fmnh: 135
+- label: Anthozoa
+  class_key: 206
+  genus_key: 8387440
+  genus: Favosites
+  records:
+    ypm: 408
+    fmnh: 476
