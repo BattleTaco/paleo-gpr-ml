@@ -46,6 +46,9 @@ result.
 - `27_elongation_probe_results.md` experiment 10c: box-free BiRefNet measures the same
   elongation as SAM; E2 inconclusive because 54 YPM rock close-ups have no fossil to outline;
   without them the signal is kept in full (post hoc)
+- `28_species_matched_probe_results.md` experiment 11: inside one species the museum is named
+  as well as inside the genus (K 0.96 and 1.00), so it isn't the species mix; 13 of 14 cells are
+  FMNH against YPM
 
 The experiment specs these notes refer to live in `../experiments/`. The active to-do list is
 `../planning/next_steps_todo.md`. The runnable notebook for the synthetic step is

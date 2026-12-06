@@ -52,7 +52,9 @@
 - [x] Pre-register and run the outline follow-up, experiment 10b (note 26): O1 refuted, O2 and O3 supported, O4 supported. The signal is in gross shape, much of it elongation; O3 is weak because GrabCut started from SAM's box.
 - [x] Experiment 10c (note 27): box-free BiRefNet elongation. R0 passes, E1 supported, E2 inconclusive (0.72 [0.38, 1.15]); 54 YPM rock close-ups with arbitrary SAM masks explain the spread, and without them K_R is 1.00 (post hoc). Leans material.
 - [ ] Screen rock close-ups (BiRefNet empty or disagreeing with SAM) out of the pool before any later mask-based experiment.
-- [ ] Optional: specimen dimensions from catalogue records, as a mask-free check of elongation by museum.
+- [x] ~~Optional: specimen dimensions from catalogue records.~~ Not possible: in a GBIF sample of 10 records per museum only MNHNL publishes dimensions, so museums can't be compared.
+- [x] Experiment 11 (note 28): species-matched probe. S1 supported on both backbones (K_sp 0.96, 1.00); the species mix isn't the museum signal. 13 of 14 cells are FMNH against YPM.
+- [ ] Next: same species and same locality for FMNH and YPM, if GBIF has the localities, to separate preservation from preparation and photography.
 - [ ] **Next on the photo side**: separate setup from content below genus. Same specimen photographed by two museums (casts, exchanged material) if GBIF has enough, or a within-genus check of what the probe uses (background, scale bars, fossil crop).
 
 ### Key results so far
