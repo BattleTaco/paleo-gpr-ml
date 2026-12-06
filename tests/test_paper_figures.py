@@ -37,3 +37,16 @@ def test_t1_skips_missing_arms_and_estimates(tmp_path):
     md = (tmp_path / "out" / "t1_h1_by_arm.md").read_text(encoding="utf-8")
     assert md.count("\n") == 2 + 5  # header, rule, five arm x estimate rows
     assert "0.500 [0.450, 0.550]" in md
+
+
+def test_recall_table_reads_tagged_summaries_and_drops_verdicts(tmp_path):
+    (tmp_path / "transfer_h1_summary_a9_geomclust.json").write_text(json.dumps(_summary(True)))
+    (tmp_path / "transfer_h1_summary_a9_geomclust_recall01.json").write_text(
+        json.dumps(_summary(False))
+    )
+    arms = load_arms(tmp_path, tag="_recall01")
+    assert len(arms) == 1 and "H1c_recovery" not in arms[0][2]["iou"]["0.5"]
+    rows = t1_rows(arms, verdicts=False)
+    assert {r["verdict"] for r in rows} == {"reading only"}
+    write_t1(rows, tmp_path, "t1b_recall_by_arm")
+    assert (tmp_path / "t1b_recall_by_arm.md").exists()

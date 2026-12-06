@@ -305,3 +305,33 @@ def test_batched_ap_handles_no_detections_and_no_gt():
     ]
     out = APMetric(0.5).batch(run, cells, np.array([[1.0, 1.0], [0.0, 2.0]]))
     assert out[0] == 0.0 and np.isnan(out[1])
+
+
+@pytest.mark.parametrize("thr", [0.5, "hit"])
+@pytest.mark.parametrize("fppi", [0.1, 0.5])
+def test_batched_recall_at_fppi_matches_loop(thr, fppi):
+    from src.models.transfer_stats import (
+        RecallAtFPPI,
+        cluster_bootstrap,
+        paired_difference,
+        recall_at_fppi,
+    )
+
+    loop = lambda ims: recall_at_fppi(ims, fppi=fppi, iou_thr=thr)  # noqa: E731
+    fast = RecallAtFPPI(thr, fppi=fppi)
+    a, b = _random_runs(seed=3), _random_runs(seed=4, shift=15.0)
+    e1, e2 = cluster_bootstrap(a, loop, n_boot=300), cluster_bootstrap(a, fast, n_boot=300)
+    assert np.allclose([e1.point, e1.lo, e1.hi], [e2.point, e2.lo, e2.hi], atol=1e-12)
+    p1, p2 = paired_difference(a, b, loop, n_boot=300), paired_difference(a, b, fast, n_boot=300)
+    assert np.allclose([p1.point, p1.lo, p1.hi], [p2.point, p2.lo, p2.hi], atol=1e-12)
+
+
+def test_batched_recall_handles_no_detections_and_no_gt():
+    from src.models.transfer_stats import ImageResult, RecallAtFPPI
+
+    run = [
+        ImageResult("a", "c0", np.array([[0, 0, 10, 10.0]]), np.zeros((0, 4)), np.zeros(0)),
+        ImageResult("b", "c1", np.zeros((0, 4)), np.zeros((0, 4)), np.zeros(0)),
+    ]
+    out = RecallAtFPPI(0.5).batch(run, ["c0", "c1"], np.array([[1.0, 1.0], [0.0, 2.0]]))
+    assert out[0] == 0.0 and np.isnan(out[1])

@@ -1356,6 +1356,61 @@ Schettino crop (CC BY 4.0) and the Garilli pairs as scores only.
 All four arms are now in T1 and F2 to F4 (`results/figures/paper/`, built by
 `python -m src.visualization.paper_figures`).
 
+## The secondary metric I registered and forgot (2026-12-06)
+
+Running the integrity checklist on the final state turned up a gap: experiment_03 section 4
+registers recall at 0.1 false positives per image as the secondary metric, and T1 was supposed to
+carry it next to mAP. I never computed it. `recall_at_fppi` existed in `transfer_stats.py` but
+nothing called it.
+
+It's now `RecallAtFPPI`, a subclass of `APMetric` that reuses the same one-pass matching and
+weighted cumulative sums, so 10,000 geometry-group draws per arm take minutes. In a draw the image
+count, and so the false-positive allowance, scales with each group's multiplicity. Tests check it
+against the plain function to 1e-12. Run with `analyze_transfer --cluster geometry --metric recall`;
+the table is T1b (`results/figures/paper/t1b_recall_by_arm.md`).
+
+Column hit, 95% intervals:
+
+| arm | H1a | mirror D |
+|---|---|---|
+| A9 YOLOv8n | 0.31 [0.07, 0.40] | 0.20 [-0.05, 0.22] |
+| A9 envelope | 0.23 [0.08, 0.33] | 0.06 [-0.08, 0.11] |
+| A9 base-echo labels | 0.05 [-0.02, 0.16] | 0.03 [-0.06, 0.09] |
+| A10 RT-DETR-l | 0.29 [0.14, 0.41] | 0.02 [-0.04, 0.10] |
+
+It tells the same story as AP. There's a transfer gap at column hit on both detector families and
+on the sign-free envelope input, no mirror difference whose interval clears zero, and the gap is gone
+with base-echo labels. The effects are bigger in recall units because recall at a fixed false-positive
+budget is a single operating point, and the void-trained detector's dense-target scores sit right
+around it. At IoU 0.5 the void-trained recall is close to zero, so those differences (0.85 to 1.00)
+mostly restate the box slide.
+
+Two things I'm keeping honest about. The 0.10 bar was registered for AP, so T1b carries no verdicts.
+And the A9 main-arm mirror D has its point at 0.20 with the interval [-0.05, 0.22], almost at the top:
+the bootstrap distribution is skewed because a few geometry groups carry most of the recall swing.
+I read that as "not clear of zero", same as the AP verdict.
+
+### Integrity check on the final state (2026-12-06)
+
+Checklist from `.claude/skills/research-integrity-check`, run on H1a to H1d, A5 to A10, before drafting.
+
+| item | result | evidence |
+|---|---|---|
+| Pre-registered | PASS after fix | recall@0.1 FPPI was registered and missing; now computed (T1b). Every other deviation is dated in experiment_03 section 11 |
+| Controlled | PASS | mirror pairs vary only the sign of r; envelope arm (A5) removes sign; A6 changes only labels; A10 only the detector |
+| Leak-free | PASS | A9 folds: 16 geometry groups, 0 straddle train and test; every arm has 25 prediction files on A9 folds |
+| Uncertainty | PASS | 5 folds x 5 seeds, 16-group cluster bootstrap with 10,000 draws, effect sizes against a registered 0.10 bar |
+| Physics-grounded | PASS | fidelity gate passed after A1 and the D4 fix (milestone 2); permittivities and sources in experiment_03 and `papers/sources.md` |
+| Scoped | PASS | claims are about controlled synthetic transfer; H1d says detection on published radargrams is not supported |
+| Reproducible | PASS | scripts and seeds in the repo, CI runs lint and 213 tests; the GPU runs stay on the 5090 |
+| Logged | PASS | this note, the research log and the experiment_03 amendment log |
+| Honest about negatives | PASS | the polarity hypothesis did not hold; README and T1 say so, and A6 shrinking the gap to 0.04 is in the headline |
+| Voice | PASS after fix | README "robust finding" reworded; no em or en dashes in the touched docs |
+
+Feeds T1, T1b and F1 to F5. The one thing a reviewer can still push on is that the column-hit H1a
+verdict depends on the label convention (A6); that goes in the paper as a stated limitation, not a
+footnote.
+
 ## Things that bit me (for future-me)
 
 - No compiler and no admin rights. The prebuilt gprMax 4 wheel plus OpenCL got around both.
