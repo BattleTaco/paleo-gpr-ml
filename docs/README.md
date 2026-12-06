@@ -20,6 +20,8 @@ in `notes/`.
   - `experiment_02_detection.md` detection baseline.
   - `experiment_03_transfer.md` the pre-registered transfer study (H1). This is the spec that
     governs the current work.
+- `paper/` drafts of paper sections.
+  - `museum_photos_section.md` the museum specimen photo part (experiments 04 to 12).
 - `planning/` plans and to-do lists.
   - `roadmap.md` the full research roadmap.
   - `next_steps_todo.md` the active checklist. Start here to see what is done and what is next.
