@@ -1,2 +1,5 @@
 # Results are hashed in the experiment logs; keep them byte-exact on every checkout.
 results/** -text
+
+# Notebooks are exploration, not the codebase; keep them out of GitHub's language stats.
+notebooks/*.ipynb linguist-documentation
