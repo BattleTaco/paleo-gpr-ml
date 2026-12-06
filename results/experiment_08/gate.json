@@ -1,0 +1,49 @@
+{
+  "gate": {
+    "background": {
+      "kappa": 0.2046275055321519,
+      "ref_agree": 0.8762886597938144,
+      "ref_n": 97,
+      "consensus_share": 0.5001330849081714,
+      "passes": false
+    },
+    "scale": {
+      "kappa": 0.40184509761853665,
+      "ref_agree": 1.0,
+      "ref_n": 171,
+      "consensus_share": 0.9126963002395528,
+      "passes": false
+    },
+    "colour_chart": {
+      "kappa": 0.008885856886007123,
+      "ref_agree": 1.0,
+      "ref_n": 34,
+      "consensus_share": 0.12882619110992813,
+      "passes": false
+    },
+    "label": {
+      "kappa": 0.2539149881685874,
+      "ref_agree": 0.7099236641221374,
+      "ref_n": 131,
+      "consensus_share": 0.6337503327122704,
+      "passes": false
+    },
+    "fill": {
+      "kappa": 0.18894687001859986,
+      "ref_agree": 0.6,
+      "ref_n": 130,
+      "consensus_share": 0.6867181261644929,
+      "passes": false
+    },
+    "views": {
+      "kappa": 0.4533374085205373,
+      "ref_agree": 1.0,
+      "ref_n": 139,
+      "consensus_share": 0.7034868245940911,
+      "passes": false
+    }
+  },
+  "passing": [],
+  "enough": false,
+  "attributes_sha256": "d6a91f0c062242e74736f18736651c3b154e85dd52c0e24c7218a3ff2dab7a05"
+}

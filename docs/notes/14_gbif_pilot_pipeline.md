@@ -96,6 +96,159 @@ python -m src.vision.segment_specimens   --data-dir data/raw/specimen_photos/gbi
 python -m src.vision.embed_specimens     --data-dir data/raw/specimen_photos/gbif_pilot
 ```
 
+## Pilot download and filter audit (later the same day)
+
+The full pilot finished: 3697 photos, frozen and hashed in experiment 04 before any probe. Only 6
+museums delivered (YPM, MNHNL, NHMUK, USNM, FMNH, LACM), because the small museums returned no
+usable images and the big six absorbed their share. The 50% museum cap also slipped once
+(Merostomata, YPM 63%) because the cap counts against the 250 target and that class came up
+short. Both are logged in experiment 04 section 10. The NHMUK register-page skip worked: the
+filter found 2 ledger pages in the whole pilot, against 7 of 60 in the test run.
+
+The filter keeps 3481 photos and drops 216, 193 of them NHMUK.
+
+To check the filter I planned to label 300 photos by hand. I couldn't do that with confidence,
+so the audit used three AI annotators and a 2 of 3 vote instead, logged as an amendment before
+any of them ran:
+
+- Qwen3-VL-8B-Instruct, run locally, choosing from written definitions.
+- Zero-shot prompt probes: Meta Perception Encoder + SigLIP v1. My usual ensemble also has
+  SigLIP 2, but SigLIP 2 is the filter, so it only runs as a check.
+- Claude Sonnet, same definitions, in six blind batches.
+
+All three saw anonymised copies with no class, museum or filter output. Result: precision 0.996
+(281 of 282 kept photos are specimens), recall 0.993, gate passed, with or without SigLIP 2 in
+the ensemble. Qwen and Sonnet agree with each other best (kappa 0.70). The probe ensemble is the
+weakest annotator (0.83 agreement with the consensus), mostly on where "specimen" ends and
+"specimen with label" begins, which does not matter for the gate.
+
+What the audit cannot tell me: whether a human expert would agree, and how the filter handles
+ledger pages, because the sample had none. It did answer the NHMUK question. 15 of the 16
+label-only photos are NHMUK, so the NHMUK drops are real label photos, not lost specimens.
+
+Tools: `src/vision/audit_photo_type.py` (blind labelling page and the gate score) and
+`src/vision/annotate_consensus.py` (blind copies, the three annotators, the vote).
+
+## Specimen groups
+
+The same specimen must never land on both sides of a split, so photos get grouped: same museum
+and catalog number, plus any two photos whose DINOv2 embeddings sit at or above a cosine
+threshold. The pre-registration started the threshold at 0.95 and allowed one move after
+checking the 30 pairs just above and the 30 just below it.
+
+Same three-annotator idea as the filter audit, with one change: the prompt-probe ensemble can't
+judge "same physical object", so SIFT keypoint matching took its place. That was a mistake on my
+part. SIFT called 56 of 60 pairs the same, apparently matching the colour charts and rulers that
+one museum puts in every photo. Qwen and Sonnet agreed on 59 of 60 and carried the vote.
+
+Only 1 of the 30 pairs above 0.95 was really the same specimen, so the threshold moved to 0.97.
+At 0.97 the kept photos form 3392 groups, 30 of them with more than one photo. The biggest are
+not near-duplicates at all but exact copies: Yale photographed a slab with 22 trilobites and
+attached the same file to all 22 catalog records. 74 photos in the pilot are extra copies like
+that, 43 of them trilobites. They are all inside one group each, so they can't leak across a
+split, but they still count 22 times in an accuracy, and I have to decide what to do about that
+before the probe runs.
+
+Lesson for later: a feature matcher on museum photos needs the props masked out first, or it
+matches the colour chart.
+
+`src/vision/specimen_groups.py` does all of it; the groups are in `_groups/groups.csv`.
+
+I decided to keep one photo of each identical set and drop the other 74, logged in experiment 04
+before any probe. That leaves 3407 photos in 3392 groups. The plant classes come out smallest
+(Magnoliopsida 160, ferns 171) because the filter dropped many of their label-only shots.
+
+## Mask gate, first try: failed
+
+The cutout view (P3) only means something if SAM's masks cover the fossil. I can't draw 50
+reference masks with confidence, so three AI judges rated 50 random masks good, partial or bad
+from a side-by-side image: Qwen3-VL-8B, Pixtral-12B and Claude Sonnet, 2 of 3 vote, gate at 80%
+good.
+
+The vote said 50 of 50 good. That was wrong. Qwen and Pixtral answered "good" to every single
+image, including one where the mask sat on a paper label card and missed the crinoid next to it.
+Two judges that always say yes outvote the third every time, so the rule could only pass. Sonnet
+was the only judge that discriminated: 32 good, 10 partial, 8 bad, which is 0.64 and a fail. I
+checked its bad calls by eye and agreed with them. I logged the first gate as invalid and a fail.
+
+Where the bad masks came from:
+
+- **The center click.** All 7 masks in the sample that fell back to the click were partial or
+  bad. On a plain white or black backdrop the click lands on the backdrop and SAM masks the whole
+  thing. Across the probe set 310 photos (9%) fell back to the click, 243 of them YPM or NHMUK.
+  That is the worst kind of error for this experiment: mask quality tied to museum, which is the
+  thing P3 measures.
+- **Labels and whole slabs.** A box on a label card, or a fern slab that fills the frame with
+  the ruler and label inside the mask.
+
+What changed (segmentation v2):
+
+1. If no fossil box clears 0.25, try 0.15 before giving up on the detector.
+2. Then a contrast box: take the backdrop colour from a thin strip around the border, blank out
+   ruler and label boxes, and box the largest region that differs from it. This finds amber on
+   white card and small specimens on black.
+3. Only then the center click.
+4. Of SAM's three candidate masks, take the best one that touches fewer than 3 borders and isn't
+   mostly inside a ruler or label box. If none qualifies the photo is flagged and left out of the
+   cutout comparison.
+5. Grounding DINO sometimes names one box "fossil ruler". On the gate sample that was the
+   specimen once and the label once, so those boxes are ignored.
+
+On the 50 first-gate photos this fixed the amber, the crinoid next to its label, and the spine on
+black. Two are still wrong: a fern slab where the fallback picks the label strip, and a row of six
+specimen jars that no single mask can handle. I stopped tuning there, because those 50 photos are
+now my development set and anything more would be fitting to them.
+
+The second gate is pre-registered in experiment 04 before its sample was drawn: 50 new photos
+that were never part of tuning, plus 10 control images whose mask is deliberately inverted. A
+judge whose ratings count has to call at least 8 of those 10 partial or bad. Each judge also has
+to say what the green covers before rating it. There is no third try.
+
+Lesson: an AI judge needs a test it can fail before its vote counts. Rating 50 real masks without
+a single known bad one in the set told me nothing about Qwen or Pixtral until I looked myself.
+
+## Mask gate, second try: failed too, P3 is off
+
+Segmentation v2 on the whole pilot did what it was meant to: click fallbacks went from 513 to 31,
+and only 27 of the 3407 probe photos (0.8%) have no acceptable mask, spread evenly enough across
+museums (worst NHMUK at 1.4%).
+
+The control images caught Qwen straight away. It rated all 10 inverted masks good, so its vote
+was thrown out. Pixtral passed the check, but only by rating nearly everything "partial": 39 of
+the 50 real masks and all 10 controls. Its sentences show it can't see the mask. On a control
+where the green covered everything except the shell, it wrote that the green covered the shell
+and part of the background. Sonnet called all 10 controls bad and was the only judge that both
+passed and discriminated.
+
+By the rule the two valid judges had to agree on good, which happened for 11 of 50 (0.22). Sonnet
+alone gives 38 of 50 good (0.76, CI 0.63 to 0.86). Both are under 0.80, so the result doesn't
+depend on how much I trust Pixtral. The pre-registration allowed no third try, so P3, the cutout
+test, is reported as not testable with these masks. P1, P2 and P4 use full photos and go ahead.
+
+What I take from it:
+
+- Off-the-shelf 8B to 12B vision models are not usable as mask judges here. One says yes to
+  everything, the other says partial to everything. Neither can tell the green overlay from the
+  photo underneath. Sonnet can.
+- The masks got clearly better (Sonnet: 0.64 to 0.76), but slabs, impressions in matrix and
+  specimens in jars are still hard for a single box prompt. Getting past 0.80 likely needs either
+  several prompts per photo or a segmenter tuned on fossil photos.
+- If I want the cutout comparison later, it needs a fresh pre-registration and a judge setup
+  that has already passed a control check, not one I check after the fact.
+
+## Embeddings frozen
+
+Both backbones are embedded on the 3407 probe photos, full view only, and hashed into the
+experiment 04 log before any probe. `embed_specimens.py` no longer runs a kNN probe on its own,
+so nothing can be peeked at before milestone 6.
+
+One thing I didn't expect: two Yale coral photos came out with identical DINOv2 vectors although
+the files differ. The difference is a thin strip of text near the bottom edge, and DINOv2's
+standard preprocessing center-crops to 224 x 224, so it never sees the edges. SigLIP 2 squashes
+the whole photo instead. Rulers and labels often sit near the edges, so the two models get
+different amounts of museum setup to look at. I logged that before running any probe, so if the
+backbones disagree later I can't invent the explanation after the fact.
+
 ## Next
 
 1. Finish the full pilot download (15 x 250) and look at per-class and per-museum counts.
