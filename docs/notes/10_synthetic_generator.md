@@ -43,7 +43,7 @@ For every grid cell `(host, depth, frequency, x_center)` it emits the *same* 2D 
 
 ## Honest limitations / decisions
 
-- **Not yet simulated.** gprMax isn't installed on the Mac (deferred, see note 07). The `.in` files are written and structurally tested, but the FDTD output is unverified until they run on the CUDA box. I'm explicit that "tests pass" means "the input files are well-formed," not "the physics output is validated." The §3.2 fidelity check (reproduce Peredo's triplet / Catanzariti's hyperbola) is the gate before any sim is used for training.
+- **Not yet simulated.** gprMax isn't installed on the Mac (deferred, see note 07). The `.in` files are written and structurally tested, but the FDTD output is unverified until they run on the CUDA box. I'm explicit that "tests pass" means "the input files are well-formed," not "the physics output is validated." The §3.2 fidelity check (reproduce Schettino's triplet / Garilli's hyperbola) is the gate before any sim is used for training.
 - **Idealized geometry.** Target is a cylinder (uniform cross-section), homogeneous host, no clutter yet, lossless target. That's deliberate for the *first* clean causal test. Shape variety, heterogeneous soil (fixed-seed `#fractal_box` so it's identical across target types), and conductivity sweeps come after H1a/H1b are decided, adding them now would muddy the control.
 - **Small grid.** 32 models is a pilot to validate the pipeline. The full set scales the same config up (more depths/hosts/positions/seeds).
 

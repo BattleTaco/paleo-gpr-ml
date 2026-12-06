@@ -38,6 +38,7 @@
 
 - [x] **Specimen photo track: env + foundation models** (2026-12-03, `docs/notes/13_specimen_photo_setup.md`, `src/vision/foundation_check.py`). Repo `.venv` with stable torch 2.14.1+cu130 on the 5090 (nightly no longer needed). SAM 2 (sam2.1-hiera-large) and DINOv2-large load and run: 0.036 s per SAM mask, ~690 DINOv2 images/s, 1.6 GB VRAM. Suite 34/34. Photos not in the repo yet, they go in `data/raw/specimen_photos/` (gitignored).
 - [x] **GBIF specimen photo pilot pipeline** (2026-12-03, `docs/notes/14_gbif_pilot_pipeline.md`, `configs/gbif_pilot.yaml`, `src/data/download_gbif_specimens.py`, `src/vision/filter_photo_type.py`, `src/vision/segment_specimens.py`, `src/vision/embed_specimens.py`). CC0 fossil photos from GBIF, 15 classes x 250, spread over 11 to 17 museums per class with a 50% cap. SigLIP 2 filter drops NHMUK register scans and label cards. Grounding DINO box prompt cut tiny SAM masks from 11 to 2 of 49 on the test run. Full pilot: 3697 photos from 6 museums.
+- [x] **gprMax running on the 5090, pilot simulated, fidelity check run (did not pass)** (2026-12-03, `docs/notes/15_gprmax_on_5090.md`, `src/data/run_gprmax_models.py`, `src/data/check_gprmax_fidelity.py`, `results/figures/gprmax_fidelity_*.png`, `results/tables/gprmax_fidelity.csv`). gprMax 4.0.2 from a PyPI wheel into the repo `.venv`, GPU via OpenCL (pycuda can't build here: no MSVC, no CUDA toolkit, no admin). GPU matches CPU to ~6e-6, but on the 2D pilot grid the CPU is ~4x faster per B-scan (GPU wins past ~0.4M cells: 4x at 1.6M, 11x in 3D). 32 pilot B-scans simulated, merged, converted to images + YOLO labels (16 s per B-scan effective). Fidelity: 800 MHz cells pass polarity (bone vs void ~-0.98) and control magnitude (anti/bone 0.94-1.00); 400 MHz fails (10 cm target below tuning thickness); hyperbola velocity fit biased +10-17% (simulator velocity itself checks out within ~3%). **Schettino's + - + triplet is a low-eps porous-bone signature**, the opposite of my `bone` class. Suite 39/39.
 - [x] **Experiment 04, museum shortcut in fossil photo embeddings** (2026-12-03, pre-registered in `docs/experiments/experiment_04_photo_shortcut.md`, results in `docs/notes/16_museum_shortcut_results.md`, `src/vision/shortcut_probe.py`, `results/experiment_04/`). 3407 photos, 15 classes, 6 museums. Filter audit, specimen groups and both mask gates done by three-annotator AI consensus with a logged amendment for each. P1, P2, P4 supported on DINOv2 and SigLIP 2 (G = 0.29 and 0.32); P3 not testable because the mask gate failed twice. Open: how much of the gap is photo setup versus different taxa per museum. Own-photo anchor (section 8) waits on my photos. Suite 40/40.
 - [x] **Experiment 05, edge blanking** (2026-12-04, pre-registered in `docs/experiments/experiment_05_edge_blanking.md`, results in `docs/notes/18_edge_blanking_results.md`, `src/vision/blank_views.py`, `src/vision/edge_probe.py`, `results/experiment_05/`). Same probe set, three views (full, center with the outer 15% grey, ring with only that band), no crop. E1 supported (the band names the museum, P1 0.64), E2 refuted on DINOv2 (G drop 0.003) and inconclusive on SigLIP 2 (0.029, all from A_in falling; A_out flat on both), E3 supported (museum still readable from the center, P1 0.57 and 0.62). Genus-matched test not feasible on current data (3 usable genera). Suite 48/48.
 - [x] **Experiment 06, museum erasure** (2026-12-04, pre-registered in `docs/experiments/experiment_06_museum_erasure.md`, results in `docs/notes/19_museum_erasure_results.md`, `src/vision/museum_erasure.py`, `results/experiment_06/`). LEACE on museum-within-class directions, refit in every fold, random-rank control. L1 supported (mechanically: linear museum probe at chance), L2 refuted on both backbones (A_out gain -0.019 DINOv2, -0.008 SigLIP 2), L3 signs agree. Exploratory kNN: museum still readable after erasure (0.31 and 0.30 above chance). Suite 55/55.
@@ -61,6 +62,48 @@
 
 ## What to do next (in priority order)
 
+> **2026-12-03, gate before anything else (note 15):** the fidelity check did not pass, so no
+> synthetic B-scan gets used for training yet. In order:
+> 1. ~~Decide how to amend H1 for the Schettino finding.~~ Done 2026-12-03: amendment A1 (experiment_03
+>    section 11, note 09). Bone becomes a sweep of r relative to each host (porous +0.20, null, mineralized
+>    -0.20), limestone 6 -> 8.4 from Garilli's velocities, 10 values x 2 hosts x 40 cells =
+>    800 B-scans (~3.6 h CPU). Sweep support in
+>    `generate_gprmax_models.py` and the porous 2.5 point in `check_gprmax_fidelity.py` done
+>    2026-12-03 (note 15, "A1 code step"). Sweep fidelity checks 1-2 written and run on the 800 MHz half of the
+>    A1 grid (40 B-scans): all 4 cells pass signs and mirror amplitudes, after fixing a
+>    first-arrival pick bug (note 15).
+> 2. ~~Decide what to do with 400 MHz on 10 cm targets.~~ Decided 2026-12-03 (D1, note 15): kept and
+>    reported as the tuning-regime condition, never gated; polarity gates count 800 MHz only.
+>    New evidence 2026-12-03 (note 15): with known-sign flat references and a phase readout, high-eps
+>    targets read cleanly at 400 MHz, but near a quarter wavelength the top and base echoes merge and
+>    the first arrival's sign flips (held-out sand r = -0.20 read positive). A thin-bed rule set
+>    from physics failed its held-out confirmation (12/14 decided, 1 wrong). 800 MHz is clean on
+>    every readout. A thickness sweep or a two-interface inversion would be needed to keep 400 MHz.
+> 3. Replace the limb-picking hyperbola fit (cross-correlation picks or a migration velocity scan).
+>    Done 2026-12-03 (tracked picks + exact cylinder path, note 15). It wasn't the picks: a
+>    full-space control reads v within 0.3%, and the remaining +15-24% on the real cells comes from
+>    the antennas sitting on the air-ground interface. Full-space control added as check 3b (passes).
+>    Decided 2026-12-03 (D2): 3b gates kinematics, check 3 is reported as the air-ground bias.
+>    **Hard condition:** build a half-space travel-time model before any velocity or depth from
+>    these readouts is used on real data.
+> 4. ~~Fix the Sicily citation everywhere: first author is V. Garilli, not Catanzariti.~~ Done 2026-12-03.
+> 5. (Grid convergence 2026-12-03: identical sequences at 2, 1 and 0.5 mm, peaks within 0.2%, so
+>    this is physics, not grid.) Schettino re-run at A1 values: all bone-alone and porous variants
+>    give the expected signs, but
+>    eps 15 on the Mn layer gives - - + - instead of - + -. Decided 2026-12-03 (D3): the hand-written
+>    string was wrong; check 4 now gates on r >= 0.90 against an exact 1D stack prediction, all six
+>    variants kept (lowest r 0.961, passes). Open, not gated: FDTD peaks are 1.19 to 1.31x the 1D ones.
+> 6. Work through the prioritized change list at the end of
+>    `docs/research/gpr_readout_and_transfer/report.md` (2026-12-03 literature sweep): known-sign flat
+>    references and a phase-based polarity estimator with an "undetermined" band for 400 MHz, an
+>    onset (AIC) picker, and an exact-series 2D cylinder check. Done so far: same-phase picks and
+>    the exact cylinder path (item 3), and the 1 mm / 0.5 mm rerun (item 5, didn't change it).
+> 8. Thickness sweep (h / lambda_in 1/20 to 2, both hosts, both signs of r), arc rule and its
+>    criterion frozen as of 2026-12-03. Maps where 400 MHz polarity stops being observable.
+> 7. ~~Re-run `check_gprmax_fidelity.py`.~~ Done 2026-12-03 with D1 to D3: gate `pass: true`
+>    (summary_a1.json). Next: generate the full A1 set (about 80 min at pilot
+>    geometry on CPU, about 10 h for deeper scenes with CPU and GPU together, sizes in note 15).
+
 > **2026-06-10 reframe:** The thesis is now the falsifiable hypothesis **H1** in
 > `docs/notes/09_research_hypothesis.md` (void→fossil transfer fails due to polarity
 > inversion; characterize + close it). That reorders the work below: spec the experiment
@@ -80,7 +123,7 @@ Pre-registered in **`docs/experiments/experiment_03_transfer.md`**: the train x 
 
 | Parameter | Values |
 |---|---|
-| Bone permittivity | 7-12 (from Peredo et al. 2024) |
+| Bone permittivity | 7-12 (from Schettino et al. 2024) |
 | Sediment permittivity | 3-5 (dry sand), 10-25 (wet) |
 | Target shapes | Elliptical bone fragment, bone cluster, articulated skeleton approx |
 | Depths | 0.3-1.5 m |
@@ -95,7 +138,7 @@ Pre-registered in **`docs/experiments/experiment_03_transfer.md`**: the train x 
 4. Create `src/data/process_gprmax_output.py`, convert gprMax HDF5 output to 224x224 JPEG images matching my real data format. Generate corresponding YOLO annotation files from known target positions.
 5. **Validation checks before training**:
    - Visual plausibility: do synthetic B-scans look like real GPR data?
-   - Polarity triplet: verify bone targets produce the positive-negative-positive pattern from Peredo et al.
+   - Polarity triplet: verify bone targets produce the positive-negative-positive pattern from Schettino et al. (2026-12-03: that triplet belongs to low-eps bone, see note 15)
    - Hyperbola shape: compare synthetic bone hyperbolas with real utility hyperbolas
    - Add realistic noise to synthetic data
 6. Create `notebooks/05_synthetic_data_exploration.ipynb`, visualize and validate the synthetic data, compare with real data side by side.

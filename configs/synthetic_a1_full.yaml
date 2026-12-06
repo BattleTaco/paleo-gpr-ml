@@ -1,0 +1,62 @@
+# Full A1 set (experiment_03 s3.2 and deviation D1): 40 geometry cells per host x 10 sweep
+# values x 2 hosts = 800 B-scans. Same physics as synthetic_controlled.yaml, only the grid differs.
+# Cell layout decided 2026-12-03 (note 15, "Full A1 set"): 32 cells at 800 MHz carry the
+# polarity tests; 8 cells at 400 MHz are the tuning-regime condition (reported, never gated).
+#
+# Controlled synthetic GPR generation for the H1 transfer experiment.
+#
+# This drives src/data/generate_gprmax_models.py. The design principle (see
+# docs/experiments/experiment_03_transfer.md C0-C2 and docs/notes/09_research_hypothesis.md) is to hold
+# scene geometry, depth, host medium, and target geometry constant across target types, and
+# vary only the target dielectric. That is what lets us read the result causally.
+#
+# Pilot mode (no target.sweep_r): for every (host, depth, freq, x_center) cell we emit the same
+# scene four times, once per target type, sharing a scene_id so they pair exactly:
+#   void      eps = 1            (air-filled, low eps, positive top polarity, matches real cavities)
+#   bone      eps = bone_eps     (fossil-like, high eps, negative top polarity)
+#   anti_bone eps computed        (low eps, |reflection| matched to bone, positive polarity, H1b control)
+#   null      eps = host          (no contrast, negative control, should be ~undetectable)
+
+experiment:
+  name: synthetic_a1_full
+  seed: 42
+
+domain:
+  air_gap_m: 0.04        # air layer above the ground surface (antenna sits here)
+  ground_depth_m: 0.30   # modeled ground thickness below the surface
+  width_m: 0.50          # survey-line width (x)
+  dx_m: 0.002            # spatial step (2 mm) -> resolves up to ~GHz features
+
+antenna:
+  separation_m: 0.04     # tx-rx offset
+  trace_step_m: 0.004    # src/rx move this far per B-scan trace
+  time_window_ns: 12.0   # record length
+
+target:
+  # Amendment A1 (experiment_03 s1, s3.2): the target is a sweep of the signed reflection r
+  # relative to each host, eps_t = eps_h ((1 - r) / (1 + r))^2. Each cell gets void plus one
+  # model per r (r = 0 is written as "null"). Named points: porous bone r = +0.20, null r = 0,
+  # mineralized bone r = -0.20. Delete sweep_r to get the old pilot's 4 fixed types back.
+  sweep_r: [0.30, 0.20, 0.10, 0.05, 0.0, -0.05, -0.10, -0.20, -0.30]
+  bone_eps: 9.0          # pilot only (used when sweep_r is absent): mid of Schettino's 7-12 range
+  void_eps: 1.0
+  radius_m: 0.05         # 10 cm diameter idealized cross-section (cylinder)
+  host_sigma_s_m: 0.005  # mild ground loss; same for all target types
+  target_sigma_s_m: 0.0  # keep target lossless so eps is the ONLY variable
+
+grid:
+  hosts:                 # name: relative permittivity
+    dry_sand: 4.0
+    limestone: 8.4       # Garilli et al. 2023 p.9 velocities 9.77-11.20 cm/ns -> eps 9.4-7.2;
+                         # 8.4 = their most-reported v (10.37 cm/ns). No eps in the paper. If
+                         # their hyperbola fits read high like mine (note 15), true eps is higher.
+                         # Was 6.0 (12.2 cm/ns, faster than any velocity they report).
+  layout:
+    - freqs_mhz: [800]       # main polarity condition (32 cells)
+      depths_m: [0.10, 0.13, 0.16, 0.20]   # to the target centre, from the surface
+      radii_m: [0.04, 0.05]
+      x_centers_m: [0.19, 0.23, 0.27, 0.31]
+    - freqs_mhz: [400]       # tuning-regime condition (8 cells), D1
+      depths_m: [0.10, 0.20]
+      radii_m: [0.04, 0.05]
+      x_centers_m: [0.23, 0.27]

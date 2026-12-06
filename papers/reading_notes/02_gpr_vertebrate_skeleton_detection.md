@@ -1,6 +1,17 @@
 # Reading Notes: GPR Vertebrate Skeleton Detection (2024)
 
-**Citation**: Peredo et al. (2024). Detection of vertebrate skeletons using GPR trace analysis. Ica Desert, Peru.
+**Citation**: Schettino, A., Ghezzi, A., Collareta, A., Pierantoni, P. P., Tassi, L., and Di Celma, C. (2024). Detection of Vertebrate Skeletons by Ground Penetrating Radars: An Example from the Ica Desert Fossil-Lagerstätte. *Remote Sensing* 16(20), 3858. https://doi.org/10.3390/rs16203858
+
+(2026-12-03: I had this filed as "Peredo et al. 2024" since March. Nobody by that name is on the paper, the title page of the PDF and Crossref both say Schettino et al. Same mistake as the Garilli one, fixed everywhere, see note 15.)
+
+> **Correction, 2026-12-03 (note 15).** Parts of this note are wrong about the physics. In the
+> paper the whale bones read as *low*-eps, high-velocity intervals (air and gypsum in the pores),
+> not high-eps, and the + - + triplet is that porous bone plus a thin Mn-oxide layer under it.
+> The triplet also comes from fitting signed Ricker wavelets to single traces (their forward
+> model), not from a formal deconvolution. Two of the dielectric values they quote are weak: the
+> gypsum eps of 2.37 looks like an optical-frequency number (gypsum is about 6.5 at 750 MHz,
+> Martinez & Byrnes 2001), and hematite ~19 has no citation in the text (the one measured value
+> I found is 12-15 at 3 GHz). Details in `docs/research/gpr_readout_and_transfer/`.
 **Read**: 2026-03-23
 
 ---

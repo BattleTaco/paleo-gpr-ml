@@ -129,7 +129,7 @@ Grad-CAM on the trained ResNet18 to see what spatial regions drive predictions
 ### What I learned
 
 - **The intersection of ML + GPR + fossils is genuinely empty.** Archaeological GPR detection with ML exists. Fossil detection with GPR exists (physics-based). Nobody has combined ML + GPR for fossil detection. This is the gap I'm filling.
-- **Fossilized bone produces a positive-negative-positive polarity triplet** in GPR traces (Peredo et al.). Permittivity of mineralized bone is ~7-12 vs. ~3-5 for dry sediment. This contrast is detectable.
+- **Fossilized bone produces a positive-negative-positive polarity triplet** in GPR traces (Schettino et al.). Permittivity of mineralized bone is ~7-12 vs. ~3-5 for dry sediment. This contrast is detectable.
 - **Hyperbolic signatures from bones look similar to utility hyperbolas.** The Sicily paper shows dinosaur bones producing diffraction hyperbolas that are geometrically similar to what pipes produce. This means my infrastructure GPR model might partially transfer.
 - **gprMax synthetic data is standard practice** in GPR ML research. Multiple groups use it to supplement scarce real data. This validates my planned synthetic data pipeline.
 - **Minimal annotations can work** if the architecture and augmentation are right. Knutsen achieved 0.96 Dice with only 18 annotated CT slices using UNet + EfficientNet-V2 + heavy augmentation.
@@ -139,7 +139,7 @@ Grad-CAM on the trained ResNet18 to see what spatial regions drive predictions
 
 - My research contribution is clear: first ML-based fossil detection from GPR data, bridging infrastructure GPR training data to paleontological targets via synthetic data.
 - Should compare YOLO with Faster R-CNN for detection (both used in GPR literature).
-- Synthetic data pipeline with gprMax should use dielectric values from Peredo et al. and reproduce the polarity triplet signature.
+- Synthetic data pipeline with gprMax should use dielectric values from Schettino et al. and reproduce the polarity triplet signature.
 - Include Hilbert transform / instantaneous amplitude as an input feature (already implemented, validated by Sicily paper).
 - Use Dice and IoU for evaluation if I do segmentation, not pixel accuracy.
 - Consider iterative annotation workflow from Knutsen for scaling up GPR annotations.
@@ -150,6 +150,71 @@ Grad-CAM on the trained ResNet18 to see what spatial regions drive predictions
 - Object detection experiment (YOLO on cavities + utilities annotations)
 - Synthetic data plan with gprMax for fossil-like GPR targets
 - Consider Faster R-CNN as alternative to YOLO
+
+---
+
+## 2026-12-04 - Experiment 03 on the full A1 set: first H1 readout
+
+Catch-up entry. Between March and now the work lived in notes 08 to 17 and in
+`docs/experiments/experiment_03_transfer.md`; this log points at them instead of repeating them.
+
+### What I did
+
+- Simulated all 800 A1 B-scans in gprMax on the 5090 box (40 geometry cells per host, 10 sweep
+  values each, 800 and 400 MHz). Setup and run in note 15.
+- Ran the fidelity gate (deviations D1 to D3). It failed on 4 of 64 cells; the cause was a
+  Hilbert wrap-around bug in the readout, not the physics. Fixed and diffed row by row before any
+  training (D4, note 15).
+- Fixed the label boxes (A3), switched to grouped 5-fold CV over cells (A2), added the column-hit
+  check and null negatives (A4). All logged before training.
+- Trained 75 YOLOv8n detectors (void, rm020, void_flip; 5 folds x 5 seeds).
+
+### What I learned
+
+- At IoU 0.5 the void-trained detector falls off a cliff at r = 0 (AP 0.98 to 0.24 at r = -0.2).
+  Under the column-hit check it barely moves (0.98 to 0.97 in dry sand, 0.87 in limestone).
+  Pre-registered verdicts: H1a and H1b box-confounded, H1c not supported.
+- The cause is echo geometry: for dense targets the detector boxes the lens-focused base echo
+  instead of the top (`results/tables/box_placement_void.csv`). Sign-flip augmentation doesn't
+  help. Polarity, as such, does not break transfer on this set.
+- Lens physics and the reference list behind it: `docs/research/gpr_readout_and_transfer/report.md`.
+
+### What confused me
+
+- How much of the residual 0.06 asymmetry at column hit is sign and how much is the weaker top
+  echo at r = -0.3. Answered by A5 the same day (preliminary intervals): a sign-free envelope
+  detector keeps the asymmetry (D 0.039, H1a 0.070, both clear of zero) and the same base-echo
+  box slide. The residual is echo geometry, not sign (note 15). Final at 10,000 resamples:
+  D 0.039 [0.023, 0.053], H1a 0.070 [0.053, 0.084].
+- Analysis latency: the cell bootstrap is now batched (`APMetric`), 3.7 h to 100 s, verified
+  against the old path to 1e-12 in tests and to 0.0005 on the real data (score ties).
+
+### Decisions made
+
+- Report H1 as not supported on the controlled set, with the IoU result as a box confound.
+- A6 (physics label boxes, retrained, final): IoU 0.5 mirror D 0.67 [0.63, 0.70], so the cliff is real
+  mislocalization, not the label convention. Physics labels close the IoU 0.3 gap (0.34 to 0.09) and
+  shrink the column-hit gap to 0.017 [0.002, 0.031]; the box still starts on the base echo (note 15).
+- A7 (antenna-model check) registered before any run (e6a556b); the H1d rewrite becomes A8.
+- A7 part 1: with GSSI- and MALA-like 3D antenna models the base echo still beats the top on dense
+  targets (8/8, ratio 1.36 to 1.77), lands where the A6 model says (8/8) and polarity flips as
+  predicted (12/12). The lens is not an artifact of the 2D line source (note 15).
+- A7 part 2 (B-scans, 25 void-trained detectors): detection carries over (P5 6/6). The box slide
+  holds for the GSSI-like antenna but splits for the MALA-like one (P4 3/4, not supported as registered);
+  no detector boxes the top echo alone with either.
+- A8 / H1d (2026-12-05): on published fossil radargrams (Schettino 2024, Garilli 2023; 5 usable
+  crops) the void-trained detector doesn't find bone (bone beats host 3/5, p = 0.50; scores 0.006 to
+  0.10). No author-read dense bone exists in these sources, so the box-slide prediction is
+  untestable on real data. The paper's real-data claim has to be scoped to that (note 15).
+- A9 (2026-12-05): the A2 folds leaked (62/64 test cells had a shifted twin in training). On
+  geometry-grouped folds H1a becomes supported (column hit 0.103 [0.058, 0.141]) and H1c hit-only;
+  the sign control at column hit drops to 0.024 with a CI over zero. A9 is now the protocol (note 15).
+- A9 downstream (2026-12-05): on A9 folds the envelope arm (A5) keeps the main verdicts, so sign
+  still isn't what the detector uses. With physics labels (A6) the detection-level gap falls to
+  0.042, under the 0.10 bar, so H1a's "supported" depends on the label convention; the IoU 0.5 gap
+  (0.70) and mirror D (0.60) don't. Occlusion keeps its direction (base mask hurts more on 51/64
+  and 50/64 cells, p <= 4e-6).
+- Status: final for the main arms (10,000 resamples, same verdicts as the preview). Physics reader (Cbase) read sign right on 576 of 576 images at 800 MHz, so sign is readable; the detector just does not use it.
 
 ---
 

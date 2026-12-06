@@ -1,0 +1,2978 @@
+{
+  "gate": {
+    "gate_freqs_mhz": [
+      800.0
+    ],
+    "sweep_signs": true,
+    "sweep_pairs": true,
+    "kinematics_fullspace_3b": true,
+    "schettino_vs_1d": true,
+    "tuning_regime_report": {
+      "dry_sand_d010_r040_x23_f0400": {
+        "sign_pass": false,
+        "pair_pass": false
+      },
+      "dry_sand_d010_r040_x27_f0400": {
+        "sign_pass": false,
+        "pair_pass": false
+      },
+      "dry_sand_d010_r050_x23_f0400": {
+        "sign_pass": false,
+        "pair_pass": true
+      },
+      "dry_sand_d010_r050_x27_f0400": {
+        "sign_pass": false,
+        "pair_pass": true
+      },
+      "dry_sand_d020_r040_x23_f0400": {
+        "sign_pass": false,
+        "pair_pass": false
+      },
+      "dry_sand_d020_r040_x27_f0400": {
+        "sign_pass": false,
+        "pair_pass": false
+      },
+      "dry_sand_d020_r050_x23_f0400": {
+        "sign_pass": false,
+        "pair_pass": false
+      },
+      "dry_sand_d020_r050_x27_f0400": {
+        "sign_pass": false,
+        "pair_pass": false
+      },
+      "limestone_d010_r040_x23_f0400": {
+        "sign_pass": false,
+        "pair_pass": true
+      },
+      "limestone_d010_r040_x27_f0400": {
+        "sign_pass": false,
+        "pair_pass": true
+      },
+      "limestone_d010_r050_x23_f0400": {
+        "sign_pass": true,
+        "pair_pass": true
+      },
+      "limestone_d010_r050_x27_f0400": {
+        "sign_pass": true,
+        "pair_pass": true
+      },
+      "limestone_d020_r040_x23_f0400": {
+        "sign_pass": false,
+        "pair_pass": true
+      },
+      "limestone_d020_r040_x27_f0400": {
+        "sign_pass": false,
+        "pair_pass": true
+      },
+      "limestone_d020_r050_x23_f0400": {
+        "sign_pass": false,
+        "pair_pass": true
+      },
+      "limestone_d020_r050_x27_f0400": {
+        "sign_pass": false,
+        "pair_pass": true
+      }
+    },
+    "pass": true
+  },
+  "n_cells": 0,
+  "fullspace_kinematics": {
+    "host_eps": 4.0,
+    "depth_m": 0.2,
+    "v_err_frac": 0.003092369955783658,
+    "zc_err_m": -0.0025285879393119604,
+    "x0_err_m": 2.368013207743047e-08,
+    "n_picks": 96,
+    "pass": true
+  },
+  "n_sweep_cells": 80,
+  "sweep_sign_pass_all": false,
+  "sweep_pair_pass_all": false,
+  "sweep_cells": {
+    "dry_sand_d010_r040_x19_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.012658310141665,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.0277185468810204,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.0455801236955655,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9787404677917573,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d010_r040_x23_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0125500959465341,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.0276982356379727,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.0455890453661,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9787409645074608,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d010_r040_x27_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0125414071527659,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.0276874468750283,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.045581499580923,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9787379872775237,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d010_r040_x31_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0127172216362235,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.0277241810904039,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.045606051071783,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9787590609949277,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d010_r050_x19_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9760452739672052,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9550480557260994,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9418224140912143,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9360830069989619,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d010_r050_x23_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9760621241396249,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9550563355379483,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9418001480348163,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9360829936095668,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d010_r050_x27_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9760609495061406,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.955013488123096,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9418019157098422,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9360700488742809,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d010_r050_x31_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.976114852605883,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9550476979589871,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9418180276639422,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9360787947211134,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d013_r040_x19_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0191144942502395,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.0412235013891216,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.0707695572727653,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0070737984773808,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d013_r040_x23_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0191457353260258,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.0412694147222523,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.070793086393387,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0071060923468609,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d013_r040_x27_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0191583218934364,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.0412094115247288,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.070770179514621,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0070928164891468,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d013_r040_x31_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.019118990302233,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.041189813272448,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.070736911765495,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0070801810074765,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d013_r050_x19_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9844925406326974,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9714018174331795,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9745551656862036,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9835295539157837,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d013_r050_x23_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9844467544111825,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9713119659866775,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9745049138119345,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9835533981308494,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d013_r050_x27_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9842983365698272,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9713082845690385,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9745052468779701,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9835266236898571,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d013_r050_x31_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9842382282703253,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9712829861666996,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9744882615718552,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9835484175705762,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d016_r040_x19_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0230097107208547,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.0490104957144073,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.0845196521580573,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0219926120972995,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d016_r040_x23_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0230644651654937,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.04896851516027,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.0845598908445495,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.021985769092417,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d016_r040_x27_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0230281160759216,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.0490003936262706,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.08456908260327,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0219811511115728,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d016_r040_x31_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0230084975989737,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.0490738630086192,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.084580761593026,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0220050576732786,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d016_r050_x19_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.987643566753731,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9778390047692661,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9873825579039015,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0011851506356617,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d016_r050_x23_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9875002305992892,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9778417990892464,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9873378084040116,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0011624709737104,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d016_r050_x27_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.987501512717215,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9777856365668662,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9873106626890837,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0011595557918664,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d016_r050_x31_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9875636692345193,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.977843206063346,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9873768352702791,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0011712519782567,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d020_r040_x19_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0267060918782829,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.056400203707134,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.0972107854548885,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.035421264413281,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d020_r040_x23_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0266322221543873,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.0563928534657363,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.097201636374426,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0353938845590047,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d020_r040_x27_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0266488628699346,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.056396144866171,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.0972234742648692,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0353907215066873,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d020_r040_x31_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0266550282067564,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.0564101227292224,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.0971926101742095,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0353976028220542,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d020_r050_x19_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9906250256166128,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9837046329508532,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9991489738856794,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0173123621978484,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d020_r050_x23_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9907029763544654,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9837414070249768,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9991650082414958,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0173115703429705,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d020_r050_x27_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9905007706827234,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9836998449375951,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.999140843186872,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0172998200890087,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d020_r050_x31_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.99050406831484,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9837316169272206,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9991328464894487,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0173081195493219,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d010_r040_x23_f0400": {
+      "sign_pass": false,
+      "pair_pass": false,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.8496589493385023,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.7315153065875415,
+          "gated": true,
+          "amp_ok": false
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.5853055808940639,
+          "gated": true,
+          "amp_ok": false
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.4674607033579525,
+          "gated": true,
+          "amp_ok": false
+        }
+      ]
+    },
+    "dry_sand_d010_r040_x27_f0400": {
+      "sign_pass": false,
+      "pair_pass": false,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.8497081488337929,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.7314177492353857,
+          "gated": true,
+          "amp_ok": false
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.5853260848132789,
+          "gated": true,
+          "amp_ok": false
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.4674500450407939,
+          "gated": true,
+          "amp_ok": false
+        }
+      ]
+    },
+    "dry_sand_d010_r050_x23_f0400": {
+      "sign_pass": false,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9790152143144459,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9784485376486494,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.8504041400162072,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.8035941793107991,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d010_r050_x27_f0400": {
+      "sign_pass": false,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9790288499830939,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9784281105453891,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.8504311992727036,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.8035556141924396,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d020_r040_x23_f0400": {
+      "sign_pass": false,
+      "pair_pass": false,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.8408845637465714,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.7140886621537045,
+          "gated": true,
+          "amp_ok": false
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.5425768506928316,
+          "gated": true,
+          "amp_ok": false
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.41262541334262937,
+          "gated": true,
+          "amp_ok": false
+        }
+      ]
+    },
+    "dry_sand_d020_r040_x27_f0400": {
+      "sign_pass": false,
+      "pair_pass": false,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.8407859439779818,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.7140640840557791,
+          "gated": true,
+          "amp_ok": false
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.5425840758948435,
+          "gated": true,
+          "amp_ok": false
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.41262175068308393,
+          "gated": true,
+          "amp_ok": false
+        }
+      ]
+    },
+    "dry_sand_d020_r050_x23_f0400": {
+      "sign_pass": false,
+      "pair_pass": false,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9530250912634305,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.8940099484645858,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.7019222069291143,
+          "gated": true,
+          "amp_ok": false
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.8479426527170638,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "dry_sand_d020_r050_x27_f0400": {
+      "sign_pass": false,
+      "pair_pass": false,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9529465235055767,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.8940871324415142,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.701916438663828,
+          "gated": true,
+          "amp_ok": false
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.8479791805216745,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d010_r040_x19_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9862131844459152,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9717169921588238,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9585519676197645,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9725484292865055,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d010_r040_x23_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9862249538718566,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9717229971081711,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9585284526890349,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9725487263504933,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d010_r040_x27_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9862583714521426,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9717149231335469,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9585251508145334,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.972547997762899,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d010_r040_x31_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9862374804497813,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9717247052104088,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9585153168710651,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.97253476569566,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d010_r050_x19_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9862195122981073,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9704307798242678,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.942421174495436,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9228235430310291,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d010_r050_x23_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9861878866675885,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9704039349294822,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9424309612875992,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9228251029804461,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d010_r050_x27_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9861896911979143,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9703905866700407,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9424063955687009,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9228259969325149,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d010_r050_x31_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9861413145877788,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9703996070350226,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9424170226093437,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9228235986167057,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d013_r040_x19_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9886404937424621,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9765551791434187,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9679342558409965,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9855430721831709,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d013_r040_x23_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9886384350604892,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9765893345488418,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.967925254023886,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9855428097700539,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d013_r040_x27_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9886914513517089,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9765995151750176,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9679520637322602,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9855361556253597,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d013_r040_x31_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9886937780241776,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9765797402218216,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9679290833003403,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9855284635002474,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d013_r050_x19_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9886861474768164,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9753883500101725,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9517065071843459,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9326733110935908,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d013_r050_x23_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9886974661761483,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9753922431788629,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9517149727290333,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9326853119998888,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d013_r050_x27_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9887190149031659,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9753892018931157,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9517112171472937,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9326750022642408,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d013_r050_x31_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9887107041124803,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9753823041956048,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9517127736010451,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9326789119857722,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d016_r040_x19_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9902774102120093,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9797799839246585,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.974312279667629,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9940778153001859,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d016_r040_x23_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.990305509461763,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9797818298177932,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9743180792203047,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9940817713680734,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d016_r040_x27_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9902913921833292,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9797821648247367,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9743202483303394,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9940800522875818,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d016_r040_x31_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9903922903003686,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9798331034642052,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9743164084382341,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9940755184050989,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d016_r050_x19_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9902583714327855,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9784791206903206,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9570207564286244,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9476340609705979,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d016_r050_x23_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9902485268353449,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9784714339193992,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9570134807063401,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9476302660394756,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d016_r050_x27_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9903033326772266,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9784818792045922,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9570285174247125,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9476355587243097,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d016_r050_x31_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9902921795514106,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9784957078237649,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9570289934925861,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9476283009097205,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d020_r040_x19_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9917734456650762,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9826171647570511,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9804494111493852,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0043069611130198,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d020_r040_x23_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9917827851773632,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9826116557784742,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9804456210579554,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0043074754710282,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d020_r040_x27_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.991768032271163,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9826178786812455,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9804512947645697,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0043089094424247,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d020_r040_x31_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9917496229858459,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9826000456281129,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.980446933207631,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.004300236121162,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d020_r050_x19_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9916388837307679,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9812313477701414,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9631714320582606,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.954215306514005,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d020_r050_x23_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9916134785016846,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.981232583361271,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9631814762098277,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9542124471759063,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d020_r050_x27_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9916000938678995,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9812304949846409,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.963178188170963,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9542106014962469,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d020_r050_x31_f0800": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 0.9915965304296765,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9812219063427016,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 0.9631728569152399,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9542103001907707,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d010_r040_x23_f0400": {
+      "sign_pass": false,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0750977749875974,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.0793486001758128,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.028633465196144,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.8745505362583733,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d010_r040_x27_f0400": {
+      "sign_pass": false,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.075193526166529,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.0793130787239174,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.0286342179977777,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.8745462711800923,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d010_r050_x23_f0400": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.027418523985925,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.0473443083125609,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.0214492764511358,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9065176737109498,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d010_r050_x27_f0400": {
+      "sign_pass": true,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0275325554003787,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.0473571020089854,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.0214724700716824,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9065124382387244,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d020_r040_x23_f0400": {
+      "sign_pass": false,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0537915246562888,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9658367589291278,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.052818911931977,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9438281333283406,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d020_r040_x27_f0400": {
+      "sign_pass": false,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.053818341805387,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 0.9658928478924357,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.0528056962586854,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 0.9438367011535986,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d020_r050_x23_f0400": {
+      "sign_pass": false,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.056098066220375,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.1048792214596213,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.1142175851078446,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0095096448580274,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    },
+    "limestone_d020_r050_x27_f0400": {
+      "sign_pass": false,
+      "pair_pass": true,
+      "pairs": [
+        {
+          "pair": "rp005/rm005",
+          "abs_r": 0.05,
+          "amp_ratio": 1.0561712551159552,
+          "gated": false,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp010/rm010",
+          "abs_r": 0.1,
+          "amp_ratio": 1.1048038483765956,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp020/rm020",
+          "abs_r": 0.2,
+          "amp_ratio": 1.1142345489261802,
+          "gated": true,
+          "amp_ok": true
+        },
+        {
+          "pair": "rp030/rm030",
+          "abs_r": 0.3,
+          "amp_ratio": 1.0095473432125075,
+          "gated": true,
+          "amp_ok": true
+        }
+      ]
+    }
+  },
+  "schettino_pass": true,
+  "polarity_pass_all": null,
+  "amp_match_pass_all": null,
+  "hyperbola_pass_all": null,
+  "thresholds": {
+    "amp_ratio": [
+      0.8,
+      1.25
+    ],
+    "v_tol_frac": 0.05,
+    "zc_tol_m": 0.01,
+    "x0_tol_m": 0.004
+  },
+  "schettino": {
+    "porous_e2p5_sequence": [
+      [
+        "+",
+        7.42,
+        0.001
+      ],
+      [
+        "-",
+        8.18,
+        -0.001
+      ],
+      [
+        "+",
+        8.92,
+        0.001
+      ]
+    ],
+    "porous_e2p5_hand_match": true,
+    "porous_e2p5_corr_1d": 0.9840090984126385,
+    "porous_e2p5_amp_ratio_1d": 1.3001576534288548,
+    "porous_e2p5_pass": true,
+    "porous_e2p5_corr_1d_fullwidth": 0.9912261242269771,
+    "porous_e2p5_amp_ratio_1d_fullwidth": 0.9859551061215857,
+    "porous_e2p5_width_gain": 1.3186783509273925,
+    "porous_e2p5_mn_sequence": [
+      [
+        "+",
+        7.26,
+        0.002
+      ],
+      [
+        "-",
+        7.99,
+        -0.005
+      ],
+      [
+        "+",
+        8.78,
+        0.005
+      ]
+    ],
+    "porous_e2p5_mn_hand_match": true,
+    "porous_e2p5_mn_corr_1d": 0.9899473329704995,
+    "porous_e2p5_mn_amp_ratio_1d": 1.2253147500663761,
+    "porous_e2p5_mn_pass": true,
+    "porous_e2p5_mn_corr_1d_fullwidth": 0.9960104489725615,
+    "porous_e2p5_mn_amp_ratio_1d_fullwidth": 0.9615049368224986,
+    "porous_e2p5_mn_width_gain": 1.274371771938784,
+    "bone_e9_sequence": [
+      [
+        "-",
+        7.55,
+        -0.002
+      ],
+      [
+        "+",
+        8.37,
+        0.002
+      ],
+      [
+        "-",
+        9.22,
+        -0.001
+      ]
+    ],
+    "bone_e9_hand_match": true,
+    "bone_e9_corr_1d": 0.9811898347143593,
+    "bone_e9_amp_ratio_1d": 1.3103830531865266,
+    "bone_e9_pass": true,
+    "bone_e9_corr_1d_fullwidth": 0.9994147226665904,
+    "bone_e9_amp_ratio_1d_fullwidth": 1.0262308133079734,
+    "bone_e9_width_gain": 1.276889210686055,
+    "bone_e9_mn_sequence": [
+      [
+        "-",
+        8.26,
+        -0.003
+      ],
+      [
+        "+",
+        9.09,
+        0.005
+      ],
+      [
+        "-",
+        9.89,
+        -0.002
+      ]
+    ],
+    "bone_e9_mn_hand_match": true,
+    "bone_e9_mn_corr_1d": 0.9778004216632481,
+    "bone_e9_mn_amp_ratio_1d": 1.1887930158050168,
+    "bone_e9_mn_pass": true,
+    "bone_e9_mn_corr_1d_fullwidth": 0.996028550394815,
+    "bone_e9_mn_amp_ratio_1d_fullwidth": 0.9796985941955919,
+    "bone_e9_mn_width_gain": 1.213427295750187,
+    "bone_e15_sequence": [
+      [
+        "-",
+        7.6,
+        -0.003
+      ],
+      [
+        "+",
+        8.54,
+        0.003
+      ],
+      [
+        "-",
+        9.48,
+        -0.001
+      ]
+    ],
+    "bone_e15_hand_match": true,
+    "bone_e15_corr_1d": 0.9838074225153315,
+    "bone_e15_amp_ratio_1d": 1.3059795704467958,
+    "bone_e15_pass": true,
+    "bone_e15_corr_1d_fullwidth": 0.9984584195349946,
+    "bone_e15_amp_ratio_1d_fullwidth": 1.0330343845836971,
+    "bone_e15_width_gain": 1.2642169417943363,
+    "bone_e15_mn_sequence": [
+      [
+        "-",
+        7.47,
+        -0.002
+      ],
+      [
+        "-",
+        8.56,
+        -0.002
+      ],
+      [
+        "+",
+        9.34,
+        0.005
+      ],
+      [
+        "-",
+        10.18,
+        -0.003
+      ]
+    ],
+    "bone_e15_mn_hand_match": false,
+    "bone_e15_mn_corr_1d": 0.961070932755039,
+    "bone_e15_mn_amp_ratio_1d": 1.1847541150605483,
+    "bone_e15_mn_pass": true,
+    "bone_e15_mn_corr_1d_fullwidth": 0.9956396258702341,
+    "bone_e15_mn_amp_ratio_1d_fullwidth": 1.0008334289812562,
+    "bone_e15_mn_width_gain": 1.1837675288948974,
+    "schettino_pass": true
+  }
+}
