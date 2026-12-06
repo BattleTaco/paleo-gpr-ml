@@ -1,36 +1,48 @@
-"""DINOv2 embeddings for specimen photos, plus a first look at what they encode.
+"""Frozen embeddings of the experiment 04 probe set, one file per backbone (milestone 5).
 
-    python -m src.vision.embed_specimens --data-dir data/raw/specimen_photos/gbif_pilot
+    python -m src.vision.embed_specimens embed --data-dir D --backbone dinov2
+    python -m src.vision.embed_specimens embed --data-dir D --backbone siglip2
+    python -m src.vision.embed_specimens check --data-dir D
 
-Embeds two views of every photo:
-- full:   the photo as it is
-- cutout: the SAM 2 cutout on white (needs segment_specimens.py first), so background,
-          trays, labels and scale bars are gone
+The probe set is every row of _groups/groups.csv with use = True. Only the full view: the mask
+gate failed twice, so P3 and the cutout view are off (experiment 04, section 10).
 
-Then a leave-one-out k-nearest-neighbour probe (cosine, k=10) on each view:
-- class accuracy:            can neighbours tell the fossil class?
-- museum accuracy:           can neighbours tell which museum took the photo?
-- cross-museum class acc.:   class accuracy when neighbours from the same museum are banned
+Backbones (experiment 04, section 5), revisions pinned:
+- dinov2:  facebook/dinov2-large, pooler output, 1024-d
+- siglip2: google/siglip2-so400m-patch14-384, image features, 1152-d
 
-The last one is the shortcut check. If class accuracy drops a lot once same-museum neighbours
-are banned, the embedding is partly recognizing photo style, not fossils. That is the same kind
-of confound I worry about in the GPR work (synthetic looks different from real), so I want a
-number on it before training anything.
+Vectors are L2-normalised and saved in groups.csv order to
+<data-dir>/_emb/<backbone>_full_probe.npz with x, files, labels, institutions, groups.
+No probe runs here. The probes and P1, P2, P4 are milestone 6.
 
-This is exploratory, not a result. No held-out split, no tuning, nothing to report yet.
-Saves <data-dir>/_emb/embeddings_<view>.npz (files, labels, institutions, vectors).
+`check` makes sure each file is complete, finite, unit length and in probe-set order, compares
+the DINOv2 vectors with the ones cached for the specimen groups in milestone 3, and prints a
+SHA-256 of each vector array for the freeze record.
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 from pathlib import Path
 
 import numpy as np
 import torch
 from PIL import Image
 
-DINO_ID = "facebook/dinov2-large"
+BACKBONES = {
+    "dinov2": ("facebook/dinov2-large", "47b73ee"),
+    "siglip2": ("google/siglip2-so400m-patch14-384", "e8e4872"),
+}
+DINO_ID = BACKBONES["dinov2"][0]
+
+
+def _image_vec(model, batch) -> torch.Tensor:
+    if "siglip" in model.config.model_type:
+        o = model.get_image_features(**batch)
+        # transformers 5 returns an output object here, older versions a plain tensor
+        return o if isinstance(o, torch.Tensor) else o.pooler_output
+    return model(**batch).pooler_output
 
 
 @torch.inference_mode()
@@ -40,7 +52,7 @@ def embed(paths: list[Path], model, proc, device: str, bs: int = 64) -> np.ndarr
         imgs = [Image.open(p).convert("RGB") for p in paths[i:i + bs]]
         batch = proc(images=imgs, return_tensors="pt").to(device)
         with torch.autocast(device, dtype=torch.bfloat16):
-            v = model(**batch).pooler_output
+            v = _image_vec(model, batch)
         out.append(torch.nn.functional.normalize(v.float(), dim=-1).cpu())
     return torch.cat(out).numpy()
 
@@ -65,40 +77,70 @@ def knn_probe(x: np.ndarray, y: np.ndarray, group: np.ndarray | None = None, k: 
     return correct / len(y)
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--data-dir", required=True)
-    args = ap.parse_args()
-    data = Path(args.data_dir)
-    with open(data / "manifest.csv", encoding="utf-8", newline="") as f:
-        rows = list(csv.DictReader(f))
-    labels = np.array([r["label"] for r in rows])
-    insts = np.array([r["institution"] for r in rows])
+def probe_rows(data: Path) -> list[dict]:
+    with open(data / "_groups" / "groups.csv", encoding="utf-8", newline="") as f:
+        return [r for r in csv.DictReader(f) if r["use"] == "True"]
 
+
+def out_path(data: Path, backbone: str) -> Path:
+    return data / "_emb" / f"{backbone}_full_probe.npz"
+
+
+def cmd_embed(data: Path, backbone: str) -> None:
     from transformers import AutoImageProcessor, AutoModel
 
-    device = "cuda"
-    proc = AutoImageProcessor.from_pretrained(DINO_ID)
-    model = AutoModel.from_pretrained(DINO_ID).to(device).eval()
+    mid, rev = BACKBONES[backbone]
+    rows = probe_rows(data)
+    proc = AutoImageProcessor.from_pretrained(mid, revision=rev)
+    model = AutoModel.from_pretrained(mid, revision=rev).to("cuda").eval()
+    x = embed([data / r["file"] for r in rows], model, proc, "cuda")
+    dest = out_path(data, backbone)
+    dest.parent.mkdir(exist_ok=True)
+    np.savez_compressed(dest, x=x, files=np.array([r["file"] for r in rows]),
+                        labels=np.array([r["label"] for r in rows]),
+                        institutions=np.array([r["institution"] for r in rows]),
+                        groups=np.array([r["group"] for r in rows]))
+    print(f"{backbone}: {x.shape} -> {dest}")
 
-    views = {"full": [data / r["file"] for r in rows]}
-    cut = [data / "_seg" / "cutouts" / r["file"] for r in rows]
-    if all(p.exists() for p in cut):
-        views["cutout"] = cut
+
+def cmd_check(data: Path) -> None:
+    rows = probe_rows(data)
+    files = np.array([r["file"] for r in rows])
+    for backbone in BACKBONES:
+        z = np.load(out_path(data, backbone), allow_pickle=False)
+        x = z["x"]
+        norms = np.linalg.norm(x, axis=1)
+        assert np.array_equal(z["files"], files), f"{backbone}: files not in probe-set order"
+        assert np.isfinite(x).all(), f"{backbone}: non-finite values"
+        assert np.allclose(norms, 1, atol=1e-3), f"{backbone}: not unit length"
+        # identical vectors are only allowed inside one specimen group (no split can part them)
+        _, inv = np.unique(x.round(5), axis=0, return_inverse=True)
+        seen: dict[int, set] = {}
+        for k, g in zip(inv.ravel(), z["groups"]):
+            seen.setdefault(int(k), set()).add(g)
+        assert all(len(g) == 1 for g in seen.values()), f"{backbone}: repeat across groups"
+        n_rep = len(x) - len(seen)
+        sha = hashlib.sha256(np.ascontiguousarray(x).tobytes()).hexdigest()
+        print(f"{backbone:<8} {x.shape}  finite, unit length, probe order, "
+              f"{n_rep} repeat(s) within a group  sha256 {sha}")
+    old = np.load(data / "_emb" / "dinov2_full_kept.npz", allow_pickle=False)
+    pos = {f: i for i, f in enumerate(old["files"])}
+    new = np.load(out_path(data, "dinov2"), allow_pickle=False)["x"]
+    cos = np.array([new[i] @ old["x"][pos[f]] for i, f in enumerate(files)])
+    print(f"dinov2 vs milestone 3 cache: cosine min {cos.min():.4f}, median {np.median(cos):.4f}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("command", choices=["embed", "check"])
+    ap.add_argument("--data-dir", required=True)
+    ap.add_argument("--backbone", choices=list(BACKBONES), default="dinov2")
+    a = ap.parse_args()
+    data = Path(a.data_dir)
+    if a.command == "embed":
+        cmd_embed(data, a.backbone)
     else:
-        print("no cutouts yet, run segment_specimens.py first for the cutout view")
-
-    (data / "_emb").mkdir(exist_ok=True)
-    print(f"{len(rows)} photos, {len(set(labels))} classes, {len(set(insts))} museums")
-    print(f"{'view':<8}{'class acc':>11}{'museum acc':>12}{'cross-museum class acc':>24}")
-    for name, paths in views.items():
-        x = embed(paths, model, proc, device)
-        np.savez_compressed(data / "_emb" / f"embeddings_{name}.npz", x=x, labels=labels,
-                            institutions=insts, files=np.array([r["file"] for r in rows]))
-        print(f"{name:<8}{knn_probe(x, labels):>11.3f}{knn_probe(x, insts):>12.3f}"
-              f"{knn_probe(x, labels, group=insts):>24.3f}", flush=True)
-    chance = max(np.unique(labels, return_counts=True)[1]) / len(labels)
-    print(f"majority-class baseline: {chance:.3f}")
+        cmd_check(data)
 
 
 if __name__ == "__main__":

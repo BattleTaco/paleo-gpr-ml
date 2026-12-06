@@ -1,0 +1,52 @@
+{
+  "gate": {
+    "background": {
+      "kappa": 0.41647762571828006,
+      "ref_agree": 0.7448275862068966,
+      "ref_n": 145,
+      "consensus_share": 0.726643598615917,
+      "passes": false
+    },
+    "scale": {
+      "kappa": 0.3753252522688326,
+      "ref_agree": 0.9939759036144579,
+      "ref_n": 166,
+      "consensus_share": 0.8458876763375033,
+      "passes": false
+    },
+    "colour_chart": {
+      "kappa": 0.5990952018676339,
+      "ref_agree": 0.9627659574468085,
+      "ref_n": 188,
+      "consensus_share": 0.9630023955283471,
+      "passes": false
+    },
+    "label": {
+      "kappa": 0.3419875737849254,
+      "ref_agree": 0.9747899159663865,
+      "ref_n": 119,
+      "consensus_share": 0.6454618046313548,
+      "passes": false
+    },
+    "fill": {
+      "kappa": 0.5974023551648243,
+      "ref_agree": 0.5548780487804879,
+      "ref_n": 164,
+      "consensus_share": 0.8440244876231036,
+      "passes": false
+    },
+    "views": {
+      "kappa": 0.6636464430400946,
+      "ref_agree": 0.9588235294117647,
+      "ref_n": 170,
+      "consensus_share": 0.8538727708277881,
+      "passes": true
+    }
+  },
+  "passing": [
+    "views"
+  ],
+  "enough": false,
+  "attributes_sha256": "408623ef1fe6b049b51bb22e5f18009c2ebd0b1de72351b5c88a70c41a04d163",
+  "second_annotator": "pixtral"
+}

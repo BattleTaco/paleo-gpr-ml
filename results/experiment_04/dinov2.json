@@ -1,0 +1,292 @@
+{
+  "backbone": "dinov2",
+  "n_photos": 3407,
+  "museums": [
+    "FMNH",
+    "LACM",
+    "MNHNL",
+    "NHMUK",
+    "USNM",
+    "YPM"
+  ],
+  "n_classes": 15,
+  "logreg": {
+    "A_in": 0.7581178200221581,
+    "A_in_ci": [
+      0.744304674628264,
+      0.7715396960148533
+    ],
+    "A_out": 0.4724488675287288,
+    "A_out_ci": [
+      0.4574740323316183,
+      0.5015696375918977
+    ],
+    "G": 0.28566895249342933,
+    "G_ci": [
+      0.25801811986676276,
+      0.2991461825497664
+    ],
+    "A_out_per_museum": {
+      "FMNH": 0.35105430720519654,
+      "LACM": 0.4920281243810655,
+      "MNHNL": 0.5073387650622554,
+      "NHMUK": 0.464610888205507,
+      "USNM": 0.5184718982841097,
+      "YPM": 0.47595144390562555
+    },
+    "scored_photos_out": 3407,
+    "per_class_recall_in": {
+      "Anthozoa": 0.7450819672131148,
+      "Bivalvia": 0.7419354838709677,
+      "Cephalopoda": 0.7692307692307694,
+      "Crinoidea": 0.6925619834710743,
+      "Echinoidea": 0.8360655737704917,
+      "Elasmobranchii": 0.752991452991453,
+      "Gastropoda": 0.8345679012345679,
+      "Insecta": 0.65,
+      "Magnoliopsida": 0.7737499999999999,
+      "Malacostraca": 0.6024193548387096,
+      "Mammalia": 0.873170731707317,
+      "Merostomata": 0.7848484848484848,
+      "Polypodiopsida": 0.8327485380116959,
+      "Rhynchonellata": 0.7253218884120172,
+      "Trilobita": 0.7570731707317073
+    },
+    "per_class_recall_out": {
+      "Anthozoa": 0.5655737704918032,
+      "Bivalvia": 0.5282258064516129,
+      "Cephalopoda": 0.7125506072874493,
+      "Crinoidea": 0.1322314049586777,
+      "Echinoidea": 0.36065573770491804,
+      "Elasmobranchii": 0.47435897435897434,
+      "Gastropoda": 0.6296296296296297,
+      "Insecta": 0.38934426229508196,
+      "Magnoliopsida": 0.6625,
+      "Malacostraca": 0.43548387096774194,
+      "Mammalia": 0.6016260162601627,
+      "Merostomata": 0.46464646464646464,
+      "Polypodiopsida": 0.6666666666666666,
+      "Rhynchonellata": 0.48068669527896996,
+      "Trilobita": 0.6536585365853659
+    }
+  },
+  "knn": {
+    "A_in": 0.7456704070122033,
+    "A_in_ci": [
+      0.7319264843744138,
+      0.7591954724515174
+    ],
+    "A_out": 0.44154827962137977,
+    "A_out_ci": [
+      0.4263337611973387,
+      0.4699767545545425
+    ],
+    "G": 0.30412212739082356,
+    "G_ci": [
+      0.27701482213162826,
+      0.31770627430969045
+    ],
+    "A_out_per_museum": {
+      "FMNH": 0.3579757079823192,
+      "LACM": 0.4038423450188156,
+      "MNHNL": 0.4839959460300573,
+      "NHMUK": 0.44852062839930606,
+      "USNM": 0.5109943179449485,
+      "YPM": 0.41181845908474607
+    },
+    "scored_photos_out": 3407
+  },
+  "baselines": {
+    "chance_in": 0.06666666666666667,
+    "chance_out": 0.07086695387253063,
+    "museum_only_in": 0.14472343654850203,
+    "museum_only_out": null
+  },
+  "P1": {
+    "stat": 0.5675466188007297,
+    "ci": [
+      0.5546004407205001,
+      0.5795927060154871
+    ],
+    "n_classes": 15,
+    "per_class": {
+      "Anthozoa": {
+        "k": 5,
+        "museums": [
+          "FMNH",
+          "MNHNL",
+          "NHMUK",
+          "USNM",
+          "YPM"
+        ],
+        "bal_acc": 0.7676307872323669,
+        "excess": 0.5676307872323669
+      },
+      "Bivalvia": {
+        "k": 6,
+        "museums": [
+          "FMNH",
+          "LACM",
+          "MNHNL",
+          "NHMUK",
+          "USNM",
+          "YPM"
+        ],
+        "bal_acc": 0.7687166255391046,
+        "excess": 0.602049958872438
+      },
+      "Cephalopoda": {
+        "k": 5,
+        "museums": [
+          "FMNH",
+          "LACM",
+          "MNHNL",
+          "NHMUK",
+          "YPM"
+        ],
+        "bal_acc": 0.7898466400223069,
+        "excess": 0.5898466400223068
+      },
+      "Crinoidea": {
+        "k": 4,
+        "museums": [
+          "FMNH",
+          "MNHNL",
+          "NHMUK",
+          "YPM"
+        ],
+        "bal_acc": 0.9030364479518367,
+        "excess": 0.6530364479518367
+      },
+      "Echinoidea": {
+        "k": 3,
+        "museums": [
+          "MNHNL",
+          "USNM",
+          "YPM"
+        ],
+        "bal_acc": 0.8835840971334343,
+        "excess": 0.5502507638001011
+      },
+      "Elasmobranchii": {
+        "k": 4,
+        "museums": [
+          "MNHNL",
+          "NHMUK",
+          "USNM",
+          "YPM"
+        ],
+        "bal_acc": 0.8276039886196973,
+        "excess": 0.5776039886196973
+      },
+      "Gastropoda": {
+        "k": 6,
+        "museums": [
+          "FMNH",
+          "LACM",
+          "MNHNL",
+          "NHMUK",
+          "USNM",
+          "YPM"
+        ],
+        "bal_acc": 0.8703382826053634,
+        "excess": 0.7036716159386968
+      },
+      "Insecta": {
+        "k": 6,
+        "museums": [
+          "FMNH",
+          "LACM",
+          "MNHNL",
+          "NHMUK",
+          "USNM",
+          "YPM"
+        ],
+        "bal_acc": 0.8859484101807737,
+        "excess": 0.7192817435141071
+      },
+      "Magnoliopsida": {
+        "k": 2,
+        "museums": [
+          "USNM",
+          "YPM"
+        ],
+        "bal_acc": 0.9220833333333334,
+        "excess": 0.42208333333333337
+      },
+      "Malacostraca": {
+        "k": 4,
+        "museums": [
+          "FMNH",
+          "MNHNL",
+          "USNM",
+          "YPM"
+        ],
+        "bal_acc": 0.7852504809375269,
+        "excess": 0.5352504809375269
+      },
+      "Mammalia": {
+        "k": 4,
+        "museums": [
+          "MNHNL",
+          "NHMUK",
+          "USNM",
+          "YPM"
+        ],
+        "bal_acc": 0.8187335216572503,
+        "excess": 0.5687335216572503
+      },
+      "Merostomata": {
+        "k": 2,
+        "museums": [
+          "MNHNL",
+          "YPM"
+        ],
+        "bal_acc": 0.9013636363636361,
+        "excess": 0.40136363636363614
+      },
+      "Polypodiopsida": {
+        "k": 3,
+        "museums": [
+          "MNHNL",
+          "USNM",
+          "YPM"
+        ],
+        "bal_acc": 0.7961583924349882,
+        "excess": 0.4628250591016549
+      },
+      "Rhynchonellata": {
+        "k": 4,
+        "museums": [
+          "FMNH",
+          "MNHNL",
+          "USNM",
+          "YPM"
+        ],
+        "bal_acc": 0.9006499989811927,
+        "excess": 0.6506499989811927
+      },
+      "Trilobita": {
+        "k": 5,
+        "museums": [
+          "FMNH",
+          "MNHNL",
+          "NHMUK",
+          "USNM",
+          "YPM"
+        ],
+        "bal_acc": 0.7089213056847985,
+        "excess": 0.5089213056847985
+      }
+    },
+    "verdict": "supported"
+  },
+  "P2": {
+    "G": 0.28566895249342933,
+    "ci": [
+      0.25801811986676276,
+      0.2991461825497664
+    ],
+    "verdict": "supported"
+  }
+}
