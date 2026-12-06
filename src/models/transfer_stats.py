@@ -243,6 +243,45 @@ class APMetric:
         return out
 
 
+class RecallAtFPPI(APMetric):
+    """``recall_at_fppi`` with the same batched bootstrap path as ``APMetric``.
+
+    The registered secondary metric (experiment_03 section 4): recall at the score threshold that
+    allows ``fppi`` false positives per image. In a draw, the image count and the false positives
+    both scale with each cell's multiplicity, so the threshold moves with the draw.
+    """
+
+    def __init__(self, iou_thr: float | str = 0.5, fppi: float = 0.1):
+        super().__init__(iou_thr)
+        self.fppi = fppi
+
+    def __call__(self, images: Sequence[ImageResult]) -> float:
+        return recall_at_fppi(images, fppi=self.fppi, iou_thr=self.iou_thr)
+
+    def batch(
+        self, run: Sequence[ImageResult], cells: list[str], weights: np.ndarray
+    ) -> np.ndarray:
+        tp, ci, n_gt_cell = self._prep(run, cells)
+        bc = _by_cell(run)
+        n_img_cell = np.array([len(bc.get(c, [])) for c in cells], float)
+        n_gt = weights @ n_gt_cell
+        allowed = self.fppi * (weights @ n_img_cell)
+        out = np.full(len(weights), np.nan)
+        if tp.size == 0:
+            out[n_gt > 0] = 0.0
+            return out
+        fp = 1.0 - tp
+        for a in range(0, len(weights), self.CHUNK):
+            w = weights[a : a + self.CHUNK][:, ci]
+            ctp = np.cumsum(w * tp, axis=1)
+            cfp = np.cumsum(w * fp, axis=1)
+            last = (cfp <= allowed[a : a + self.CHUNK, None]).sum(axis=1) - 1  # cfp is monotone
+            got = np.where(last >= 0, ctp[np.arange(len(w)), np.maximum(last, 0)], 0.0)
+            ng = n_gt[a : a + self.CHUNK]
+            out[a : a + self.CHUNK] = np.where(ng > 0, got / np.where(ng > 0, ng, 1.0), np.nan)
+        return out
+
+
 def _weights(draws: np.ndarray, n_cells: int) -> np.ndarray:
     w = np.zeros((len(draws), n_cells))
     np.add.at(w, (np.repeat(np.arange(len(draws)), draws.shape[1]), draws.ravel()), 1.0)

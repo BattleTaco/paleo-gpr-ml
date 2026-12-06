@@ -17,6 +17,10 @@ the curve table only:
 - H1c: recovery = (AP(void_flip) - AP(void)) / (AP(rm020) - AP(void)) at r = -0.20, with its CI.
 - Cnull: void-trained false positives per image on r = 0.
 
+``--metric recall`` swaps AP for the registered secondary metric (experiment_03 section 4), recall
+at the score threshold allowing 0.1 false positives per image, and writes ``*_recall01`` tables.
+The 0.10 support rule was set for AP; for recall it is reported as a reading, not a verdict.
+
 An IoU 0.5 result counts as support only if the column-hit check agrees (A4). If IoU says yes
 and the column hit says no, the verdict is "box-confounded".
 """
@@ -39,6 +43,7 @@ from src.models.transfer_stats import (
     APMetric,
     Estimate,
     ImageResult,
+    RecallAtFPPI,
     _cells_draws,
     _seed_mean,
     _seed_means,
@@ -138,12 +143,15 @@ def ratio_estimate(num_a, num_b, den_a, den_b, metric, n_boot, seed=0) -> Estima
     return Estimate(float(point), float(lo), float(hi))
 
 
-def ap_curve(runs: list[list[dict]], iou: float, n_boot: int) -> list[dict]:
+METRICS = {"ap": APMetric, "recall": RecallAtFPPI}
+
+
+def ap_curve(runs: list[list[dict]], iou: float, n_boot: int, kind: str = "ap") -> list[dict]:
     """AP with cell-bootstrap CI per (host, freq, r) for one detector's per-seed records.
 
     r = 0 (null) has no ground truth and is skipped; void is reported with r = "void".
     """
-    metric = APMetric(iou)
+    metric = METRICS[kind](iou)
     rows = []
     for host, freq, rr in sorted({(r["host"], r["freq_mhz"], _r_of(r)) for r in runs[0]}):
         if rr == 0.0:
@@ -171,7 +179,9 @@ def ap_curve(runs: list[list[dict]], iou: float, n_boot: int) -> list[dict]:
     return rows
 
 
-def analyze(root: Path, n_boot: int = N_BOOT, suffix: str = "", cluster: str = "cell") -> dict:
+def analyze(
+    root: Path, n_boot: int = N_BOOT, suffix: str = "", cluster: str = "cell", kind: str = "ap"
+) -> dict:
     """*suffix* picks a representation arm, e.g. "_env" for the A5 envelope runs; *cluster* the
     bootstrap unit (scene, or geometry group for A9)."""
     runs = {c: load(root, c + suffix, cluster) for c in ("void", "rm020", "void_flip")}
@@ -181,10 +191,10 @@ def analyze(root: Path, n_boot: int = N_BOOT, suffix: str = "", cluster: str = "
     out: dict = {"n_seeds": {c: len(v) for c, v in runs.items()}, "iou": {}}
     curve_rows = []
     for iou in THRESHOLDS:
-        metric = APMetric(iou)
+        metric = METRICS[kind](iou)
         res: dict = {}
         # Curve: void-trained AP per host, freq, r (and void itself).
-        curve_rows += ap_curve(runs["void"], iou, n_boot)
+        curve_rows += ap_curve(runs["void"], iou, n_boot, kind)
         f800 = 800.0
         # H1b: mirror pairs pooled over hosts, then the shape per host.
         by_r = {
@@ -238,6 +248,7 @@ def analyze(root: Path, n_boot: int = N_BOOT, suffix: str = "", cluster: str = "
                 else "not supported"
             )
     out["min_effect"] = H1_MIN_EFFECT
+    out["metric"] = kind if kind == "ap" else "recall@0.1fppi"
     out["_curve"] = curve_rows
     return out
 
@@ -250,9 +261,11 @@ def main() -> None:
     p.add_argument(
         "--cluster", choices=("cell", "geometry"), default="cell", help="bootstrap unit (A9)"
     )
+    p.add_argument("--metric", choices=tuple(METRICS), default="ap", help="recall: recall@0.1 FPPI")
     a = p.parse_args()
-    res = analyze(a.root, a.n_boot, a.suffix, a.cluster)
+    res = analyze(a.root, a.n_boot, a.suffix, a.cluster, a.metric)
     tag_out = a.suffix + ("_geomclust" if a.cluster == "geometry" else "")
+    tag_out += "_recall01" if a.metric == "recall" else ""
     curve = res.pop("_curve")
     tables = RESULTS_DIR / "tables"
     for iou in THRESHOLDS:

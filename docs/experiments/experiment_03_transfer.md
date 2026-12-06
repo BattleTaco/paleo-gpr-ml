@@ -273,7 +273,8 @@ If T1 + F2 + F3 land, the paper's core claim is made. F4-F6 make it complete and
 
 ## 10. Milestones (gates, not dates)
 
-1. [ ] This spec reviewed/frozen.
+1. [ ] This spec reviewed/frozen. Never formally frozen; every change after the first runs is
+   dated in the amendment log (section 11), which is what a reader should check instead.
 2. [x] gprMax running on CUDA box; fidelity check passes (§3.2). Passed on the full A1 set after
    the D4 windowing fix (2026-12-04, note 15).
    - 2026-12-03: first half done. gprMax 4.0.2 runs on the 5090 (OpenCL GPU backend, matches the
@@ -291,12 +292,16 @@ If T1 + F2 + F3 land, the paper's core claim is made. F4-F6 make it complete and
 4. [x] Real-fossil digitized anchor collected + provenance logged (A8: 5 usable crops, log in
    `papers/sources.md`, calibration in `src/data/a8_crops.json`).
 5. [x] Physics baseline implemented (Cbase, `src/models/run_cbase_sweep.py`).
-6. [ ] C0-C2 run on 2 architectures -> H1a, H1b decided. YOLOv8n done (both box-confounded);
-   the leak check (A9) and the second family (A10) are pending.
-7. [x] C3 adaptation run -> H1c decided: not supported. The DA baseline was dropped (D5).
+6. [x] C0-C2 run on 2 architectures -> H1a, H1b decided (2026-12-06). On the A9 leak-free folds
+   YOLOv8n gives H1a supported and mirror D box-confounded; RT-DETR-l (A10) gives the same
+   verdicts, so by the registered rule the finding is architecture-agnostic.
+7. [x] C3 adaptation run -> H1c decided. On A9 folds it is hit-only: flip augmentation recovers the
+   column-hit gap but not the IoU 0.5 gap (it was "not supported" before the leak fix). The DA
+   baseline was dropped (D5).
 8. [x] C4 real anchor -> H1d decided (A8): detection not supported on published radargrams,
    dense-bone box placement untestable.
-9. [ ] Tables/figures assembled; write-up.
+9. [ ] Tables/figures assembled; write-up. Tables and figures done (T1, F1 to F5 in
+   `results/figures/paper/`, 2026-12-06); write-up pending.
 
 Gate after step 6: if H1a or H1b is refuted, I pivot the paper's story honestly (the data
 decides the narrative), not abandon it. The controls guarantee I learn something either way.
@@ -805,3 +810,23 @@ run. The controlled study found that the void-trained detector already detects d
 fails on box placement because of echo geometry (A5 to A7), so a feature-alignment method aimed at
 domain appearance doesn't address the measured failure. H1c is reported on `rm020` (training on
 the target domain) and `void_flip` only. Figure F4 drops its DA bar.
+
+### Recall at 0.1 FP per image, 2026-12-06: the registered secondary metric, computed late
+
+The integrity check caught that recall@FPR (section 4) was registered but never computed. It's now
+`python -m src.models.analyze_transfer --suffix <arm> --cluster geometry --metric recall`, with a
+batched bootstrap tested against the plain function. Tables: `results/tables/*_recall01*`. Column hit,
+16-group bootstrap, 10,000 draws:
+
+| arm | H1a | mirror D |
+|---|---|---|
+| A9 YOLOv8n | 0.31 [0.07, 0.40] | 0.20 [-0.05, 0.22] |
+| A9 envelope | 0.23 [0.08, 0.33] | 0.06 [-0.08, 0.11] |
+| A9 base-echo labels | 0.05 [-0.02, 0.16] | 0.03 [-0.06, 0.09] |
+| A10 RT-DETR-l | 0.29 [0.14, 0.41] | 0.02 [-0.04, 0.10] |
+
+Same reading as AP: a transfer gap at column hit, no sign effect whose interval clears zero, and the gap
+goes away with base-echo labels. At IoU 0.5 recall is near zero for the void-trained detector, so
+those differences (0.85 to 1.00) mostly measure the box slide. The 0.10 bar was set for AP, so I treat
+these as a reading, not verdicts. H1c recovery on recall is 0.75 at column hit with an interval over
+zero [-0.13, 0.89].
