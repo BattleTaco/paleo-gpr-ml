@@ -7,11 +7,11 @@ over the 16 geometry groups (10,000 draws). Regenerate T1 and F2 to F4 with
 | item | file | status |
 |---|---|---|
 | T1 condition x metric table | `t1_h1_by_arm.md`, `t1_h1_by_arm.csv` | all four arms, including RT-DETR (A10) |
-| F1 synthetic examples and the polarity flip | `../forward_model_1d_polarity.png`, `../sign_vs_r_physics_a1_full.png`, `../lens_example.png` | candidates, not assembled |
+| F1 synthetic examples and the polarity flip | `f1_examples.png` (`python -m src.visualization.plot_f1_examples`) | done |
 | F2 transfer gap H1a, both architectures | `f2_h1a_by_arm.png` | YOLOv8n arms and RT-DETR |
 | F3 sign control (mirror D) | `f3_mirror_d_by_arm.png` | same |
 | F4 recovery H1c | `f4_h1c_recovery.png` | main arm only (DA baseline dropped, D5) |
-| F5 real anchor (H1d, A8) | none yet | Schettino panels can be shown (CC BY 4.0); Garilli crops stay local, numbers only |
+| F5 real anchor (H1d, A8) | `f5_real_anchor.png` (`python -m src.visualization.plot_a8_anchor`) | done, A9 detectors; Schettino pixels (CC BY 4.0), Garilli as scores only |
 | F6 fidelity against published data | `../gprmax_fidelity_schettino_triplet.png` | exists |
 | supporting: AP against signed r | `../transfer_vs_r_iou05_a9.png`, `../transfer_vs_r_hit_a9.png` | A9 folds |
 | supporting: antenna check (A7) | `../a7_antenna_ascans_limestone.png`, `../a7_antenna_bscans_limestone.png` | exists |
