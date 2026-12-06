@@ -20,11 +20,11 @@ def _table(signal: str, seed=0, n_sp=10):
     rng = np.random.default_rng(seed)
     sp, gen, loc, inst = [], [], [], []
     for s in range(n_sp):
-        for l, mu, n in (("p", "A", 6), ("p", "B", 6), ("q", "A", 6), ("q", "B", 6),
+        for lc, mu, n in (("p", "A", 6), ("p", "B", 6), ("q", "A", 6), ("q", "B", 6),
                          ("p", "A", 30), ("q", "B", 30)):
             sp += [f"s{s}"] * n
             gen += [f"g{s}"] * n
-            loc += [l] * n
+            loc += [lc] * n
             inst += [mu] * n
     sp, gen, loc, inst = map(np.array, (sp, gen, loc, inst))
     groups = np.arange(len(sp))
