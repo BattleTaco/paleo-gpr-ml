@@ -1324,6 +1324,15 @@ Two things that differ, for the record:
 - Its predictions are about 40 times larger (300 boxes per image survive the 0.001 floor), so the
   16-group bootstrap took 1 h 50 min against 2 min for YOLO. Worth knowing before a third family.
 
+A8 on the A9 detectors. The A9 rule says every downstream number moves to the new folds, and
+A8 still used the A2 void detectors, so I reran it with the 25 A9 ones
+(`python -m src.models.a8_real_anchor --cond void_a9 --suffix _a9`,
+`results/tables/a8_real_anchor_a9.csv`). Nothing changes in kind: bone beats host on 2 of 5
+pairs (p = 0.81, was 3 of 5), bone scores 0.004 to 0.09 against 0.89 on the detectors' own
+synthetic voids, P2 still has no author-read dense bone to test, and the P3 reference is still
+split 4 to 4. That's paper figure F5 (`src/visualization/plot_a8_anchor.py`), which shows the
+Schettino crop (CC BY 4.0) and the Garilli pairs as scores only.
+
 All four arms are now in T1 and F2 to F4 (`results/figures/paper/`, built by
 `python -m src.visualization.paper_figures`).
 

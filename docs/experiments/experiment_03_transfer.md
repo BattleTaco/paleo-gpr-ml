@@ -718,6 +718,10 @@ indeterminate (the A1 reference sign splits 4 to 4). A first run with mis-placed
 1 of 5 for P1; fixed and rerun, verdicts unchanged. H1d verdict: the controlled findings can't be
 confirmed on published fossil radargrams, and the void-trained detector does not detect bone there.
 
+**A8 on A9 detectors (2026-12-06).** Rerun with the 25 A9 void detectors, as the A9 rule requires:
+P1 bone beats host 2 of 5 (p = 0.81), bone scores 0.004 to 0.09; P2 and P3 as before. H1d verdict
+unchanged (`results/tables/a8_real_anchor_a9.csv`, figure F5).
+
 ### A9, 2026-12-05: folds grouped by geometry, a leak check. Registered before it is run
 
 **Why.** The integrity check before drafting found that A2 folds the scenes, and a scene id

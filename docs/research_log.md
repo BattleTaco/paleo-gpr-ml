@@ -218,6 +218,8 @@ Catch-up entry. Between March and now the work lived in notes 08 to 17 and in
   column hit 0.122; mirror D box-confounded, column hit 0.017 with a CI over zero) and the same
   box slide (+0.63 box heights in limestone at r = -0.3). Architecture-agnostic, as registered.
   Paper T1 and F2 to F4 now carry all four arms (`results/figures/paper/`).
+- A8 rerun on the A9 void detectors (2026-12-06): bone beats host 2/5 (p = 0.81), scores 0.004
+  to 0.09; same reading as before. Paper F5 drawn from it.
 - Status: final for the main arms (10,000 resamples, same verdicts as the preview). Physics reader (Cbase) read sign right on 576 of 576 images at 800 MHz, so sign is readable; the detector just does not use it.
 
 ---

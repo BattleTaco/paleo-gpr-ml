@@ -243,3 +243,8 @@ results/logs/
 # Elsevier figure crops (Garilli et al. 2023): local only, never committed (A8)
 data/external/garilli2023_local/
 data/external/a8_crops_local/
+
+# Reference PDFs whose licence doesn't allow redistribution (kept locally, cited by DOI/arXiv id).
+papers/references/GPR_Dinosaur_Bones_Sicily_2023.pdf
+papers/references/external/GPR_DL_Forward_Solver_arxiv_2207.06527.pdf
+papers/references/external/GPR_DepthNet_arxiv_2008.08731.pdf
