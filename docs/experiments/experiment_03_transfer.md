@@ -631,6 +631,13 @@ supported under the 4-of-4 rule: the GSSI-like antenna slides (24/25 and 23/25 d
 echo), the MALA-like antenna splits (14/25 and 8/25 on the base; the rest draw one tall box from top
 to base). No detector boxes the top echo alone with either antenna.
 
+**Part 2 on A9 detectors (2026-12-06).** Rescored with the 25 A9 void detectors, as the A9 rule
+requires (`results/tables/a7_bscan_detect_a9.csv`). P5 6/6. P4 2/4, still not supported: the
+GSSI-like antenna slides (21/25 and 23/25 detectors put the box centre later than the void's), and
+with the MALA-like antenna 21 of 25 detectors draw one tall box from above the top echo to the
+base on both dense targets, so the median centre lands earlier than the void's. Still no box on
+the top echo alone (every box ends past the top/base midpoint).
+
 ### A8, 2026-12-05: H1d rewritten to test what the controlled study predicts. Registered before any crop is seen
 
 **Why.** H1d as first registered asks whether a polarity-adapted detector beats the void-trained
