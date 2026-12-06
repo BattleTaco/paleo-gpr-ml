@@ -6,6 +6,9 @@ An arm whose summary isn't there yet (e.g. A10 while it trains) is skipped, so r
 after a new arm lands is enough.
 
 - ``t1_h1_by_arm.csv`` and ``.md``: arm x metric x estimate, point and 95% interval, verdicts.
+- ``t1b_recall_by_arm.csv`` and ``.md``: the same estimates on the registered secondary metric,
+  recall at 0.1 false positives per image (``--metric recall`` summaries). The 0.10 bar was set
+  for AP, so this table carries no verdicts.
 - ``f2_h1a_by_arm.png``: the transfer gap H1a per arm, IoU 0.5 and column hit, against the
   registered 0.10 minimum effect.
 - ``f3_mirror_d_by_arm.png``: the sign control (mirror D) per arm, same layout.
@@ -40,16 +43,17 @@ INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 COLORS = {"0.5": BLUE, "hit": ORANGE}
 
 
-def load_arms(tables: Path = TABLES) -> list[tuple[str, str, dict]]:
+def load_arms(tables: Path = TABLES, tag: str = "") -> list[tuple[str, str, dict]]:
+    """*tag* picks the metric: "" for AP, "_recall01" for recall at 0.1 FPPI."""
     out = []
     for suffix, label in ARMS:
-        p = tables / f"transfer_h1_summary_{suffix}_geomclust.json"
+        p = tables / f"transfer_h1_summary_{suffix}_geomclust{tag}.json"
         if p.exists():
             out.append((suffix, label, json.loads(p.read_text())))
     return out
 
 
-def t1_rows(arms: list[tuple[str, str, dict]]) -> list[dict]:
+def t1_rows(arms: list[tuple[str, str, dict]], verdicts: bool = True) -> list[dict]:
     rows = []
     for suffix, label, d in arms:
         for key, name in ESTIMATES:
@@ -71,15 +75,15 @@ def t1_rows(arms: list[tuple[str, str, dict]]) -> list[dict]:
                         "point": round(e["point"], 3),
                         "lo": round(e["lo"], 3),
                         "hi": round(e["hi"], 3),
-                        "verdict": verdict or "",
+                        "verdict": (verdict or "") if verdicts else "reading only",
                     }
                 )
     return rows
 
 
-def write_t1(rows: list[dict], out: Path) -> None:
+def write_t1(rows: list[dict], out: Path, stem: str = "t1_h1_by_arm") -> None:
     out.mkdir(parents=True, exist_ok=True)
-    with (out / "t1_h1_by_arm.csv").open("w", newline="") as fh:
+    with (out / f"{stem}.csv").open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
@@ -103,7 +107,7 @@ def write_t1(rows: list[dict], out: Path) -> None:
             f"| {first['arm_label']} | {est} | {fmt('IoU 0.5')} | {fmt('IoU 0.3')} | "
             f"{fmt('column hit')} | {first['verdict']} |"
         )
-    (out / "t1_h1_by_arm.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / f"{stem}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def _style(ax) -> None:
@@ -194,6 +198,9 @@ def main() -> None:
     arms = load_arms()
     min_effect = arms[0][2].get("min_effect", 0.10)
     write_t1(t1_rows(arms), a.out_dir)
+    recall = load_arms(tag="_recall01")
+    if recall:
+        write_t1(t1_rows(recall, verdicts=False), a.out_dir, "t1b_recall_by_arm")
     forest(
         arms,
         "H1a",

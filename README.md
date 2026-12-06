@@ -6,7 +6,7 @@ fossil-like targets, and if not, characterizing exactly why.
 **Author:** Michael Ramirez (sole author)
 **Status:** active. Radar side: the controlled transfer study (experiment 03) has its
 pre-registered verdicts on leak-free folds (A9, 2026-12-05): a void-trained detector
-does lose dense targets (a 0.10 gap at detection level), but polarity is not what
+does lose dense targets (a 0.10 gap at detection level, 0.04 with base-echo labels), but polarity is not what
 causes it; echo geometry is. That holds with a real antenna model too. On published
 fossil radargrams the detector doesn't find bone, and no published case has the dense
 bone the study is about, so the real-data question stays open. A leak check on the
@@ -66,8 +66,8 @@ leak-free folds.
   verdicts and the same detection gap (0.105). What's left is echo geometry, not polarity.
 - It isn't my label boxes. Boxes that run down to the base echo, with the detectors
   retrained on them, still leave the IoU 0.5 gap at 0.70. With those labels the
-  detection-level gap shrinks to 0.04, under the bar, so the mislocalization is the
-  robust finding and the hit gap partly depends on how boxes are drawn.
+  detection-level gap shrinks to 0.04, under the bar. The mislocalization holds under both
+  labelings; the hit gap partly depends on how boxes are drawn.
 - It isn't YOLO. RT-DETR-l, a transformer detector ten times the size, gets the same
   verdicts, the same detection gap (0.12) and the same box slide.
 - It isn't the idealized source. Under 3D models of a GSSI 1.5 GHz-like and a MALA
