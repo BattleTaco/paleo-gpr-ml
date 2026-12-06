@@ -20,7 +20,7 @@ in `notes/`.
   - `experiment_02_detection.md` detection baseline.
   - `experiment_03_transfer.md` the pre-registered transfer study (H1). This is the spec that
     governs the current work.
-- `paper/` drafts of paper sections.
+- `paper/` the paper outline and submission plan (`outline.md`), and drafts of paper sections.
   - `museum_photos_section.md` the museum specimen photo part (experiments 04 to 12).
 - `planning/` plans and to-do lists.
   - `roadmap.md` the full research roadmap.
@@ -30,7 +30,7 @@ in `notes/`.
   - `synthetic_data_plan.md` the gprMax synthetic data plan.
 - `reference/` background I look things up in.
   - `data_understanding.md` the GPR dataset, formats, and gotchas.
-  - `literature_matrix.md` the paper comparison and gap analysis.
+  - `literature_matrix.md` the paper comparison and gap analysis (June; its "nothing exists" gap claim is superseded, see `paper/outline.md` section 5).
 
 ## A copy lives in Obsidian
 

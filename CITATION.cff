@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this code or the synthetic GPR sweep, please cite it as below."
+title: "paleo-gpr-ml: void-to-fossil transfer in GPR detection, and museum shortcuts in fossil photos"
+authors:
+  - family-names: Ramirez
+    given-names: Michael
+license: MIT
+repository-code: "https://github.com/BattleTaco/paleo-gpr-ml"
+date-released: 2026-12-06
+keywords:
+  - ground-penetrating radar
+  - gprMax
+  - domain shift
+  - shortcut learning
+  - paleontology
+  - museum specimens
+# Add the Zenodo DOI here once the first tagged release is archived (docs/paper/outline.md, 7.1).
