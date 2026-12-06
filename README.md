@@ -12,7 +12,9 @@ fossil radargrams the detector doesn't find bone, and no published case has the 
 bone the study is about, so the real-data question stays open. A leak check on the
 cross-validation folds changed two verdicts (below, and note 15). A second detector
 family, the transformer RT-DETR, gives the same verdicts (A10).
-Photo side: pre-registered experiments 04 to 08 run on real museum specimen photos (December 2026).
+Photo side: pre-registered experiments 04 to 12 on real museum specimen photos (December
+2026). Frozen vision models name the museum that photographed a fossil, from the setup and
+from the fossil's shape, and it isn't which genera or species the museum holds.
 **License:** MIT
 
 ## The claim being tested
