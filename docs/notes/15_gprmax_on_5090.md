@@ -1291,7 +1291,41 @@ On the A2 folds the envelope arm had H1a hit 0.070 and the A6 arm 0.075; both we
   the echo it was trained to box, the top of a void, and on a dense target that echo still carries
   nothing. Still one seed per fold, still exploratory.
 
-The RT-DETR run (A10) already uses A9 folds and is still training.
+## A10: a second detector family gives the same answer (2026-12-06)
+
+Section 5 promised two architecture families, and until now only YOLOv8n had run. A10 trains
+RT-DETR-l (ultralytics, COCO-pretrained, a transformer detector with about 32M parameters against
+YOLOv8n's 3M) on the A9 folds, `void` and `rm020`, 5 folds x 5 seeds, everything else unchanged.
+Driver `scripts/a10_rtdetr.sh`; I paused it at 30 of 50 models on 2026-12-05 and it resumed from
+there (finished runs are skipped).
+
+| 800 MHz, A9 folds | YOLOv8n | RT-DETR-l |
+|---|---|---|
+| H1a, column hit | 0.103 [0.058, 0.141] | 0.122 [0.069, 0.161] |
+| H1a, IoU 0.5 | 0.76 | 0.80 [0.68, 0.87] |
+| mirror D, column hit | 0.024 [-0.022, 0.061] | 0.017 [-0.003, 0.038] |
+| mirror D, IoU 0.5 | 0.60 | 0.62 [0.52, 0.69] |
+| verdicts H1a / D | supported / box-confounded | supported / box-confounded |
+| box top shift at r = -0.3, limestone / dry sand | 0.57 / 0.38 | 0.63 / 0.34 |
+
+(Summary `results/tables/transfer_h1_summary_a10_geomclust.json`, box diagnostic
+`results/tables/box_placement_void_a10.csv`.)
+
+Against the registered reading: both verdicts match and the box shift has the same sign, so the
+finding is **architecture-agnostic**. A transformer detector with ten times the parameters
+does the same thing: it finds dense targets about as well as YOLO does (column-hit AP 0.81 to 0.89
+at r = -0.2), boxes them half a box height too deep, and shows no sign effect at detection level.
+
+Two things that differ, for the record:
+
+- RT-DETR is noisier on empty ground: 2.98 false positives per null image at confidence 0.25,
+  against 0.25 for YOLOv8n. That's the 300 fixed queries showing; it doesn't touch the H1
+  estimates, which are AP differences on target images.
+- Its predictions are about 40 times larger (300 boxes per image survive the 0.001 floor), so the
+  16-group bootstrap took 1 h 50 min against 2 min for YOLO. Worth knowing before a third family.
+
+All four arms are now in T1 and F2 to F4 (`results/figures/paper/`, built by
+`python -m src.visualization.paper_figures`).
 
 ## Things that bit me (for future-me)
 
