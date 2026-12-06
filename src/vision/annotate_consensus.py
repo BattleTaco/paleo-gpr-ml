@@ -160,11 +160,9 @@ def _vec(o) -> torch.Tensor:
     return o if isinstance(o, torch.Tensor) else o.pooler_output
 
 
-def _probe_probs(name: str, pids: list[str], data: Path, audit: str) -> np.ndarray:
-    """Softmax over the five types for one model, prompts averaged per type."""
+def load_probe_model(name: str):
+    """(text_vecs, image_vecs, logit_scale) for one zero-shot model, pinned revision."""
     loader, mid, rev = PROBE_MODELS[name]
-    paths = [blind_dir(data, audit) / f"{p}.jpg" for p in pids]
-    norm = torch.nn.functional.normalize
     if loader == "open_clip":
         import open_clip
         from huggingface_hub import snapshot_download
@@ -196,10 +194,17 @@ def _probe_probs(name: str, pids: list[str], data: Path, audit: str) -> np.ndarr
             x = proc(images=[Image.open(b).convert("RGB") for b in batch],
                      return_tensors="pt").to("cuda")
             return _vec(model.get_image_features(**x)).float()
+    return text_vecs, image_vecs, model.logit_scale.exp().float()
 
+
+def _probe_probs(name: str, pids: list[str], data: Path, audit: str) -> np.ndarray:
+    """Softmax over the five types for one model, prompts averaged per type."""
+    paths = [blind_dir(data, audit) / f"{p}.jpg" for p in pids]
+    norm = torch.nn.functional.normalize
+    text_vecs, image_vecs, scale = load_probe_model(name)
     t = torch.stack([norm(norm(text_vecs(PROMPTS[ty]), dim=-1).mean(0), dim=-1) for ty in TYPES])
     ims = torch.cat([norm(image_vecs(paths[i:i + 32]), dim=-1) for i in range(0, len(paths), 32)])
-    return torch.softmax(model.logit_scale.exp().float() * ims @ t.T, dim=-1).cpu().numpy()
+    return torch.softmax(scale * ims @ t.T, dim=-1).cpu().numpy()
 
 
 @torch.inference_mode()
