@@ -129,7 +129,10 @@ tried and failed gates.
 
 ## Open before submission
 
-- Screen the YPM rock close-ups out of the pool and say how many photos that removes.
+- ~~Screen the YPM rock close-ups out.~~ Done post hoc (10c section 9): 56 rock close-ups
+  (54 YPM) and 95 photos where BiRefNet and SAM disagree (IoU < 0.5, 71 YPM). Dropping both
+  (964 photos, 13 cells) keeps every ratio in T-photo part 2 on the same side of its bars:
+  cutout 0.89 and 0.89, hull 0.88 and 0.88. One sentence in the text, numbers in a supplement.
 - Decide whether 12 gets a sentence or a footnote. Right now it's a sentence with "not
   decided" in it.
 - The integrity check for each experiment is in its note. The draft itself needs one pass of
