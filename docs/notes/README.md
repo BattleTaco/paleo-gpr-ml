@@ -43,6 +43,9 @@ result.
 - `26_outline_probe_results.md` experiment 10b: the outline's museum signal survives smoothing
   and sits in gross shape, largely elongation; GrabCut redraws SAM's outline too closely to
   settle whether SAM is the cause
+- `27_elongation_probe_results.md` experiment 10c: box-free BiRefNet measures the same
+  elongation as SAM; E2 inconclusive because 54 YPM rock close-ups have no fossil to outline;
+  without them the signal is kept in full (post hoc)
 
 The experiment specs these notes refer to live in `../experiments/`. The active to-do list is
 `../planning/next_steps_todo.md`. The runnable notebook for the synthetic step is
