@@ -10,8 +10,9 @@ in this draft is a new result. Places where I still owe something are marked **[
 against T1, T1b, the S table, `transfer_curve_*_a9_geomclust.csv` and note 15 (A7, A8, A9): all
 match. Changes in this pass: the abstract now carries the one-group caveat on the column-hit gap
 (outline 6.1), section 12 says what the smallest sign-flip p means, the CC BY crop is marked as
-changed, an ORCID TODO is added, and every reference has its title. Still open: F6 redraw, the
-Zenodo DOI and data deposit, two IEEE DOIs, and ORCID.
+changed, an ORCID TODO is added, and every reference has its title. Still open: the
+Zenodo DOI and data deposit, and ORCID. (The two IEEE DOIs were resolved later the same day,
+from IEEE Xplore and the Crossref record, and F6 was redrawn from the cached gate runs.)
 
 ---
 
@@ -156,7 +157,18 @@ Before training I required the simulations to reproduce known physics (experimen
 After those fixes the gate passed on the full set: signs and mirror-pair ratios at 800 MHz,
 kinematics, and an exact 1D comparison.
 
-**[F6, TODO]** Redraw `results/figures/gprmax_fidelity_schettino_triplet.png` in the paper style.
+**Figure 6** (`results/figures/paper/f6_fidelity_schettino.png`, drawn by
+`src/visualization/plot_f6_fidelity.py` from the cached gate runs). Check 4 of the gate: a 4 cm
+bone slab at 30 cm in eps 4.5 sediment at 400 MHz, the Schettino et al. (2024) setting, for three
+bone permittivities, alone and on 1 cm of Mn oxide. Solid: gprMax trace minus the empty run.
+Dashed: the exact 1D layered response, multiples included, driven by the same run's flat
+reflection. Both are scaled by the FDTD peak, so the 1D curve sits lower; the FDTD to 1D peak
+ratio (1.19 to 1.31) is reported, not gated. The gate is the correlation inside the shaded
+6 to 11.5 ns window, r >= 0.90; all six pass (0.961 to 0.990). I set 0.90 after seeing the
+numbers, so it is a sanity check with margin. The spike strings are reports only. For
+iron-mineralized bone on Mn oxide the hand-written triplet I started with was wrong: two
+permittivity increases in a row give - - + and then the thin Mn layer rings, and the 1D model
+reads - - + - like the FDTD run (note 15, D3).
 
 ## 5. Detectors and protocol
 
@@ -450,14 +462,14 @@ section 7.6).
   recognition of subsurface utilities and voids: a ground penetrating radar dataset for deep
   learning applications. Data in Brief 59, 111338. doi:10.1016/j.dib.2025.111338.
 - Pham, M.-T. and Lefèvre, S. 2018. Buried object detection from B-scan ground penetrating radar
-  data using Faster-RCNN. IGARSS 2018, 6804 to 6807. arXiv:1803.08414. **[TODO: IEEE DOI]**
+  data using Faster-RCNN. IGARSS 2018, 6804 to 6807. doi:10.1109/IGARSS.2018.8517683.
 - Roberts, D. R. et al. 2017. Cross-validation strategies for data with temporal, spatial,
   hierarchical, or phylogenetic structure. Ecography 40(8), 913 to 929. doi:10.1111/ecog.02881.
 - Schettino, A. et al. 2024. Detection of vertebrate skeletons by ground penetrating radars: an
   example from the Ica Desert Fossil-Lagerstätte. Remote Sensing 16(20), 3858.
   doi:10.3390/rs16203858.
 - Tobin, J. et al. 2017. Domain randomization for transferring deep neural networks from
-  simulation to the real world. IROS 2017, 23 to 30. arXiv:1703.06907. **[TODO: confirm IEEE DOI]**
+  simulation to the real world. IROS 2017, 23 to 30. doi:10.1109/IROS.2017.8202133.
 - Warren, C., Giannopoulos, A. and Giannakis, I. 2016. gprMax. Computer Physics Communications 209,
   163 to 170. doi:10.1016/j.cpc.2016.08.020.
 - Zhao, Y. et al. 2024. DETRs beat YOLOs on real-time object detection. CVPR 2024, 16965 to 16974.

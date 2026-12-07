@@ -14,7 +14,7 @@ over the 16 geometry groups (10,000 draws). Regenerate T1 and F2 to F4 with
 | F3 sign control (mirror D) | `f3_mirror_d_by_arm.png` | same |
 | F4 recovery H1c | `f4_h1c_recovery.png` | main arm only (DA baseline dropped, D5) |
 | F5 real anchor (H1d, A8) | `f5_real_anchor.png` (`python -m src.visualization.plot_a8_anchor`) | done, A9 detectors; Schettino pixels (CC BY 4.0), Garilli as scores only |
-| F6 fidelity against published data | `../gprmax_fidelity_schettino_triplet.png` | exists |
+| F6 fidelity against published data | `f6_fidelity_schettino.png` (from `src/visualization/plot_f6_fidelity.py`; old version `../gprmax_fidelity_schettino_triplet.png`) | done |
 | supporting: AP against signed r | `../transfer_vs_r_iou05_a9.png`, `../transfer_vs_r_hit_a9.png` | A9 folds |
 | supporting: antenna check (A7) | `../a7_antenna_ascans_limestone.png`, `../a7_antenna_bscans_limestone.png` | exists |
 

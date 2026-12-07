@@ -188,6 +188,12 @@ and SAM disagree (IoU under 0.5, 71 YPM). Dropping both (964 photos, 13 cells) k
 T2 on the same side of its bars: cutout 0.89 and 0.89, hull 0.88 and 0.88. **[S1]**
 `results/experiment_10c/explore_screen_sensitivity.json`.
 
+**[F3]** `results/figures/paperb_f3_same_genus.png` shows what the views look like for one genus,
+*Triarthrus*, with four FMNH and four YPM specimens drawn at random under a rule fixed before
+drawing. In this draw the FMNH slabs are compact (elongation 0.11 to 0.23) and the YPM ones longer
+(0.44 to 0.88), and the backgrounds differ at a glance. Eight photos are an illustration, not
+evidence; the evidence is T2.
+
 11 and 12 ask whether the fossil part is collection content. Inside one species the museum is
 named as well as inside its genus (11), so it isn't the species mix. Inside one species from one
 state the numbers say the same (12), but that test had 7 cells against a registered guard of 8, so
@@ -278,7 +284,7 @@ than state or county is reported.
 | T2 | table in 5.2 | done |
 | F1 | `results/figures/museum_photo_summary.png` | done |
 | F2 | `results/figures/exp10_cutout_retained.png`, `exp10b_outline_retained.png` | supporting, done |
-| F3 | Same genus, two museums, full photo and cutout side by side | **[TODO]** (outline 3.3) |
+| F3 | `results/figures/paperb_f3_same_genus.png`: *Triarthrus*, FMNH and YPM, four specimens each, full photo, cutout and outline | done; selection rule fixed in `src/vision/plot_example_panel.py` before drawing (FMNH and YPM; the genus with the largest smaller-museum count; screen-ok photos; one per specimen group; seed 2026) |
 | S1 | Screen sensitivity, `explore_screen_sensitivity.json` | done |
 
 ## References
@@ -298,8 +304,9 @@ than state or county is reported.
   139, 5637 to 5664.
 - Liu, Z. and He, K. 2025. A decade's battle on dataset bias: are we there yet? ICLR 2025.
   arXiv:2403.08632.
-- Oquab, M. et al. DINOv2: learning robust visual features without supervision. TMLR.
-  arXiv:2304.07193. **[TODO: year from OpenReview]**
+- Oquab, M. et al. DINOv2: learning robust visual features without supervision. Transactions on
+  Machine Learning Research, reviewed at openreview.net/forum?id=a68SUt6zFt. arXiv:2304.07193.
+  **[TODO: TMLR year; OpenReview's browser check blocked the lookup, so read it there by hand]**
 - Ravi, N. et al. 2025. SAM 2: segment anything in images and videos. ICLR 2025. arXiv:2408.00714.
 - Torralba, A. and Efros, A. A. 2011. Unbiased look at dataset bias. CVPR 2011, 1521 to 1528.
   doi:10.1109/CVPR.2011.5995347.

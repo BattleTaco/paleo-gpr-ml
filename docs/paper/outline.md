@@ -141,7 +141,7 @@ All in `results/figures/paper/` on main (README there).
 | F3 | Mirror D by arm | done |
 | F4 | H1c recovery | done |
 | F5 | Real anchor | done (Schettino pixels CC BY 4.0, Garilli as scores only) |
-| F6 | Fidelity against Schettino | exists as `gprmax_fidelity_schettino_triplet.png`; needs a paper-style redraw |
+| F6 | Fidelity against Schettino | done: `results/figures/paper/f6_fidelity_schettino.png` (`src/visualization/plot_f6_fidelity.py`) |
 | S1 | AP against signed r | supporting, exists |
 | S2 | Antenna A-scans and B-scans | supporting, exists |
 | S3 | Amendment timeline (A1 to A10, D1 to D5) with what each changed | to make; the table already exists in experiment_03 section 11 |
@@ -213,12 +213,12 @@ to be read off the publisher page before it goes in a bibliography.
 | Fossil GPR | Garilli et al. 2023, *Cretaceous Research* 150, 105582 | doi:10.1016/j.cretres.2023.105582 | Limestone velocities, F5 scores | checked (`papers/sources.md`) |
 | GPR and AI review | Küçükdemirci and Sarris 2022, "GPR data processing and interpretation based on artificial intelligence approaches: future perspectives for archaeological prospection", *Remote Sensing* 14(14), 3377 | doi:10.3390/rs14143377 | Archaeological GPR plus ML | checked (DOI from the Crossref record) |
 | GPR simulation | Warren, Giannopoulos and Giannakis 2016, gprMax, *Computer Physics Communications* 209, 163 to 170 | doi:10.1016/j.cpc.2016.08.020 | The simulator | checked |
-| GPR detection | Pham and Lefèvre 2018, "Buried object detection from B-scan ground penetrating radar data using Faster-RCNN", IGARSS 2018, 6804 to 6807 | arXiv:1803.08414 | Prior GPR detectors | check: IEEE DOI not found yet |
+| GPR detection | Pham and Lefèvre 2018, "Buried object detection from B-scan ground penetrating radar data using Faster-RCNN", IGARSS 2018, 6804 to 6807 | doi:10.1109/IGARSS.2018.8517683 | Prior GPR detectors | checked (Crossref) |
 | Infrastructure data | Mojahid, El Ouai, El Amraoui, El-Hami and Aitbenamer 2025, *Data in Brief* 59, 111338; data on Mendeley, CC BY 4.0 | doi:10.1016/j.dib.2025.111338; data doi:10.17632/ww7fd9t325.1 | Source domain | checked. The repo had the authors wrong ("Bestagini / El Mahdaoui"); fixed in README, note 09 and `papers/sources.md` |
 | Detectors | Jocher, Chaurasia and Qiu, Ultralytics YOLOv8, software, v8.0.0 (2023); cite the version actually run (8.4.226, `requirements-5090.lock.txt`) | github.com/ultralytics/ultralytics | Detector family 1 | checked: no paper or DOI exists, cite as software |
 | Detectors | Zhao, Lv, Xu, Wei, Wang, Dang, Liu and Chen 2024, "DETRs beat YOLOs on real-time object detection", CVPR 2024, 16965 to 16974 | arXiv:2304.08069 | RT-DETR, family 2 | checked |
 | Domain adaptation | Ganin et al. 2016, "Domain-adversarial training of neural networks", JMLR 17(59), 1 to 35 | arXiv:1505.07818 | Why DA was dropped (D5) | checked |
-| Sim-to-real | Tobin et al. 2017, "Domain randomization for transferring deep neural networks from simulation to the real world", IROS 2017, 23 to 30 | arXiv:1703.06907 | Framing | check: IEEE DOI likely 10.1109/IROS.2017.8202133, not confirmed |
+| Sim-to-real | Tobin et al. 2017, "Domain randomization for transferring deep neural networks from simulation to the real world", IROS 2017, 23 to 30 | doi:10.1109/IROS.2017.8202133 | Framing | checked (IEEE Xplore) |
 | Shortcut learning | Geirhos, Jacobsen, Michaelis, Zemel, Brendel, Bethge and Wichmann 2020, *Nature Machine Intelligence* 2(11), 665 to 673 | doi:10.1038/s42256-020-00257-z | Both papers' framing | checked |
 | Dataset bias | Torralba and Efros 2011, "Unbiased look at dataset bias", CVPR 2011, 1521 to 1528 | doi:10.1109/CVPR.2011.5995347 | Paper B: "name that dataset" | checked |
 | Dataset bias | Liu and He 2025, "A decade's battle on dataset bias: are we there yet?", ICLR 2025 (oral) | arXiv:2403.08632 | Paper B: the closest recent result | checked |
@@ -227,7 +227,7 @@ to be read off the publisher page before it goes in a bibliography.
 | Site confounding | Zech, Badgeley, Liu, Costa, Titano and Oermann 2018, *PLOS Medicine* 15(11), e1002683 | doi:10.1371/journal.pmed.1002683 | Paper B: hospital as the setting | checked |
 | Site confounding | DeGrave, Janizek and Lee 2021, "AI for radiographic COVID-19 detection selects shortcuts over signal", *Nature Machine Intelligence* 3, 610 to 619 | doi:10.1038/s42256-021-00338-7 | Paper B | checked |
 | Concept erasure | Belrose, Schneider-Joseph, Ravfogel, Cotterell, Raff and Biderman 2023, "LEACE: perfect linear concept erasure in closed form", NeurIPS 2023 | arXiv:2306.03819 | Experiment 06 | checked |
-| Backbones | Oquab et al., "DINOv2: learning robust visual features without supervision", TMLR | arXiv:2304.07193 | Paper B | check: TMLR year (2023 or 2024) on OpenReview |
+| Backbones | Oquab et al., "DINOv2: learning robust visual features without supervision", TMLR | arXiv:2304.07193 | Paper B | check: TMLR year on openreview.net/forum?id=a68SUt6zFt (its browser check blocks automated lookup) |
 | Backbones | Tschannen et al. 2025, "SigLIP 2: multilingual vision-language encoders with improved semantic understanding, localization, and dense features" | arXiv:2502.14786 | Paper B | checked (preprint) |
 | Masks | Ravi et al., "SAM 2: segment anything in images and videos", ICLR 2025 | arXiv:2408.00714 | Paper B | checked |
 | Masks | Zheng, Gao, Fan, Liu, Laaksonen, Ouyang and Sebe 2024, "Bilateral reference for high-resolution dichotomous image segmentation", *CAAI Artificial Intelligence Research* 3, 9150038 | doi:10.26599/AIR.2024.9150038 | BiRefNet, experiment 10c | checked |
@@ -405,7 +405,7 @@ energy. If a venue wants energy, the honest figure is "not measured".
    register it on gbif.org. [Claude, then me]
 5. Zenodo: link the repo, tag a release, deposit the synthetic set and the prediction files. [me]
 6. ~~Small-cluster check on the radar bootstrap.~~ Done (P1, PR #18). It found that the YOLOv8n column-hit H1a pass rests on one group; the abstract and paper A must say so. [Claude]
-7. ~~Check every reference in section 5.~~ Done 2026-12-06; four details left to read off publisher pages (marked "check"). One wrong attribution found and fixed (the infrastructure dataset). [Claude]
+7. ~~Check every reference in section 5.~~ Done 2026-12-06; one detail left (the DINOv2 TMLR year, marked "check"). One wrong attribution found and fixed (the infrastructure dataset). [Claude]
 8. Write the statements in section 7 (ORCID, funding, AI use). Compute is drafted in 7.6. [me]
 9. Draft both papers, then run `research-integrity-check` on each full draft. [both] Paper A: first
    full draft `paper_a_radar_draft.md` (PR #17), reviewed against this outline 2026-12-06. Paper B: first
@@ -414,8 +414,8 @@ energy. If a venue wants energy, the honest figure is "not measured".
 **Strengthens it, doesn't block**:
 
 - A third backbone for paper B (section 3.3).
-- An example panel of same-genus cutouts from two museums for paper B.
-- F6 redrawn in the paper style; S3 amendment timeline.
+- Done 2026-12-06: the same-genus example panel for paper B (F3) and the F6 redraw.
+- S3 amendment timeline.
 - The DA baseline (D5), kept ready for revision.
 - The 400 MHz thickness sweep (registered on `thickness-sweep`, not run).
 
