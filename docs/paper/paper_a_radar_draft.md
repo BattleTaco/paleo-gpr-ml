@@ -1,6 +1,7 @@
 # The detector finds the bone and boxes the wrong echo: a controlled study of void-to-fossil transfer in GPR object detection
 
-**Michael Ramirez** (sole author, independent). **[TODO: ORCID and contact email.]**
+**Michael Ramirez** (sole author, independent researcher). No ORCID. **[TODO: contact email for
+the corresponding author.]**
 
 **Draft 1, 2026-12-06.** Built from the plan in `docs/paper/outline.md` (section 2). Every number
 here comes from a table or note in this repository, and the source is named next to it. Nothing
@@ -11,7 +12,8 @@ against T1, T1b, the S table, `transfer_curve_*_a9_geomclust.csv` and note 15 (A
 match. Changes in this pass: the abstract now carries the one-group caveat on the column-hit gap
 (outline 6.1), section 12 says what the smallest sign-flip p means, the CC BY crop is marked as
 changed, an ORCID TODO is added, and every reference has its title. Still open: the
-Zenodo DOI and data deposit, and ORCID. (The two IEEE DOIs were resolved later the same day,
+Zenodo DOI and data deposit, and ORCID. (Since closed: data DOI 10.5281/zenodo.24913603, code DOI
+10.5281/zenodo.24914376, and there is no ORCID. The two IEEE DOIs were resolved later the same day,
 from IEEE Xplore and the Crossref record, and F6 was redrawn from the cached gate runs.)
 
 ---
@@ -431,8 +433,9 @@ than its host, and some real clutter in training. None of the published cases ha
 
 ## 15. Statements
 
-**Code availability.** github.com/BattleTaco/paleo-gpr-ml, MIT licence. **[TODO: release tag and
-Zenodo DOI.]**
+**Code availability.** github.com/BattleTaco/paleo-gpr-ml, MIT licence. The version used for this
+paper is release v1.0-paper-a, archived on Zenodo as doi:10.5281/zenodo.24914376
+(doi:10.5281/zenodo.24914375 always resolves to the latest version).
 
 **Data availability.** The data are archived on Zenodo, doi:10.5281/zenodo.24913603 (version
 v1.0-paper-a; doi:10.5281/zenodo.24913602 always resolves to the latest version). The synthetic set

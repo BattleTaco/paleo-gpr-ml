@@ -13,7 +13,7 @@ commit as this file.
 | Uncertainty | PASS | 95% intervals on every estimate; P1 checks the 16-group bootstrap; the column-hit gap is described as "about 0.1, clearly above zero" because one group decides whether it clears 0.10 |
 | Physics-grounded | PASS | F6 (gprMax against exact 1D, r 0.961 to 0.990) and the gate history in section 4.2 |
 | Scoped | PASS after fix | the abstract said the finding holds "under 3D models of two commercial antennas"; the box slide held for one antenna of two (A7, 2 of 4 cells), so the abstract now says the lens survives and no detector boxes the top echo alone |
-| Reproducible | PASS, deposit pending | code, configs and lock file are in the repo, with CI; the Zenodo deposit is still a TODO and is listed in section 15 |
+| Reproducible | PASS | code, configs and lock file are in the repo, with CI; data and code are archived on Zenodo (section 15) |
 | Logged | PASS | note 15, the research log and the experiment_03 amendment log cover every result |
 | Honest about negatives | PASS | the polarity hypothesis not holding is the headline; H1d and the A6 label dependence are in the abstract or the limitations |
 | Voice | PASS | no em or en dashes; the overclaim scan found only time references ("first folds") and sourced statements |
@@ -32,6 +32,6 @@ Fixes made on this pass:
 5. **Discussion.** "Locates the target's column 0.81 to 0.93 of the time" misread an AP as a rate.
    It now reads "column-hit AP at r = -0.2 is 0.81 to 0.93".
 
-Still open (marked TODO in the draft): the release tag, the Zenodo DOI and the data deposit, which need
-Michael's accounts. The Kang et al. numbers were checked later the same day against arXiv v3 Table 6
+Closed on 2026-12-07: the data deposit is doi:10.5281/zenodo.24913603 and release v1.0-paper-a is
+doi:10.5281/zenodo.24914376. Still open: a contact email in the author line. The Kang et al. numbers were checked later the same day against arXiv v3 Table 6
 (0.031 ± 0.037 and 0.357 ± 0.089, 11 real test images), and the journal DOI was added.
