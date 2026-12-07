@@ -29,8 +29,9 @@ in the repo), render the 600 dpi figures, then build on Windows with Word instal
     python scripts/build_mdpi_docx.py --template PATH/remotesensing-template.dot
 
 That writes `html/paper_a_remote_sensing_MDPI.docx` with MDPI's paragraph styles, the figures
-embedded and the references numbered, plus `html/paper_a_cover_letter.docx`. Video S1 (`results/figures/showcase/wavefield_lens.gif`)
-is uploaded separately as a supplementary file.
+embedded and the references numbered, plus `html/paper_a_cover_letter.docx`. Videos S1 to S3
+(`results/figures/showcase/wavefield_lens.gif`, `wavefield_shapes.gif`, `wavefield_vertebra.gif`)
+are uploaded separately as supplementary files.
 
 Paper B's files for MEE are built as Word documents, also on Windows with Word installed:
 
@@ -55,8 +56,11 @@ the archive that holds them named once in the methods.
 - Figure numbers: F1 is Figure 1, F6 (the fidelity check) is now Figure 2 because the methods cite
   it first, F2 to F5 are Figures 3 to 6. T1 is Table 1, T1b is Table 2. The small-cluster table is
   Table A1 (Appendix A), the amendment log (S3) is Table A2 (Appendix B), the two AP-against-r
-  plots are Figures A1 and A2 (Appendix C), and the wavefield animation is Video S1, the one item
-  left as supplementary material.
+  plots are Figures A1 and A2 (Appendix C), and the wavefield animation is Video S1.
+- Added 2026-12-07 after the length check below: amendments A11 to A13 in Section 3.2 with
+  Appendix E (Figures A5 to A7: the exact-solution comparison, the vertebra model, the vertebra
+  B-scans), the thickness sweep in Appendix F (Figure A8), and Videos S2 and S3. Supplementary
+  material is now the three videos.
 - Related work is folded into the introduction, as MDPI's section list has no related-work
   section. The physics, data, gate, detectors and protocol are Materials and Methods; the
   physics baseline and small-cluster check stay in Results. Limitations sit under the Discussion,
@@ -121,6 +125,7 @@ Things only Michael can do or decide:
    home-made layout was wrong: that layout squeezed the tables into the text column.
    The final file from `scripts/build_mdpi_docx.py` is 18 pages: one author, so no second
    affiliation or correspondence lines, and the back matter set as one paragraph per item.
+   With the thickness sweep and A11 to A13 added later the same day it is 22 pages.
 7. ~~**Dates**~~ Done 2026-12-07 (cover letter, Ultralytics "accessed on").
 
 ## Journal requirements (read 2026-12-07)

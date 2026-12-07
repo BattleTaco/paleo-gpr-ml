@@ -23,7 +23,9 @@ families under a protocol registered in a public repository before each run. The
 At equal strength the sign costs 0.02 AP at column hit, and the interval includes zero. The detector
 still finds most dense targets but boxes their base echo, because a dense cylinder focuses energy
 onto its base. That holds with a sign-free input, with a second detector family and under 3D
-models of two commercial antennas. A check on published fossil radargrams came back negative,
+models of two commercial antennas, and the lens matches the exact solution to within 0.3%. On a
+scanned mosasaur vertebra the picture is mixed, and the manuscript says so. A check on published
+fossil radargrams came back negative,
 and the manuscript says plainly that the dense-bone prediction is untested on field data and what
 data would settle it.
 
