@@ -21,8 +21,10 @@ detector loses 0.10 [0.06, 0.14] AP to a detector trained on dense targets when 
 has to hit the target's column, and 0.76 [0.66, 0.82] when the box has to match at IoU 0.5. A
 sign control with equal strength and opposite sign differs by 0.02 [-0.02, 0.06] at column hit.
 The loss comes from echo geometry instead: a dense cylinder focuses energy onto its base, and the
-detector boxes the base echo. That holds without sign information in the input, with a second
-detector family, and under 3D models of two commercial antennas. On five crops from published
+detector boxes the base echo. That holds without sign information in the input and with a second
+detector family. Under 3D models of two commercial antennas the lens survives and no detector
+boxes the top echo alone, though with one antenna the failure shows as a box that is too tall
+rather than too deep. On five crops from published
 fossil radargrams the detector scored bone no higher than bare host, and none of those bones is
 denser than its host, so the dense-bone prediction is untested on field data. I release the
 generator, the sweep, the prediction files behind every table and the full amendment log.
@@ -67,9 +69,10 @@ Contributions:
 
 ## 2. Related work
 
-**GPR detection.** Hyperbola detection in B-scans with CNN detectors is well established (Pham and
-Lefèvre 2018), and archaeological prospection has started to use learned models
-(Küçükdemirci and Sarris 2022). Most of that work trains and tests on one target class. I'm asking
+**GPR detection.** CNN detectors have been applied to hyperbolas in B-scans at least since Pham and
+Lefèvre (2018), who also mixed gprMax simulations into training, and archaeological prospection has
+started to use learned models (Küçükdemirci and Sarris 2022). The studies I found train and test on
+the same kind of target. I'm asking
 what happens when the target's physics changes between training and use.
 
 **Simulation and transfer.** gprMax (Warren et al. 2016) is the standard FDTD tool for GPR and the
@@ -315,9 +318,10 @@ from the same panel: Schettino Fig. 10 (CC BY 4.0) and four Garilli B-scans with
 overlays masked (Elsevier; reported as scores only, pixels not reproduced). The 25 void-trained
 detectors on A9 folds scored bone above host in 2 of 5 pairs (sign test p = 0.81), with bone
 scores of 0.004 to 0.09 against 0.89 on their own synthetic voids. A detector trained only on
-clean gprMax B-scans does not find bone in processed field figures. That fits what other
-simulation-only GPR detectors report, and it means the controlled findings cannot be checked
-against field data yet.
+clean gprMax B-scans does not find bone in processed field figures. That agrees with the one study
+I found that measures the gap directly: a YOLOv5s trained only on gprMax B-scans scored mAP@0.5 of
+0.031 on a real site, against 0.357 for training on real data (Kang et al. 2025). It means
+the controlled findings cannot be checked against field data yet.
 
 ## 10. A leak that changed two verdicts
 
@@ -341,8 +345,9 @@ The physics baseline (Cbase) has no learned parameters: background removal, a Ri
 filter, a Hilbert envelope and a diffraction stack at the host velocity. It reads polarity
 correctly on 576 of 576 images at 800 MHz. Scored through the same pipeline, a void-gated version
 that reports only r > 0 readings gives AP 1.00 for r > 0 and 0.00 for r < 0, a clean step at
-r = 0. That step is what H1 predicted for a learned detector, and the learned detector does not
-show it. Building Cbase is also how I found the lens: the stack locks onto the base echo for every
+r = 0. That step is what H1 predicted for a learned detector. At column hit the learned detector
+does not show it (mirror D 0.02); at IoU 0.5 it shows a drop across r = 0, but section 7 traces that
+to box placement, not sign. Building Cbase is also how I found the lens: the stack locks onto the base echo for every
 r < 0 target, which collapsed its IoU and led to the column-hit rule (A4).
 
 ## 12. Small-cluster check on the bootstrap (post hoc)
@@ -369,8 +374,8 @@ dropped (0.112 to 0.135).
 
 ## 13. Discussion
 
-A void-trained detector is better at finding dense targets than its IoU suggests. It locates the
-target's column 0.81 to 0.93 of the time at r = -0.2, so as a "look here" flag it transfers. What
+A void-trained detector is better at finding dense targets than its IoU suggests. Its column-hit AP
+at r = -0.2 is 0.81 to 0.93 depending on the host, so as a "look here" flag it transfers. What
 does not transfer is box placement, and that matters if the box is used to estimate depth or
 size: on a dense target it starts about half a box height too deep.
 
@@ -411,10 +416,12 @@ than its host, and some real clutter in training. None of the published cases ha
 **Code availability.** github.com/BattleTaco/paleo-gpr-ml, MIT licence. **[TODO: release tag and
 Zenodo DOI.]**
 
-**Data availability.** The synthetic set can be regenerated from the configs. **[TODO: deposit the
-800 images, labels, manifest and the prediction files behind every table on Zenodo.]** The
-Schettino et al. (2024) crops are CC BY 4.0 and shown with attribution. The Garilli et al. (2023)
-crops are reported as scores only.
+**Data availability.** The synthetic set can be regenerated from the configs. The deposit is
+packaged by `python scripts/build_zenodo_bundle.py`: the gprMax inputs, manifest, training images and
+labels and fold assignment (22 MB), the 225 prediction files behind every table (56 MB), and seed-0
+weights for every fold of every reported arm (889 MB), with checksums. **[TODO: upload to Zenodo,
+choose the data licence, and put the DOI here.]** The Schettino et al. (2024) crops are CC BY 4.0 and
+shown with attribution. The Garilli et al. (2023) crops are reported as scores only.
 
 **Competing interests.** None. **Funding.** None.
 
@@ -436,6 +443,10 @@ section 7.6).
 - Geirhos, R. et al. 2020. Shortcut learning in deep neural networks. Nature Machine Intelligence
   2(11), 665 to 673. doi:10.1038/s42256-020-00257-z.
 - Jocher, G., Chaurasia, A. and Qiu, J. Ultralytics YOLOv8, software, version 8.4.226.
+- Kang, M., Kaji, S., Lee, S.-Y., Kim, T., Ryu, H.-H. and Choi, S. 2025. Shape-aware topological
+  representation for pipeline hyperbola detection in GPR data. IEEE Sensors Journal. arXiv:2506.06311.
+  Numbers quoted from arXiv v3; the versions differ, so **[TODO: confirm them against the published
+  version]**.
 - Kapoor, S. and Narayanan, A. 2023. Leakage and the reproducibility crisis in machine-learning-based
   science. Patterns 4(9), 100804. doi:10.1016/j.patter.2023.100804.
 - Küçükdemirci, M. and Sarris, A. 2022. Remote Sensing 14(14), 3377. doi:10.3390/rs14143377.
