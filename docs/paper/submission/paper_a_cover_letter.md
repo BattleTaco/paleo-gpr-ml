@@ -1,5 +1,5 @@
-Michael Ramirez
-Independent Researcher, 5100 Wayzata Blvd, Golden Valley, Minnesota 55416, USA
+Michael Ramirez\
+Independent Researcher, 5100 Wayzata Blvd, Golden Valley, Minnesota 55416, USA\
 galvis14306@gmail.com, ORCID 0009-0009-6923-1062
 
 7 December 2026
@@ -20,7 +20,7 @@ bone.
 I built a gprMax benchmark that varies only the target's signed reflection coefficient, with
 mirror pairs of equal strength and opposite sign as the control, and trained 225 detectors in two
 families under a protocol registered in a public repository before each run. The answer is no.
-At equal strength the sign costs 0.02 AP at column hit, with an interval over zero. The detector
+At equal strength the sign costs 0.02 AP at column hit, and the interval includes zero. The detector
 still finds most dense targets but boxes their base echo, because a dense cylinder focuses energy
 onto its base. That holds with a sign-free input, with a second detector family and under 3D
 models of two commercial antennas. A check on published fossil radargrams came back negative,
@@ -30,10 +30,11 @@ data would settle it.
 The work fits the journal's scope in GPR processing and machine learning for subsurface sensing,
 and it builds directly on fossil GPR work the journal has published. The generator, the sweep,
 the prediction files behind every table and the full amendment log are openly archived on Zenodo.
+The use of a generative AI coding assistant is disclosed in Section 2.10 and the Acknowledgments.
 
 The manuscript has not been submitted to any MDPI journal before. A separate manuscript on museum
-photographs of fossils, which shares no data, methods or results with this one, is under
-consideration at another journal.
+photographs of fossils, which shares no data, methods or results with this one, is being submitted
+to another journal.
 
 We confirm that neither the manuscript nor any parts of its content are currently under
 consideration for publication with or published in another journal.
