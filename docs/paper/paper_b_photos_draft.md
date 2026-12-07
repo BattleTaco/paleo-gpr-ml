@@ -249,8 +249,11 @@ same way is open.
 
 ## 8. Statements
 
-**Code availability.** github.com/BattleTaco/paleo-gpr-ml, MIT licence. **[TODO: release tag and
-Zenodo DOI.]**
+**Code availability.** github.com/BattleTaco/paleo-gpr-ml, MIT licence, archived on Zenodo as
+release v1.0-paper-a, doi:10.5281/zenodo.24914376. That release already holds every probe,
+pre-registration and result JSON behind this paper; the GBIF source counts merged after it.
+**[TODO: tag a paper B release at submission so one archived version has everything, and cite
+its DOI here.]**
 
 **Data availability.** Photos are CC0 occurrence media from GBIF; the manifests list every GBIF
 record id, museum, catalog number and source URL. The 8,623 photo records come from eight GBIF
@@ -343,7 +346,7 @@ than state or county is reported.
 | 4 | Uncertainty | PASS | 95% CIs on every registered number; the one row without a CI is marked exploratory |
 | 5 | Physics-grounded | N-A | No synthetic data |
 | 6 | Scoped | PASS | Species claim scoped to FMNH and YPM in the abstract and section 6; cause of shape not claimed; frozen models only |
-| 7 | Reproducible | PASS, two items open | Notes, hashed result JSONs and the lock file; the GBIF derived-dataset DOI and Zenodo release are TODO |
+| 7 | Reproducible | PASS, two items open | Notes, hashed result JSONs and the lock file; code archived (doi:10.5281/zenodo.24914376); the GBIF derived-dataset DOI and a paper B release tag are TODO |
 | 8 | Logged | PASS | Notes 14 to 29 and each pre-registration's log |
 | 9 | Honest about negatives | PASS | Section 5.3 and the verdict column |
 | 10 | Voice | PASS | First person, no em dashes or "--" |
