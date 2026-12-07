@@ -1418,3 +1418,38 @@ footnote.
 - First polarity readout used the wrong reference pulse, and the first fit was in seconds. Both
   were caught by looking at the figures before trusting the table.
 - The per-trace `.h5` files get deleted by gprMax's own `merge_files(removefiles=True)` after each merge.
+
+## P1: is 16 groups enough for the bootstrap? (2026-12-06, post hoc)
+
+A reviewer can fairly say that a percentile bootstrap over 16 geometry groups may under-cover. I
+logged a check in experiment_03 (P1) before running it, and it can't change a registered verdict.
+For every A9 arm, H1a and mirror D at IoU 0.5 and column hit: leave one group out, a group-level
+sign-flip test (10,000 random flips plus the identity; the exact 2^16 enumeration was too slow for
+RT-DETR and I switched before seeing any number, also logged), and BCa intervals next to the
+percentile ones. Code `src/models/small_cluster_check.py`, tests in
+`tests/test_small_cluster_check.py`, table `results/figures/paper/s_small_cluster_check.md`. The
+point estimates reproduce T1 to every digit.
+
+What it says:
+
+- **No interval reading changes.** Every estimate whose percentile interval excludes zero also has
+  a sign-flip p under 0.05, and every one whose interval includes zero has p well above it (mirror D
+  at column hit: 0.32, 0.46, 0.56 and 0.16 across the four arms). BCa moves no interval across zero.
+- **BCa shifts the intervals up a little.** The bootstrap distributions are skewed (bias z0 about
+  0.2 to 0.35), so BCa puts H1a at column hit at [0.069, 0.157] on the main arm against [0.058,
+  0.141]. That makes the gaps look slightly more certain, not less. The percentile intervals were
+  the conservative ones here.
+- **The A6 arm is the closest call.** H1a at column hit with physics labels has p = 0.048 and a BCa
+  interval of [0.012, 0.098]. Still clear of zero and under the 0.10 bar, so still box-confounded.
+- **The main and envelope H1a at column hit sit on the bar.** That's what the check flags. Their
+  points are 0.103 and 0.105, and dropping one group, limestone at 20 cm depth and 5 cm radius,
+  takes them to 0.093 and 0.087. The gap is clearly not zero (p = 0.0002 and 0.0014), but whether it
+  clears 0.10 depends on one group. RT-DETR stays over the bar whichever group goes (0.112 to 0.135).
+- **Mirror D doesn't depend on any one group.** At IoU 0.5 it stays at 0.58 to 0.70 with any group
+  dropped; at column hit it never leaves 0.04.
+
+So the small-cluster concern doesn't touch the main finding: the mislocalization (IoU 0.5) and the
+absence of a sign effect (column hit D) are stable under every check. It does sharpen something I
+already said. The detection-level gap is real, but "it clears 0.10" is a statement about a gap of
+about 0.10, and the paper should report it as a gap of about 0.1 that is clearly above zero, not as
+a comfortable pass. That goes into section 6 and the limitations of the draft.

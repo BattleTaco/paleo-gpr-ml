@@ -8,6 +8,7 @@ over the 16 geometry groups (10,000 draws). Regenerate T1 and F2 to F4 with
 |---|---|---|
 | T1 condition x metric table | `t1_h1_by_arm.md`, `t1_h1_by_arm.csv` | all four arms, including RT-DETR (A10) |
 | T1b recall at 0.1 FP per image | `t1b_recall_by_arm.md`, `t1b_recall_by_arm.csv` | registered secondary metric, no verdicts (the 0.10 bar is for AP) |
+| S-P1 small-cluster check (post hoc) | `s_small_cluster_check.md`, `.json` | leave one group out, sign-flip test, BCa, for H1a and D on every A9 arm (`python -m src.models.small_cluster_check`) |
 | F1 synthetic examples and the polarity flip | `f1_examples.png` (`python -m src.visualization.plot_f1_examples`) | done |
 | F2 transfer gap H1a, both architectures | `f2_h1a_by_arm.png` | YOLOv8n arms and RT-DETR |
 | F3 sign control (mirror D) | `f3_mirror_d_by_arm.png` | same |
