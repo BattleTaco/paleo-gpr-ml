@@ -59,14 +59,18 @@ the archive that holds them named once in the methods.
 
 Things only Michael can do or decide:
 
-1. **Postal address** for both papers (`[TODO: ...]` markers). MDPI wants city, postcode,
-   state and country; MEE wants a full address.
-2. **Model versions** for the AI-use statements (`[TODO: confirm model versions]`, and the Claude
-   Sonnet version used as annotator in paper B). Both journals ask for names and versions.
-3. **Paper B review archive.** MEE's review is double anonymous, so reviewers need the code and
-   results without the author's name: either a zip of the repository with names, emails and git
-   history stripped, or an anonymised mirror link. Name it where paper B's main document says
-   `[TODO: file name, or anonymised repository link]`.
+1. ~~**Postal address.**~~ Done 2026-12-07: the full address on paper B's title page and paper A's
+   cover letter, city, postcode, state and country on paper A's front page, as MDPI asks.
+2. ~~**Model versions.**~~ Done 2026-12-07. The coding assistant was Claude Code with Claude Opus
+   5.5 (`claude-opus-5-5`). Paper B's annotator C was Claude Sonnet 5.5 (`claude-sonnet-5-5`),
+   as experiment 04's log records.
+3. ~~**Paper B review archive.**~~ Done 2026-12-07. `python scripts/make_review_archive.py` writes
+   `results/review_archive/paperB_review_archive.zip` (about 58 MB, git ignores it). It is HEAD
+   without git history, minus `.claude/`, `docs/paper/`, `CITATION.cff`, the reference PDFs and
+   the notebooks, with names, emails, ORCID, account, local paths, repository link and DOIs
+   replaced by placeholders. The build searches every file again and fails on any hit. Upload it
+   to ScholarOne as a file for review only. Rebuild it after any change that should reach
+   reviewers.
 4. **Paper B Zenodo release.** Tag a paper B release so one archived version holds everything,
    and cite its DOI on the title page. This creates a permanent public record.
 5. ~~**Figures at 600 dpi without the "F1" to "F6" title prefixes.**~~ Done 2026-12-07. The
@@ -81,7 +85,7 @@ Things only Michael can do or decide:
 6. **Paper A length.** MDPI asks that an Article "comprise at least 18 pages". The text is about
    5,500 words with six figures and two large tables, which should land near that in the
    template; check once it is in the Word template.
-7. **Dates** in the cover letter and the Ultralytics "accessed on" reference.
+7. ~~**Dates**~~ Done 2026-12-07 (cover letter, Ultralytics "accessed on").
 
 ## Journal requirements (read 2026-12-07)
 

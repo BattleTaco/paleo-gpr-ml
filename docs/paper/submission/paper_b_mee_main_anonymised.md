@@ -29,7 +29,7 @@ Article type: Research Article
 
 **Code and data for peer review.** The analysis code, the pre-registrations, the embeddings'
 hashes and every result file are provided to reviewers as an anonymised archive uploaded with the
-submission [TODO: file name, or anonymised repository link]. The photographs are public CC0
+submission as `paperB_review_archive.zip` (file for review only). The photographs are public CC0
 occurrence media on GBIF; the eight source datasets are cited in the Data sources section.
 
 **Key-words:** dataset bias, DINOv2, domain shift, fossils, GBIF, museum collections, shortcut
@@ -145,13 +145,13 @@ releases named above. The full environment is frozen in the review archive.
 ### 2.6 | Use of AI tools
 
 Vision-language models were used as annotators, each behind a registered agreement gate: Qwen3-VL-
-8B-Instruct, a Meta Perception Encoder and SigLIP v1 prompt ensemble, and Claude Sonnet (Anthropic)
-[TODO: version] for the photo-type audit and specimen-group thresholds (experiments 04, 08 and 09),
+8B-Instruct, a Meta Perception Encoder and SigLIP v1 prompt ensemble, and Claude Sonnet 5.5
+(Anthropic, `claude-sonnet-5-5`) for the photo-type audit and specimen-group thresholds (experiments 04, 08 and 09),
 and Pixtral-12B for mask judging in experiment 04 and as the replacement annotator in 08b (Notes
-14, 16, 21 to 24). I also used an AI coding assistant, Claude Code (Anthropic) [TODO: confirm
-model versions], to write and run analysis code and to draft notes, pre-registrations and parts of
-this text, under my direction. The code it wrote is in the review archive and its history is
-recorded in the repository log. I designed the experiments, set every decision rule before the
+14, 16, 21 to 24). I also used an AI coding assistant, Claude Code (Anthropic)
+with Claude Opus 5.5 (`claude-opus-5-5`), to write and run analysis code and to draft notes, pre-registrations and parts of
+this text, under my direction. The code it wrote is in the review archive; the commit history is
+left out of it for anonymity and is public with the repository after review. I designed the experiments, set every decision rule before the
 runs, checked the results and the text, and take full responsibility for the content, including
 the code.
 

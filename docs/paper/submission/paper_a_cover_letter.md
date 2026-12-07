@@ -1,8 +1,8 @@
 Michael Ramirez
-Independent Researcher, [TODO: city, postcode, state, country]
+Independent Researcher, 5100 Wayzata Blvd, Golden Valley, Minnesota 55416, USA
 galvis14306@gmail.com, ORCID 0009-0009-6923-1062
 
-[TODO: date]
+7 December 2026
 
 To the Editors of *Remote Sensing*
 

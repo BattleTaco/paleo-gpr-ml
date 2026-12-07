@@ -254,3 +254,6 @@ docs/paper/submission/html/
 
 # 600 dpi submission figures, rebuilt by scripts/render_submission_figures.py
 results/figures/submission/
+
+# anonymised review archive, rebuilt by scripts/make_review_archive.py
+results/review_archive/

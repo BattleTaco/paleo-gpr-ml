@@ -2,7 +2,7 @@
 
 **Michael Ramirez**
 
-Independent Researcher, [TODO: city, postcode, state, country]; galvis14306@gmail.com;
+Independent Researcher, Golden Valley, MN 55416, USA; galvis14306@gmail.com;
 ORCID 0009-0009-6923-1062
 
 Article type: Article. Submitted to *Remote Sensing*.
@@ -236,7 +236,7 @@ Primary metric AP at IoU 0.5; secondary, recall at 0.1 false positives per image
 
 Simulations used gprMax [6]; detectors used Ultralytics 8.4.226 [12]. The full environment is
 frozen in `requirements-5090.lock.txt` in the archived code [14]. I used an AI coding assistant,
-Claude Code (Anthropic) [TODO: confirm model versions], to write and run analysis code and to
+Claude Code (Anthropic) with Claude Opus 5.5 (`claude-opus-5-5`), to write and run analysis code and to
 draft notes, pre-registrations and parts of this text, under my direction. I designed the
 experiments, set every decision rule before the runs, and checked the results and the text.
 
@@ -541,8 +541,8 @@ the crops from Garilli et al. [2] are reported as scores only.
 
 ## Acknowledgments
 
-During the preparation of this study, the author used Claude Code (Anthropic) [TODO: confirm
-model versions] for the purposes of writing and running analysis code and drafting notes,
+During the preparation of this study, the author used Claude Code (Anthropic)
+with Claude Opus 5.5 (`claude-opus-5-5`) for the purposes of writing and running analysis code and drafting notes,
 pre-registrations and parts of the text. The author has reviewed and edited the output and takes
 full responsibility for the content of this publication.
 
@@ -593,7 +593,7 @@ The author declares no conflicts of interest.
     Hierarchical, or Phylogenetic Structure. *Ecography* **2017**, *40*, 913-929.
     https://doi.org/10.1111/ecog.02881.
 12. Jocher, G.; Chaurasia, A.; Qiu, J. Ultralytics YOLOv8, version 8.4.226. Software. Available
-    online: https://github.com/ultralytics/ultralytics (accessed on [TODO: day month year]).
+    online: https://github.com/ultralytics/ultralytics (accessed on 7 December 2026).
 13. Zhao, Y.; et al. DETRs Beat YOLOs on Real-Time Object Detection. In Proceedings of the CVPR
     2024, Seattle, WA, USA, 16 to 22 June 2024; pp. 16965-16974.
 14. Ramirez, M. paleo-gpr-ml, release v1.0-paper-a. Zenodo, 2026.
