@@ -50,7 +50,8 @@ PAPER_A = {
 PAPER_A_NEW = {
     "s_a12_exact_cylinder.png": "FigureA5.png",
     "a13_bone_scene.png": "FigureA6.png",
-    "thickness_sweep_fractions.png": "FigureA7.png",
+    "a13_bscan.png": "FigureA7.png",
+    "thickness_sweep_fractions.png": "FigureA8.png",
 }
 PAPER_B = {"museum_photo_summary.png": "Fig1.png", "paperb_f3_same_genus.png": "Fig2.png"}
 
@@ -105,11 +106,12 @@ def draw_new(tmp: Path) -> None:
     import csv
 
     from src.data.run_thickness_sweep import plot_fractions
-    from src.visualization import bone_scene_3d, plot_a12_exact
+    from src.visualization import bone_scene_3d, plot_a12_exact, plot_a13_bscan
 
     dpi = matplotlib.rcParams["savefig.dpi"]
     plot_a12_exact.render(tmp / "s_a12_exact_cylinder.png", dpi=dpi)
     bone_scene_3d.render(tmp / "a13_bone_scene.png", dpi=dpi)
+    plot_a13_bscan.render(tmp / "a13_bscan.png", dpi=dpi)
     with (ROOT / "results" / "tables" / "thickness_sweep.csv").open() as fh:
         rows = [
             {k: (v if k == "group" else float(v)) for k, v in r.items()} for r in csv.DictReader(fh)

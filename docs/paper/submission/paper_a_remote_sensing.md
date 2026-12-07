@@ -358,7 +358,7 @@ and its strong late echo comes from the thicker body around that line, 0.3 to 1 
 the base time the rule predicts, so the registered window often missed it. Read post hoc, the
 largest late echo is 0.76 to 1.35 times the top. The top echo still flips sign in all 16 cases. So
 for this bone the late echo is about as strong as the top, not clearly stronger (Appendix E,
-Figure A6, Video S3).
+Figures A6 and A7, Video S3).
 
 **Recall at 0.1 false positives per image (secondary metric).** This was registered and then not
 computed until the final integrity check caught it. It agrees with AP (Table 2): at column hit H1a
@@ -706,7 +706,8 @@ boxes the top echo alone.
 ## Appendix E. The Lens Against the Exact Solution and on a Real Bone
 
 Section 3.2 summarises amendments A11 to A13. Figure A5 compares gprMax with the exact series
-solution, and Figure A6 shows the scanned vertebra as the simulation sees it.
+solution, Figure A6 shows the scanned vertebra as the simulation sees it, and Figure A7 shows
+B-scans over it.
 
 ![Figure A5](../../../results/figures/paper/s_a12_exact_cylinder.png)
 
@@ -720,6 +721,16 @@ panel; for the dense targets the later, larger pulse is the base echo.
 **Figure A6.** The mosasaur vertebra USNM V18254 (Smithsonian 3D, CC0) as 1 mm cells, buried 13 cm
 deep under the antenna footprint in the gprMax model of amendment A13.
 
+![Figure A7](../../../results/figures/a13_bscan.png)
+
+**Figure A7.** B-scans over the vertebra in limestone with the GSSI-like 1.5 GHz antenna, 32 traces
+at 12 mm along the bone's long axis (3D gprMax, 1 mm cells). Left: the dense bone as recorded,
+with the direct wave at the top. Middle and right: the void-filled and dense bone (r = -0.30) with
+the empty-ground scan subtracted, on one grey scale. The bar marks where the bone lies under the
+line. The void gives one hyperbola. The dense bone gives a top hyperbola of the opposite polarity
+and a second hyperbola 1.65 ns later from the thicker body of the bone, 1.3 times the top's envelope
+at the apex, followed by ringing inside the bone. Reported only; no check reads this figure.
+
 ## Appendix F. Where the Polarity Readout Fails: Thickness Sweep
 
 Deviation D1 put 400 MHz out of every claim because the polarity readout failed there. A separate
@@ -727,12 +738,12 @@ registration fixed the rule, the criterion and a predicted failure band before a
 wrong sign call outside h / lambda_in = 1/8 to 1/2, where top and base echoes overlap. Two hosts,
 r = ±0.1 and ±0.2, 400 and 800 MHz and 12 thicknesses from 0.05 to 2 gave 192 points. The rule made
 no wrong call anywhere: 128 points decided, all correct, and 64 abstained, from the thinnest targets
-up to 0.52 (Figure A7). The one known wrong call, the point that failed in D1, lies inside the
+up to 0.52 (Figure A8). The one known wrong call, the point that failed in D1, lies inside the
 predicted band. A grid check at half or double the cell size changed no call.
 
-![Figure A7](../../../results/figures/thickness_sweep_fractions.png)
+![Figure A8](../../../results/figures/thickness_sweep_fractions.png)
 
-**Figure A7.** Fraction of the 16 points at each thickness (both hosts, both frequencies, four r)
+**Figure A8.** Fraction of the 16 points at each thickness (both hosts, both frequencies, four r)
 where the frozen polarity rule decides, is correct, and is wrong, against target thickness over the
 wavelength inside the target. The shaded band is the registered prediction for where the rule could
 fail.

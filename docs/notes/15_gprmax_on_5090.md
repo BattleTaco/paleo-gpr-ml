@@ -1523,3 +1523,12 @@ cylinder. A real vertebra that's thin under the antenna gives a late echo about 
 top, not the clean base-dominated return. The paper has to say that the lens is shown for targets
 like the A1 cylinder, and that for a real bone the picture is mixed. That's a fair limit, and it
 came from the first real shape I tried.
+
+### The B-scan over the bone (2026-12-07, reported only)
+
+32 traces at 12 mm along the bone with the GSSI-like antenna in limestone, null, void and dense
+(`real_bone_check bscan`, `src/visualization/plot_a13_bscan.py`, `results/figures/a13_bscan.png`,
+paper A Figure A7). With the empty ground subtracted the void gives one hyperbola. The dense bone
+gives a top hyperbola of the opposite sign and a second one 1.65 ns later, 1.3 times the top's
+envelope at the apex trace, then ringing. That apex number matches the A13 A-scan for the same case
+(1.33), so the picture and the table agree. Nothing was decided from it.
