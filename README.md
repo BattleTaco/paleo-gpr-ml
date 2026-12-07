@@ -15,8 +15,9 @@ family, the transformer RT-DETR, gives the same verdicts (A10).
 Photo side: pre-registered experiments 04 to 12 on real museum specimen photos (December
 2026). Frozen vision models name the museum that photographed a fossil, from the setup and
 from the fossil's shape, and it isn't which genera or species the museum holds.
-**License:** MIT (code). Code release v1.0-paper-a on Zenodo:
-[doi:10.5281/zenodo.24914376](https://doi.org/10.5281/zenodo.24914376). Paper A data on Zenodo, CC BY 4.0:
+**License:** MIT (code). Code releases on Zenodo: v1.0-paper-a (paper A)
+[doi:10.5281/zenodo.24914376](https://doi.org/10.5281/zenodo.24914376), v1.1-paper-b (paper B)
+[doi:10.5281/zenodo.24921988](https://doi.org/10.5281/zenodo.24921988). Paper A data on Zenodo, CC BY 4.0:
 [doi:10.5281/zenodo.24913603](https://doi.org/10.5281/zenodo.24913603)
 
 ## The claim being tested
