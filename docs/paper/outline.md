@@ -387,7 +387,7 @@ energy. If a venue wants energy, the honest figure is "not measured".
 | Pre-registration | git, dated amendments | git, dated amendments |
 | Negative results | H1b, H1d, A6 | 08, 08b, 09, 09b, 10c, 12 |
 | Code and environment | repo, lock file, CI (lint and tests) | same |
-| Data availability | Zenodo deposit to do | derived dataset to do |
+| Data availability | done: data doi:10.5281/zenodo.24913603 | done: GBIF doi:10.15468/dd.b7rfce |
 | Compute | section 7.6 | partly: photo runs not timed |
 | AI use | statement 7.5 | statement 7.5 plus annotators |
 
@@ -402,8 +402,8 @@ energy. If a venue wants energy, the honest figure is "not measured".
 2. ~~Fix the A8 count on the README.~~ Done: 2 of 5 on the A9 detectors. [Claude]
 3. Decide one paper or two, and the venue (section 1). [me]
 4. GBIF derived dataset: ~~fetch `datasetKey` per record~~ done 2026-12-06 (note 30: 8,623 records,
-   8 datasets, all CC0, none deleted). Register it on gbif.org with
-   `results/gbif_derived_dataset/dataset_counts.csv`. [me]
+   8 datasets, all CC0, none deleted). Registered 2026-12-07 as doi:10.15468/dd.b7rfce; the
+   registered counts match `dataset_counts.csv` exactly. [done]
 5. Zenodo: link the repo, tag a release, deposit the synthetic set and the prediction files. [me]
 6. ~~Small-cluster check on the radar bootstrap.~~ Done (P1, PR #18). It found that the YOLOv8n column-hit H1a pass rests on one group; the abstract and paper A must say so. [Claude]
 7. ~~Check every reference in section 5.~~ Done 2026-12-06, including the DINOv2 TMLR year (2024, from TMLR's own paper list). One wrong attribution found and fixed (the infrastructure dataset). [Claude]

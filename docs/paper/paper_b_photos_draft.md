@@ -258,7 +258,7 @@ its DOI here.]**
 **Data availability.** Photos are CC0 occurrence media from GBIF; the manifests list every GBIF
 record id, museum, catalog number and source URL. The 8,623 photo records come from eight GBIF
 datasets, all CC0, listed with counts in the references and in
-`results/gbif_derived_dataset/` (note 30). **[TODO: GBIF derived-dataset DOI, once registered.]** Embeddings and every result JSON are in
+`results/gbif_derived_dataset/` (note 30). Registered with GBIF as a derived dataset, doi:10.15468/dd.b7rfce (GBIF.org 2026). Embeddings and every result JSON are in
 the repository, hashed in each pre-registration.
 
 **Competing interests.** None. **Funding.** None.
@@ -321,8 +321,9 @@ than state or county is reported.
   doi:10.1371/journal.pmed.1002683.
 - Zheng, P. et al. 2024. Bilateral reference for high-resolution dichotomous image segmentation.
   CAAI Artificial Intelligence Research 3, 9150038. doi:10.26599/AIR.2024.9150038.
-- GBIF.org 2026. Derived dataset of 8,623 occurrence records from 8 datasets, accessed through the
-  GBIF occurrence API. **[TODO: DOI after registration.]** Source datasets, with records used:
+- GBIF.org (7 December 2026). Derived dataset of 8,623 occurrence records from 8 datasets,
+  accessed through the GBIF occurrence API. doi:10.15468/dd.b7rfce. Source datasets, with records
+  used:
   - Invertebrate Paleontology Division, Yale Peabody Museum (2,461). doi:10.15468/nqheui.
   - Field Museum of Natural History (Geology) Fossil Invertebrates Collection (1,551).
     doi:10.15468/cjabhe.
@@ -346,7 +347,7 @@ than state or county is reported.
 | 4 | Uncertainty | PASS | 95% CIs on every registered number; the one row without a CI is marked exploratory |
 | 5 | Physics-grounded | N-A | No synthetic data |
 | 6 | Scoped | PASS | Species claim scoped to FMNH and YPM in the abstract and section 6; cause of shape not claimed; frozen models only |
-| 7 | Reproducible | PASS, two items open | Notes, hashed result JSONs and the lock file; code archived (doi:10.5281/zenodo.24914376); the GBIF derived-dataset DOI and a paper B release tag are TODO |
+| 7 | Reproducible | PASS, one item open | Notes, hashed result JSONs and the lock file; code archived (doi:10.5281/zenodo.24914376); GBIF derived dataset registered (doi:10.15468/dd.b7rfce); a paper B release tag is TODO |
 | 8 | Logged | PASS | Notes 14 to 29 and each pre-registration's log |
 | 9 | Honest about negatives | PASS | Section 5.3 and the verdict column |
 | 10 | Voice | PASS | First person, no em dashes or "--" |
