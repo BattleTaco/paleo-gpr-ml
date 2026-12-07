@@ -972,3 +972,50 @@ I say so. If V1 or V3 fails at 1 mm, the 2 mm numbers say whether A1's grid make
 **Scope.** Full space, not a half space: the ground surface and the antenna's coupling to it are
 not in the series. A7 already covers real antennas. Result in note 15 and
 `results/tables/a12_exact_cylinder.csv`.
+
+### A13, 2026-12-07: a real fossil bone in 3D. Registered before any run
+
+**Why.** A11 asks whether the lens needs a circle; it still uses smooth made-up shapes in 2D. This
+puts the scanned shape of a real fossil bone under a real antenna model in 3D, read with the A7
+rules, so the paper can say what happens with an actual bone and not just a cylinder.
+
+**The bone.** USNM V18254, a vertebra of the mosasaur *Plioplatecarpus primaevus* (holotype, NMNH
+Paleobiology), from the Smithsonian 3D programme, CC0. The 150k-face OBJ, scale in metres,
+`Plioplatecarpus_primaevus_Russell__1967-150k-4096-obj_std.zip`, sha256 `53f925e1...5d4f71`,
+downloaded 2026-12-07 with the user's approval. It is watertight (every edge is used by exactly two
+faces), 9.3 x 11.0 x 8.9 cm, 189 cm^3. The mesh is only a shape: the bone is filled with one
+permittivity, as the A1 cylinder is. Its internal structure is not modelled.
+
+**Setup** (`src/data/real_bone_check.py`, gprMax 4.0.2, OpenCL on the RTX 5090, 1 mm cells, the
+A7 domain rules with the across-profile span widened to fit the bone).
+
+- Voxels: a 1 mm cell is bone if its centre is inside the mesh (ray parity along z). Code check:
+  voxel volume within 2% of the mesh volume.
+- Orientation from the principal axes of the voxel centres, each axis signed so its largest
+  component is positive. The smallest axis is always vertical, so the bone lies flat as it would
+  in sediment. `along`: longest axis along y, the dipole and bowtie polarisation, as A7's cylinder
+  axis. `across`: longest axis along x, across the profile.
+- Placement: the antenna midpoint over the bone's x-y centroid. The bone is moved down so the
+  highest bone cell within 1 cm of the vertical line under the midpoint is 0.13 m below the
+  surface, A7's top depth.
+- Targets: void, rm020, rm030 (A1 permittivities) of this shape, plus one null per host. Hosts dry
+  sand and limestone. Sources: `gssi1500` and `dipole1500` from A7.
+- Readout: the A7 part 1 rules, with the void of the same shape, orientation, host and source as
+  the time reference. On the vertical line under the midpoint, d_top is the top depth (0.13 m),
+  h_b the total bone length and h_g the length of any gaps between the first and last bone cell
+  (the neural canal, for example). t_base = t_top + 2 (h_b sqrt(eps_t) + h_g sqrt(eps_h)) / c.
+
+**Predictions.**
+
+- B1, the lens holds for a real bone: base over top > 1 with `gssi1500` for rm020 and rm030 in both
+  hosts and both orientations (8 cases). Read as A7's P1: "holds" if at least 7, "fails" if 4 or
+  fewer, partial otherwise. `dipole1500` is reported alongside.
+- Reported, not tested: base timing error in T and top polarity against the void, per case.
+
+**Pictures, reported only.** A wavefield movie from x-z slice snapshots through the antenna
+(limestone, rm030 and void, `along`, `dipole1500`), a B-scan across the bone with `gssi1500`
+(limestone, null, void and rm030, `along`, 32 traces at 12 mm as in A7 part 2), and a 3D view of the
+bone in the ground. None of these is tested.
+
+**Scope.** One bone, one fill permittivity, two orientations, one depth. Result in note 15 and
+`results/tables/a13_real_bone.csv`.
