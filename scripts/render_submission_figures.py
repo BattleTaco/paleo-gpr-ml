@@ -5,6 +5,7 @@ README. MDPI asks for 600 dpi figure files in one zip, so this reruns the same p
 matplotlib's savefig dpi raised and writes into results/figures/submission/ (git ignores it):
 
     paper_a/Figure1.png ... Figure6.png   Remote Sensing numbering (F6 is Figure 2)
+    paper_a/FigureA1.png, FigureA2.png    appendix C, AP against signed r
     paper_b/Fig1.png, Fig2.png            MEE numbering
 
 It reads the same inputs the plot scripts do (data/processed/synthetic, results/transfer_cv, the
@@ -36,6 +37,8 @@ PAPER_A = {
     "f3_mirror_d_by_arm.png": "Figure4.png",
     "f4_h1c_recovery.png": "Figure5.png",
     "f5_real_anchor.png": "Figure6.png",
+    "transfer_vs_r_iou05_a9.png": "FigureA1.png",
+    "transfer_vs_r_hit_a9.png": "FigureA2.png",
 }
 PAPER_B = {"museum_photo_summary.png": "Fig1.png", "paperb_f3_same_genus.png": "Fig2.png"}
 
@@ -44,7 +47,13 @@ def draw_all(tmp: Path, photo_dir: Path) -> None:
     """Run every plot script with its output pointed at tmp. File names stay the drafts' own."""
     from src.data.check_gprmax_fidelity import schettino_scenes
     from src.vision import plot_example_panel, plot_setup_swap
-    from src.visualization import paper_figures, plot_a8_anchor, plot_f1_examples, plot_f6_fidelity
+    from src.visualization import (
+        paper_figures,
+        plot_a8_anchor,
+        plot_f1_examples,
+        plot_f6_fidelity,
+        plot_sign_vs_r,
+    )
 
     plot_f1_examples.OUT = tmp / "f1_examples.png"
     plot_f1_examples.main()
@@ -54,6 +63,18 @@ def draw_all(tmp: Path, photo_dir: Path) -> None:
     paper_figures.main()
     plot_a8_anchor.OUT = tmp / "f5_real_anchor.png"
     plot_a8_anchor.main()
+    plot_sign_vs_r.SAVE_DPI = matplotlib.rcParams["savefig.dpi"]  # it sets its own dpi
+    for t in ("iou05", "hit"):  # A9 curves; same call as the committed transfer_vs_r_*_a9.png
+        sys.argv = [
+            "plot_sign_vs_r",
+            "--metric",
+            str(ROOT / "results" / "tables" / f"transfer_curve_{t}_a9_geomclust.csv"),
+            "--ylabel",
+            f"void-trained AP ({t}, A9 folds)",
+            "--out",
+            str(tmp / f"transfer_vs_r_{t}_a9.png"),
+        ]
+        plot_sign_vs_r.main()
     plot_setup_swap.OUT = tmp
     plot_setup_swap.fig_museum_summary()
     plot_example_panel.OUT = tmp / "paperb_f3_same_genus.png"

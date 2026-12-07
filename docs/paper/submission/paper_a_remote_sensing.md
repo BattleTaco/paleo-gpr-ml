@@ -112,7 +112,7 @@ permittivity: eps_t = eps_h ((1 - r) / (1 + r))^2. That way r = -0.2 means the s
 any host. The sweep is r = +0.30, +0.20, +0.10, +0.05, 0, -0.05, -0.10, -0.20, -0.30, plus an air
 void (r = +0.33 in dry sand, +0.49 in limestone). r = 0 is a null target with no contrast. The
 mirror pairs r = ±0.10, ±0.20, ±0.30 have equal strength and opposite sign, and they are the
-control for polarity (amendment A1, Table S2).
+control for polarity (amendment A1, Table A2).
 
 ### 2.2. The Dense-Target Lens
 
@@ -219,7 +219,7 @@ Each estimate is a seed mean (over 5 seeds, each pooling its 5 out-of-fold predi
 
 The protocol, hypotheses and decision rules were registered in a public git repository before
 training: https://github.com/BattleTaco/paleo-gpr-ml/blob/v1.0-paper-a/docs/experiments/experiment_03_transfer.md
-(archived in [14]). Amendments are dated in its section 11, and Table S2 lists every one with the
+(archived in [14]). Amendments are dated in its section 11, and Table A2 lists every one with the
 commit that registered it. The project notes cited as Note N are in the same archive, under
 `docs/notes/`.
 
@@ -245,7 +245,7 @@ experiments, set every decision rule before the runs, and checked the results an
 ### 3.1. The Gap and the Sign Control
 
 The void-trained detector's AP at IoU 0.5 falls from 0.93 at r = +0.3 to 0.19 to 0.28 at r = -0.2,
-depending on the host. Its column-hit AP stays at 0.81 to 0.93 (Figures S1 and S2). It still finds
+depending on the host. Its column-hit AP stays at 0.81 to 0.93 (Appendix C, Figures A1 and A2). It still finds
 most dense targets. It puts the box in the wrong place.
 
 **Table 1.** Transfer gap (H1a), sign control (mirror D) and recovery (H1c) by arm, at 800 MHz on
@@ -407,7 +407,7 @@ leak overstated the sign effect: with a near twin in training, the void-trained 
 dense targets it had effectively seen.
 
 I kept the A2 results in the record (Note 15) and report A9 throughout. Every change to the
-protocol, with the commit that registered it and what it changed, is in Table S2. Leakage of this
+protocol, with the commit that registered it and what it changed, is in Table A2. Leakage of this
 kind is easy to miss when a scene id looks like a unit and isn't.
 
 ### 3.6. Physics Baseline
@@ -426,7 +426,7 @@ the base echo for every r < 0 target, which collapsed its IoU and led to the col
 With 16 groups, a percentile bootstrap can under-cover. After all verdicts were in I added a
 check, logged before it ran (experiment 03, P1): leave one group out, a group-level sign-flip test
 (10,000 random flips, so the smallest p it can report is about 0.0002), and bias-corrected and
-accelerated (BCa) intervals (Table S1). It cannot change a registered verdict, and it doesn't
+accelerated (BCa) intervals (Appendix A, Table A1). It cannot change a registered verdict, and it doesn't
 change any reading.
 
 Every percentile interval that excludes zero has a sign-flip p of 0.048 or less; every one that
@@ -495,15 +495,6 @@ over real bone denser than its host is untested, because no published radargram 
 
 The following supporting information is archived with the code [14]:
 
-- **Table S1:** Small-cluster check on the bootstrap (leave one geometry group out, group-level
-  sign-flip test, BCa intervals) for H1a and mirror D on every arm
-  (`results/figures/paper/s_small_cluster_check.md`).
-- **Table S2:** Every change to the experiment 03 protocol, in order, with the commit that
-  registered it and its effect on reported verdicts (`results/figures/paper/s3_amendments.md`).
-- **Figure S1:** AP at IoU 0.5 against signed r for the void-trained detector, both hosts
-  (`results/figures/transfer_vs_r_iou05_a9.png`).
-- **Figure S2:** Column-hit AP against signed r for the void-trained detector, both hosts
-  (`results/figures/transfer_vs_r_hit_a9.png`).
 - **Video S1:** Wavefield of a pulse meeting a dense cylinder and an air void, showing the lens
   (`results/figures/showcase/wavefield_lens.gif`).
 - **Notes:** The project notes cited as Note N (`docs/notes/`).
@@ -559,6 +550,86 @@ The author declares no conflicts of interest.
 | FDTD | finite-difference time-domain |
 | GPR | ground-penetrating radar |
 | IoU | intersection over union |
+
+## Appendix A. Small-Cluster Check on the Bootstrap
+
+Section 3.7 summarises this check. Table A1 gives every estimate it covers: H1a and mirror D on
+each A9 arm, at IoU 0.5 and at column hit. The check was added after all verdicts were in and was
+logged before it ran (experiment 03, P1); it cannot change a registered verdict.
+
+**Table A1.** Small-cluster check for H1a and mirror D on every arm (800 MHz, A9 folds, 16
+geometry groups). Point estimate; percentile and bias-corrected and accelerated (BCa) 95%
+intervals from 10,000 group-bootstrap draws; the range of the estimate with any one group left
+out; the p value of a group-level sign-flip test with 10,000 random flips (smallest reportable p
+about 0.0002); and whether any of these changes the reading.
+
+| arm | estimate | metric | point | percentile 95% | BCa 95% | drop one group, range | sign-flip p | reading changes? |
+|---|---|---|---|---|---|---|---|---|
+| YOLOv8n, A3 labels (main) | H1a | IoU 0.5 | 0.759 | [0.659, 0.823] | [0.694, 0.854] | 0.735 to 0.771 | 0.0002 | no |
+| YOLOv8n, A3 labels (main) | H1a | column hit | 0.103 | [0.058, 0.141] | [0.069, 0.157] | 0.093 to 0.110 | 0.0002 | one group drop takes it under 0.10 |
+| YOLOv8n, A3 labels (main) | mirror D | IoU 0.5 | 0.597 | [0.546, 0.630] | [0.563, 0.645] | 0.588 to 0.606 | 0.0002 | no |
+| YOLOv8n, A3 labels (main) | mirror D | column hit | 0.024 | [-0.022, 0.061] | [-0.022, 0.061] | 0.014 to 0.037 | 0.3219 | no |
+| YOLOv8n, envelope input (A5) | H1a | IoU 0.5 | 0.929 | [0.871, 0.958] | [0.890, 0.967] | 0.919 to 0.936 | 0.0002 | no |
+| YOLOv8n, envelope input (A5) | H1a | column hit | 0.105 | [0.046, 0.149] | [0.063, 0.167] | 0.087 to 0.117 | 0.0014 | one group drop takes it under 0.10 |
+| YOLOv8n, envelope input (A5) | mirror D | IoU 0.5 | 0.687 | [0.629, 0.747] | [0.628, 0.746] | 0.673 to 0.702 | 0.0002 | no |
+| YOLOv8n, envelope input (A5) | mirror D | column hit | 0.017 | [-0.020, 0.051] | [-0.014, 0.056] | 0.010 to 0.027 | 0.4587 | no |
+| YOLOv8n, physics labels (A6) | H1a | IoU 0.5 | 0.697 | [0.575, 0.754] | [0.622, 0.776] | 0.679 to 0.721 | 0.0002 | no |
+| YOLOv8n, physics labels (A6) | H1a | column hit | 0.042 | [0.004, 0.079] | [0.012, 0.098] | 0.022 to 0.048 | 0.0480 | no |
+| YOLOv8n, physics labels (A6) | mirror D | IoU 0.5 | 0.600 | [0.502, 0.654] | [0.533, 0.674] | 0.578 to 0.626 | 0.0002 | no |
+| YOLOv8n, physics labels (A6) | mirror D | column hit | 0.014 | [-0.024, 0.047] | [-0.017, 0.055] | -0.001 to 0.025 | 0.5615 | no |
+| RT-DETR-l, A3 labels (A10) | H1a | IoU 0.5 | 0.802 | [0.681, 0.871] | [0.721, 0.897] | 0.778 to 0.827 | 0.0002 | no |
+| RT-DETR-l, A3 labels (A10) | H1a | column hit | 0.122 | [0.069, 0.161] | [0.084, 0.178] | 0.112 to 0.135 | 0.0002 | no |
+| RT-DETR-l, A3 labels (A10) | mirror D | IoU 0.5 | 0.617 | [0.521, 0.691] | [0.537, 0.705] | 0.595 to 0.637 | 0.0002 | no |
+| RT-DETR-l, A3 labels (A10) | mirror D | column hit | 0.017 | [-0.003, 0.038] | [-0.002, 0.039] | 0.012 to 0.022 | 0.1633 | no |
+
+## Appendix B. Changes to the Registered Protocol
+
+Table A2 lists every change to the experiment 03 protocol in the order it was made. The full text
+of each entry is in section 11 of the pre-registration (archived in [14]). The commit is the first
+one that contains the entry, so its timestamp is when the change was fixed in the public
+repository; "Written before" says which data existed at that point. Every entry that changed how a
+result is computed was committed before the data it governs existed, except two: the recall entry,
+which adds a registered metric that had been left out, and P1, which is post hoc by label.
+
+**Table A2.** Changes to the experiment 03 protocol: the ten amendments A1 to A10, deviations D1 to
+D5, the late recall metric and the post hoc check P1, with the registering commit, what data
+existed when each was written, and its effect on the reported verdicts.
+
+| ID | Registered (commit, date) | Written before | What changed | Effect on reported verdicts |
+|---|---|---|---|---|
+| A1 | 67690c5, 2026-12-03 | the full synthetic set | The bone class becomes a sweep of signed r relative to the host, with mirror pairs ±0.1, ±0.2, ±0.3 as the sign control. Prompted by Schettino et al.'s bone being low-eps | Defines H1a, H1b and H1d as reported |
+| D1 to D3 | 45772f2, 2026-12-03 | the full synthetic set | 400 MHz reported but not gated (tuning regime); hyperbola velocity reported as biased, kinematics gated on a full-space control; Schettino check against an exact 1D prediction | 400 MHz out of every claim |
+| A2 | 3d02006, 2026-12-04 | any training | Grouped 5-fold CV over scene cells, 5 seeds | Replaced by A9 |
+| A3 | c923d9a, 2026-12-04 | any training | Label boxes fixed (top echo through one host period past the base); IoU 0.3 reported for sensitivity | Label convention for the main arms |
+| A4 | 9521983, 2026-12-04 | any training | Column-hit check that must agree with IoU 0.5; null images as negatives in every set; the four verdict categories | Defines "box-confounded" and "hit-only" |
+| D4 | 9d91ac0, 2026-12-04 | any training | Hilbert wrap-around bug in the gate readout fixed; all 720 rows diffed, only the 4 broken rows changed | Gate passes on the full set |
+| A5 | fa696b2, 2026-12-04 | any envelope image | Sign-free envelope input arm | Same verdicts as the signed input |
+| A6 | f4ad71f, 2026-12-04 | any physics label | Labels drawn from the target's own velocity, detectors retrained | H1a at column hit falls to 0.04 (box-confounded) on this arm |
+| A7 | e6a556b, 2026-12-04 | any antenna run | 3D GSSI-like and MALA-like antenna models | Lens holds 8 of 8; box slide 2 of 4 cells |
+| A8 | 4d13096, 2026-12-05 | any crop | H1d rewritten to test the controlled predictions on published radargrams | Detection not supported; dense half untestable |
+| A9 | 8a2d639, 2026-12-05 | any retraining | Folds and bootstrap grouped by geometry (16 groups) after a leak check | H1a to supported, H1c to hit-only; A9 is the reported protocol |
+| A10 | 8a2d639, 2026-12-05 | any RT-DETR run | Second detector family, RT-DETR-l | Same verdicts as YOLOv8n |
+| D5 | 8a2d639, 2026-12-05 | any DA run | Adversarial domain-adaptation baseline (C3c) dropped | None; reason in the entry |
+| Recall | 6f27234, 2026-12-06 | (computed late) | The registered secondary metric, recall at 0.1 FP per image, had not been computed; added as T1b | None; T1b carries no verdicts |
+| P1 | 5461c1b, 2026-12-06 | the P1 run | Post hoc small-cluster check (leave one group out, sign-flip test, BCa) | None by design; flags that the column-hit H1a clears 0.10 only with all 16 groups |
+
+## Appendix C. Void-Trained AP Against Signed r
+
+Figures A1 and A2 show the curve behind Section 3.1: the void-trained detector's AP at every
+target strength and sign, at IoU 0.5 and at column hit. The 400 MHz panels are the tuning regime,
+reported but not gated (deviation D1).
+
+![Figure A1](../../../results/figures/transfer_vs_r_iou05_a9.png)
+
+**Figure A1.** AP at IoU 0.5 of the void-trained YOLOv8n against the signed reflection coefficient
+r (r > 0 is the void side), on the A9 folds, for both hosts at 800 MHz (left) and 400 MHz (right).
+Points are the AP over 5 folds and 5 seeds; the shaded band is a 95% bootstrap interval over
+scene cells. The dotted line marks r = 0.
+
+![Figure A2](../../../results/figures/transfer_vs_r_hit_a9.png)
+
+**Figure A2.** The same as Figure A1 at column hit. The detector still finds most dense targets
+(r < 0) while its AP at IoU 0.5 falls.
 
 ## References
 

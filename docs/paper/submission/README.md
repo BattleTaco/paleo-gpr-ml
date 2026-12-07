@@ -30,8 +30,9 @@ the archive that holds them named once in the methods.
 
 - Figure numbers: F1 is Figure 1, F6 (the fidelity check) is now Figure 2 because the methods cite
   it first, F2 to F5 are Figures 3 to 6. T1 is Table 1, T1b is Table 2. The small-cluster table is
-  Table S1, the amendment log (S3) is Table S2, the two AP-against-r plots are Figures S1 and S2,
-  and the wavefield animation is Video S1.
+  Table A1 (Appendix A), the amendment log (S3) is Table A2 (Appendix B), the two AP-against-r
+  plots are Figures A1 and A2 (Appendix C), and the wavefield animation is Video S1, the one item
+  left as supplementary material.
 - Related work is folded into the introduction, as MDPI's section list has no related-work
   section. The physics, data, gate, detectors and protocol are Materials and Methods; the
   physics baseline and small-cluster check stay in Results. Limitations sit under the Discussion,
@@ -77,14 +78,17 @@ Things only Michael can do or decide:
    in-image titles no longer carry the draft labels, and the repo PNGs (150 to 200 dpi, embedded
    in the manuscripts) are redrawn. The 600 dpi files come from
    `python scripts/render_submission_figures.py --photo-dir data/raw/specimen_photos/gbif_genus`,
-   which writes `results/figures/submission/paper_a/Figure1.png` to `Figure6.png`,
+   which writes `results/figures/submission/paper_a/Figure1.png` to `Figure6.png`, `FigureA1.png`
+   and `FigureA2.png`,
    `paper_b/Fig1.png` and `Fig2.png` under the journal numbers, and
    `paper_a_figures.zip` for MDPI. Git ignores that folder. It needs the gprMax outputs, the
    `results/transfer_cv` predictions and the A8 crops, which live in the gprmax checkout. Fig. 2's
    photos are 400 px thumbnails, so 600 dpi doesn't make them sharper.
-6. **Paper A length.** MDPI asks that an Article "comprise at least 18 pages". The text is about
-   5,500 words with six figures and two large tables, which should land near that in the
-   template; check once it is in the Word template.
+6. ~~**Paper A length.**~~ MDPI asks that an Article "comprise at least 18 pages". In a Word
+   layout set up like the template (A4, Palatino 10 pt, 4.6 cm text indent, 9 pt tables, figures
+   at text width) the main text came to about 15 pages. The small-cluster table, the amendment
+   log and the two AP-against-r plots moved from supplementary material into Appendices A to C
+   (2026-12-07), which brings it to about 20. Recheck in the real template before submitting.
 7. ~~**Dates**~~ Done 2026-12-07 (cover letter, Ultralytics "accessed on").
 
 ## Journal requirements (read 2026-12-07)
