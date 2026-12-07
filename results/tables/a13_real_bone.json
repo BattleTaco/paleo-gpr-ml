@@ -1,0 +1,10 @@
+{
+  "B1": {
+    "gssi_cases": 8,
+    "base_over_top_gt_1": 2,
+    "reading": "fails"
+  },
+  "dipole_reported": {
+    "base_over_top_gt_1": 2
+  }
+}

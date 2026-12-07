@@ -1027,3 +1027,17 @@ The readout uses the line under the midpoint for d_top, h_b and h_g, as the rule
 "(0.13 m)" was my mistake in the text. On that line h_b is 0.035 m and 0.036 m with no gaps, much
 thinner than the A1 cylinder's 0.10 m, so this bone tests a thin, flat target. The voxel check
 passed: 189.24 cm^3 against the mesh's 189.29 cm^3 (-0.03%).
+
+**A13 result, 2026-12-07.** B1 fails: base over top > 1 in 2 of 8 `gssi1500` cases (0.24 to 1.33)
+and 2 of 8 with `dipole1500` (0.24 to 1.15). Every dense top still flips sign against the void (16 of
+16). The base timing error is large and always positive, +0.29 to +1.04 T: the strongest late echo
+comes later than the line under the antenna predicts (3.5 cm of bone there), from the thicker
+centrum around it. So the registered window often sat on a trough.
+
+**A13 exploratory, post hoc, labelled. It does not change B1.** With the window freed (the largest
+envelope peak more than one period after the top, over the top window maximum), the late echo
+exceeds the top in 6 of 8 `gssi1500` cases, 0.76 to 1.35, arriving 1.1 to 1.7 ns after the top.
+Reading: this real vertebra, thin under the antenna and irregular, gives a late echo about as
+strong as its top, not the clear base-dominated return of a 10 cm cylinder (A7, 1.36 to 1.77). The
+paper's mechanism is shown for rounded targets on the scale of the A1 cylinder (A11, A12); for a
+real, thinner bone it is mixed, and the simple base-time model doesn't place the echo.
