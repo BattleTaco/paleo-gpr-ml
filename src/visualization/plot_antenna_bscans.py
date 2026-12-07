@@ -11,6 +11,7 @@ times at the apex (``results/tables/a7_ascan.csv``).
 from __future__ import annotations
 
 import csv
+from pathlib import Path
 
 import numpy as np
 
@@ -18,11 +19,12 @@ from src.config import RESULTS_DIR
 from src.data.antenna_check import T_WINDOW_S, WORK
 
 INK, INK2, ACCENT = "#191919", "#666666", "#c44e00"
+SAVE_DPI = 120  # scripts/render_submission_figures.py raises it for print
 KINDS = (("gssi1500", "GSSI 1.5 GHz-like"), ("mala1200", "MALA 1.2 GHz-like"))
 TARGETS = (("void", "void"), ("rm020", "r = -0.2"), ("rm030", "r = -0.3, bone-like"))
 
 
-def main() -> None:
+def main(out: Path | None = None) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
@@ -72,8 +74,8 @@ def main() -> None:
         color=INK,
     )
     fig.tight_layout()
-    out = RESULTS_DIR / "figures" / "a7_antenna_bscans_limestone.png"
-    fig.savefig(out, dpi=120)
+    out = out or RESULTS_DIR / "figures" / "a7_antenna_bscans_limestone.png"
+    fig.savefig(out, dpi=SAVE_DPI)
     print(f"wrote {out}")
 
 

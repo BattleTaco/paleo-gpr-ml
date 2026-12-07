@@ -328,7 +328,7 @@ lens a little (2D gave 1.7 to 2.2); the antenna does not. I also passed 3D anten
 the 25 void-trained detectors. Every target scored above its antenna's null (6 of 6). The
 registered box-slide prediction held for one antenna of the two (2 of 4 cells): with the MALA-like
 antenna most detectors drew one tall box from above the top to past the base. No detector, with
-either antenna, boxed the top echo alone.
+either antenna, boxed the top echo alone (Appendix D, Figures A3 and A4).
 
 **Recall at 0.1 false positives per image (secondary metric).** This was registered and then not
 computed until the final integrity check caught it. It agrees with AP (Table 2): at column hit H1a
@@ -630,6 +630,30 @@ scene cells. The dotted line marks r = 0.
 
 **Figure A2.** The same as Figure A1 at column hit. The detector still finds most dense targets
 (r < 0) while its AP at IoU 0.5 falls.
+
+## Appendix D. The Lens and the Box Under 3D Antenna Models
+
+Section 3.2 summarises the antenna check (amendment A7). Figure A3 shows the lens in the raw
+traces and Figure A4 shows where the void-trained detectors put their boxes, both in the limestone
+host.
+
+![Figure A3](../../../results/figures/a7_antenna_ascans_limestone.png)
+
+**Figure A3.** Scattered A-scans over the target apex (target minus empty ground), limestone host,
+for a GSSI 1.5 GHz-like antenna, a MALA 1.2 GHz-like antenna and a 3D dipole at 1.5 GHz as the
+control (columns), from the void (r = +0.49) to the bone-like target (r = -0.3) (rows). Traces in
+a column share one scale. Dashed lines mark the top and base echo times predicted from the
+void-calibrated antenna delay, and "base/top" is the ratio of the two echo amplitudes. For both
+dense targets the base echo is the stronger, and the top echo has the opposite sign to the void's.
+
+![Figure A4](../../../results/figures/a7_antenna_bscans_limestone.png)
+
+**Figure A4.** B-scans from the two antenna models (rows) for the void and the two dense targets
+(columns), limestone host, with the boxes the 25 void-trained YOLOv8n detectors drew. Each orange
+bar beside an image is one detector's highest-confidence box containing the apex column, drawn
+as its time span; dashed lines are the predicted top and base echo times. With the MALA-like
+antenna most detectors draw one tall box from above the top echo to past the base. No detector
+boxes the top echo alone.
 
 ## References
 
