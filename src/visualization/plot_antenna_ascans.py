@@ -10,6 +10,7 @@ predicted from the void-calibrated antenna delay (``results/tables/a7_ascan.csv`
 from __future__ import annotations
 
 import csv
+from pathlib import Path
 
 import numpy as np
 
@@ -18,6 +19,7 @@ from src.data.antenna_check import ANTENNAS, cells_from_manifest
 from src.models.antenna_readout import scattered
 
 INK, INK2 = "#191919", "#666666"
+SAVE_DPI = 130  # scripts/render_submission_figures.py raises it for print
 TITLES = {
     "gssi1500": "GSSI 1.5 GHz-like antenna",
     "mala1200": "MALA 1.2 GHz-like antenna",
@@ -31,7 +33,7 @@ TARGETS = (
 )
 
 
-def main(host: str = "limestone") -> None:
+def main(host: str = "limestone", out: Path | None = None) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
@@ -86,8 +88,8 @@ def main(host: str = "limestone") -> None:
         color=INK,
     )
     fig.tight_layout()
-    out = RESULTS_DIR / "figures" / f"a7_antenna_ascans_{host}.png"
-    fig.savefig(out, dpi=130)
+    out = out or RESULTS_DIR / "figures" / f"a7_antenna_ascans_{host}.png"
+    fig.savefig(out, dpi=SAVE_DPI)
     print(f"wrote {out}")
 
 

@@ -6,10 +6,12 @@ matplotlib's savefig dpi raised and writes into results/figures/submission/ (git
 
     paper_a/Figure1.png ... Figure6.png   Remote Sensing numbering (F6 is Figure 2)
     paper_a/FigureA1.png, FigureA2.png    appendix C, AP against signed r
+    paper_a/FigureA3.png, FigureA4.png    appendix D, the 3D antenna check (A7)
     paper_b/Fig1.png, Fig2.png            MEE numbering
 
 It reads the same inputs the plot scripts do (data/processed/synthetic, results/transfer_cv, the
-local A8 crops, the paper B photo folder), so run it in a checkout that has them:
+local A8 crops, the A7 antenna runs, the paper B photo folder), so run it in a checkout that has
+them:
 
     python scripts/render_submission_figures.py --photo-dir data/raw/specimen_photos/gbif_genus
 """
@@ -39,6 +41,8 @@ PAPER_A = {
     "f5_real_anchor.png": "Figure6.png",
     "transfer_vs_r_iou05_a9.png": "FigureA1.png",
     "transfer_vs_r_hit_a9.png": "FigureA2.png",
+    "a7_antenna_ascans_limestone.png": "FigureA3.png",
+    "a7_antenna_bscans_limestone.png": "FigureA4.png",
 }
 PAPER_B = {"museum_photo_summary.png": "Fig1.png", "paperb_f3_same_genus.png": "Fig2.png"}
 
@@ -50,6 +54,8 @@ def draw_all(tmp: Path, photo_dir: Path) -> None:
     from src.visualization import (
         paper_figures,
         plot_a8_anchor,
+        plot_antenna_ascans,
+        plot_antenna_bscans,
         plot_f1_examples,
         plot_f6_fidelity,
         plot_sign_vs_r,
@@ -75,6 +81,10 @@ def draw_all(tmp: Path, photo_dir: Path) -> None:
             str(tmp / f"transfer_vs_r_{t}_a9.png"),
         ]
         plot_sign_vs_r.main()
+    for mod in (plot_antenna_ascans, plot_antenna_bscans):  # they set their own dpi too
+        mod.SAVE_DPI = matplotlib.rcParams["savefig.dpi"]
+    plot_antenna_ascans.main("limestone", out=tmp / "a7_antenna_ascans_limestone.png")
+    plot_antenna_bscans.main(out=tmp / "a7_antenna_bscans_limestone.png")
     plot_setup_swap.OUT = tmp
     plot_setup_swap.fig_museum_summary()
     plot_example_panel.OUT = tmp / "paperb_f3_same_genus.png"

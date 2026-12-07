@@ -79,16 +79,20 @@ Things only Michael can do or decide:
    in the manuscripts) are redrawn. The 600 dpi files come from
    `python scripts/render_submission_figures.py --photo-dir data/raw/specimen_photos/gbif_genus`,
    which writes `results/figures/submission/paper_a/Figure1.png` to `Figure6.png`, `FigureA1.png`
-   and `FigureA2.png`,
+   to `FigureA4.png`,
    `paper_b/Fig1.png` and `Fig2.png` under the journal numbers, and
    `paper_a_figures.zip` for MDPI. Git ignores that folder. It needs the gprMax outputs, the
    `results/transfer_cv` predictions and the A8 crops, which live in the gprmax checkout. Fig. 2's
    photos are 400 px thumbnails, so 600 dpi doesn't make them sharper.
-6. ~~**Paper A length.**~~ MDPI asks that an Article "comprise at least 18 pages". In a Word
-   layout set up like the template (A4, Palatino 10 pt, 4.6 cm text indent, 9 pt tables, figures
-   at text width) the main text came to about 15 pages. The small-cluster table, the amendment
-   log and the two AP-against-r plots moved from supplementary material into Appendices A to C
-   (2026-12-07), which brings it to about 20. Recheck in the real template before submitting.
+6. ~~**Paper A length.**~~ MDPI asks that an Article "comprise at least 18 pages" (Technical
+   Notes are "less than 18 pages"). Checked 2026-12-07 in MDPI's own Word template
+   (`remotesensing-template.dot` from the journal's instructions page: Palatino 10 pt on exact
+   14 pt lines, 4.6 cm text indent, margins 2.5 cm top and 1.6 cm bottom). The main text alone came
+   to 16 pages. The small-cluster table, the amendment log and the AP-against-r plots moved into
+   Appendices A to C, and the two A7 antenna figures, which Section 3.2 described without a figure,
+   became Appendix D (Figures A3 and A4). With figures at full width, as the template's figure
+   style places them, it is 19 pages; at text width it is 17. An earlier estimate of about 20 in a
+   home-made layout was wrong: that layout squeezed the tables into the text column.
 7. ~~**Dates**~~ Done 2026-12-07 (cover letter, Ultralytics "accessed on").
 
 ## Journal requirements (read 2026-12-07)
