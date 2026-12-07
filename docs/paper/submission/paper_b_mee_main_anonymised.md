@@ -374,7 +374,7 @@ semantic understanding, localization, and dense features. *arXiv*.
 https://arxiv.org/abs/2502.14786
 
 Wightman, R. (2019). *PyTorch Image Models* [Computer software]. GitHub.
-https://doi.org/10.5281/zenodo.4414861
+https://github.com/huggingface/pytorch-image-models
 
 Zech, J. R., et al. (2018). Variable generalization performance of a deep learning model to detect
 pneumonia in chest radiographs: A cross-sectional study. *PLOS Medicine*, 15(11), e1002683.
