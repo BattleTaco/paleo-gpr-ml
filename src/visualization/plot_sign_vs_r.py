@@ -26,6 +26,9 @@ import numpy as np
 HOST_COLORS = {"dry_sand": "tab:orange", "limestone": "tab:blue"}
 
 
+SAVE_DPI = 130  # scripts/render_submission_figures.py raises it for print
+
+
 def _rows(path: Path) -> list[dict]:
     return list(csv.DictReader(path.open()))
 
@@ -111,7 +114,7 @@ def plot(
     fig.suptitle(title)
     fig.tight_layout()
     out_png.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_png, dpi=130)
+    fig.savefig(out_png, dpi=SAVE_DPI)
     plt.close(fig)
 
 
