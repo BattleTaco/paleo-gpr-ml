@@ -40,3 +40,24 @@ lives permanently, so this waits for the Zenodo deposit or uses the GitHub relea
 Then the DOI goes into paper B section 8 and the reference list.
 
 ## Log
+
+- 2026-12-06, fetch done. 8,623 manifest rows, 8,623 distinct records (no id in both manifests,
+  as expected), 0 gone, every record CC0. 7,548 fetched new, 1,075 from the experiment 12 cache.
+  Eight source datasets, and each maps to one museum in the manifests' institution column (YPM
+  splits across its three divisions), so the counts agree with what the manifests already said:
+
+  | source dataset | records | DOI |
+  |---|---|---|
+  | Invertebrate Paleontology Division, Yale Peabody Museum | 2,461 | 10.15468/nqheui |
+  | Field Museum of Natural History (Geology) Fossil Invertebrates Collection | 1,551 | 10.15468/cjabhe |
+  | NMNH Paleobiology Specimen Records (USNM) | 1,204 | 10.15468/7m0fvd |
+  | Natural History Museum (London) Collection Specimens | 1,036 | 10.5519/qd.njtl6pgb |
+  | Palaeontological collections, National Museum of Natural History Luxembourg | 962 | 10.15468/vbuvyu |
+  | Paleobotany Division, Yale Peabody Museum | 768 | 10.15468/hpasyo |
+  | Vertebrate Paleontology Division, Yale Peabody Museum | 386 | 10.15468/ym5axs |
+  | LACM Invertebrate Paleontology | 255 | 10.15468/6nxzen |
+
+  One change to the script after the run: the `datasets.csv` column I'd called "publisher" holds
+  GBIF's publishing organization key, not a name, so I renamed it `publisher_key`. No count moved.
+  Paper B section 8 and its references now list the eight datasets; the derived-dataset DOI is
+  the last TODO there, and registering it is mine.

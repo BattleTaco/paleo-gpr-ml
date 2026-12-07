@@ -253,8 +253,9 @@ same way is open.
 Zenodo DOI.]**
 
 **Data availability.** Photos are CC0 occurrence media from GBIF; the manifests list every GBIF
-record id, museum, catalog number and source URL. **[TODO: register the photo set as a GBIF
-derived dataset and cite its DOI here (outline 7.2).]** Embeddings and every result JSON are in
+record id, museum, catalog number and source URL. The 8,623 photo records come from eight GBIF
+datasets, all CC0, listed with counts in the references and in
+`results/gbif_derived_dataset/` (note 30). **[TODO: GBIF derived-dataset DOI, once registered.]** Embeddings and every result JSON are in
 the repository, hashed in each pre-registration.
 
 **Competing interests.** None. **Funding.** None.
@@ -317,7 +318,18 @@ than state or county is reported.
   doi:10.1371/journal.pmed.1002683.
 - Zheng, P. et al. 2024. Bilateral reference for high-resolution dichotomous image segmentation.
   CAAI Artificial Intelligence Research 3, 9150038. doi:10.26599/AIR.2024.9150038.
-- GBIF occurrence data: **[TODO: derived dataset citation and DOI]**.
+- GBIF.org 2026. Derived dataset of 8,623 occurrence records from 8 datasets, accessed through the
+  GBIF occurrence API. **[TODO: DOI after registration.]** Source datasets, with records used:
+  - Invertebrate Paleontology Division, Yale Peabody Museum (2,461). doi:10.15468/nqheui.
+  - Field Museum of Natural History (Geology) Fossil Invertebrates Collection (1,551).
+    doi:10.15468/cjabhe.
+  - NMNH Paleobiology Specimen Records (USNM) (1,204). doi:10.15468/7m0fvd.
+  - Natural History Museum (London) Collection Specimens (1,036). doi:10.5519/qd.njtl6pgb.
+  - Palaeontological collections, National Museum of Natural History Luxembourg (962).
+    doi:10.15468/vbuvyu.
+  - Paleobotany Division, Yale Peabody Museum (768). doi:10.15468/hpasyo.
+  - Vertebrate Paleontology Division, Yale Peabody Museum (386). doi:10.15468/ym5axs.
+  - LACM Invertebrate Paleontology (255). doi:10.15468/6nxzen.
 
 ---
 

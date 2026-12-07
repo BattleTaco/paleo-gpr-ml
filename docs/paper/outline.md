@@ -401,8 +401,9 @@ energy. If a venue wants energy, the honest figure is "not measured".
    PR #15 on 2026-12-06.)
 2. ~~Fix the A8 count on the README.~~ Done: 2 of 5 on the A9 detectors. [Claude]
 3. Decide one paper or two, and the venue (section 1). [me]
-4. GBIF derived dataset: fetch `datasetKey` per record (needs my yes on the download), then
-   register it on gbif.org. [Claude, then me]
+4. GBIF derived dataset: ~~fetch `datasetKey` per record~~ done 2026-12-06 (note 30: 8,623 records,
+   8 datasets, all CC0, none deleted). Register it on gbif.org with
+   `results/gbif_derived_dataset/dataset_counts.csv`. [me]
 5. Zenodo: link the repo, tag a release, deposit the synthetic set and the prediction files. [me]
 6. ~~Small-cluster check on the radar bootstrap.~~ Done (P1, PR #18). It found that the YOLOv8n column-hit H1a pass rests on one group; the abstract and paper A must say so. [Claude]
 7. ~~Check every reference in section 5.~~ Done 2026-12-06; one detail left (the DINOv2 TMLR year, marked "check"). One wrong attribution found and fixed (the infrastructure dataset). [Claude]
