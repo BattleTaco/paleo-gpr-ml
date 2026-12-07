@@ -98,6 +98,7 @@ Found while pressure-testing the hypothesis (2026-06-10). These establish that m
   Establishes cross-domain DA between GPR target types. Supports that "transfer between GPR domains" is a recognized problem; my novelty is the *fossil* domain + the polarity cause.
 
 - **Public infrastructure GPR dataset (utilities / voids / intact, Morocco, 400 & 200 MHz)**, Data in Brief, PMC11847285.
+  Mojahid, El Ouai, El Amraoui, El-Hami and Aitbenamer, *Data in Brief* 59, 111338 (2025), doi:10.1016/j.dib.2025.111338; data CC BY 4.0, doi:10.17632/ww7fd9t325.1. Checked against the PMC record and the Mendeley Data page 2026-12-06.
   https://pmc.ncbi.nlm.nih.gov/articles/PMC11847285/
   **This is (the published version of) my training dataset.** Cite it as the source; note that it means infrastructure detection is a solved/public task and cannot be my novelty.
 

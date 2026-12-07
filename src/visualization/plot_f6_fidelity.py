@@ -3,7 +3,10 @@
 This is check 4 of the fidelity gate (experiment_03 section 3.2, note 15 D3). It uses a 400 MHz
 A-scan over a 4 cm slab at 30 cm depth in eps 4.5 sediment, with and without a 1 cm Mn-oxide layer
 (eps 65) underneath. Each panel overlays the FDTD trace (target minus empty ground) on the exact 1D
-layered prediction and gives their correlation. The porous row is Schettino et al. (2024)'s case
+layered prediction and gives their correlation, the gated number (r >= 0.90 inside the shaded
+6 to 11.5 ns window). The spike-readout string is a report only; where the hand-written string I
+started with disagrees (iron bone on Mn oxide, note 15 D3: the hand string was wrong, the 1D model
+agrees with FDTD) the panel says so. The porous row is Schettino et al. (2024)'s case
 (bone below host, the + - + triplet). The dense rows are the case the transfer study is about.
 
 The traces come from the cached runs in ``data/processed/synthetic/fidelity``. If a run is
@@ -20,6 +23,11 @@ from pathlib import Path
 import numpy as np
 
 from src.config import PROCESSED_DATA_DIR, RESULTS_DIR
+from src.data.check_gprmax_fidelity import (
+    SCHETTINO_MIN_CORR_1D,
+    SCHETTINO_VARIANTS,
+    SCHETTINO_WINDOW_NS,
+)
 from src.visualization.paper_figures import BLUE, GRID, INK, INK2
 
 ROWS = (
@@ -28,6 +36,16 @@ ROWS = (
     ("bone_e15", "bone_e15_mn", "Iron-mineralized bone, eps 15 (above host)"),
 )
 COLS = ("slab alone", "slab on 1 cm Mn oxide (eps 65)")
+
+
+def hand_note(p: dict, name: str) -> str:
+    """Second label line when the spike readout disagrees with the hand-written string."""
+    seq = p.get(f"{name}_sequence")
+    if not seq:
+        return ""
+    got = " ".join(s for s, _, _ in seq)
+    hand = SCHETTINO_VARIANTS[name][2]
+    return "" if got == hand else f"\nspikes {got}; hand string {hand} was wrong (D3)"
 
 
 def draw(p: dict, out: Path, t_lim: tuple[float, float] = (5.5, 12.5)) -> None:
@@ -46,6 +64,7 @@ def draw(p: dict, out: Path, t_lim: tuple[float, float] = (5.5, 12.5)) -> None:
             tr = p["traces"][name]
             t = np.arange(tr.size) * dt_ns
             scale = np.abs(tr).max()
+            ax.axvspan(*SCHETTINO_WINDOW_NS, color="#f2f2f2", lw=0, zorder=0)
             ax.axhline(0, color=GRID, lw=0.8)
             ax.plot(t, tr / scale, color=INK, lw=1.4, label="gprMax (target minus empty)")
             if name in p.get("predicted", {}):
@@ -56,8 +75,8 @@ def draw(p: dict, out: Path, t_lim: tuple[float, float] = (5.5, 12.5)) -> None:
             if c is not None:
                 ax.text(
                     0.98,
-                    0.9,
-                    f"r = {c:.3f}",
+                    0.97,
+                    f"r = {c:.3f} (gate {SCHETTINO_MIN_CORR_1D:.2f})" + hand_note(p, name),
                     transform=ax.transAxes,
                     ha="right",
                     va="top",
@@ -65,6 +84,7 @@ def draw(p: dict, out: Path, t_lim: tuple[float, float] = (5.5, 12.5)) -> None:
                     color=INK,
                 )
             ax.set_xlim(*t_lim)
+            ax.set_ylim(-1.15, 1.75)
             for side in ("top", "right"):
                 ax.spines[side].set_visible(False)
             for side in ("left", "bottom"):
@@ -89,11 +109,12 @@ def draw(p: dict, out: Path, t_lim: tuple[float, float] = (5.5, 12.5)) -> None:
         0.01,
         0.01,
         "400 MHz A-scan over a 4 cm slab at 30 cm in eps 4.5 sediment (Schettino et al. 2024 "
-        "geometry). Normalized to each trace's peak; r is the correlation with the 1D prediction.",
+        "geometry).\nBoth curves scaled by the gprMax peak; r is the correlation with the 1D "
+        "prediction inside the shaded gate window.",
         fontsize=8,
         color=INK2,
     )
-    fig.tight_layout(rect=(0, 0.04, 1, 0.97))
+    fig.tight_layout(rect=(0, 0.05, 1, 0.97))
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, facecolor="white")
     plt.close(fig)

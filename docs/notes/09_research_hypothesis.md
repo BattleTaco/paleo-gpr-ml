@@ -12,7 +12,7 @@
 My original pitch was "first ML approach to fossil GPR prospecting." After a literature pass (June 2026) I'm retiring "first" as the headline. Two reasons:
 
 1. **"First to do X" is fragile.** If a reviewer finds one paper I missed, the claim is gone. A contribution should still be worth something even if someone else has touched the space.
-2. **My infrastructure dataset is now a published open benchmark** (the 2,239-image Morocco utilities/voids/intact set, Bestagini/El Mahdaoui et al., *Data in Brief*, via PMC11847285). So detecting voids/utilities is a solved, public problem. I can't claim novelty there.
+2. **My infrastructure dataset is now a published open benchmark** (the 2,239-image Morocco utilities/voids/intact set, Mojahid et al. 2025, *Data in Brief*, via PMC11847285; first written here as "Bestagini/El Mahdaoui et al.", which was wrong, corrected 2026-12-06 against the PMC record). So detecting voids/utilities is a solved, public problem. I can't claim novelty there.
 
 What the literature *does* tell me: **sim-to-real for GPR (gprMax synthetic data + domain adaptation) is an accepted, active research paradigm** (physics-guided DA, adversarial DA such as DDA-GPR for cavities, multi-source DA for IEDs). So my *method* is community-valid. The empty cell is the **fossil/high-permittivity target domain**, and, more sharply, a **characterization of that specific domain shift**. That's where the defensible science is.
 

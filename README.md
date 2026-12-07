@@ -12,7 +12,9 @@ fossil radargrams the detector doesn't find bone, and no published case has the 
 bone the study is about, so the real-data question stays open. A leak check on the
 cross-validation folds changed two verdicts (below, and note 15). A second detector
 family, the transformer RT-DETR, gives the same verdicts (A10).
-Photo side: pre-registered experiments 04 to 08 run on real museum specimen photos (December 2026).
+Photo side: pre-registered experiments 04 to 12 on real museum specimen photos (December
+2026). Frozen vision models name the museum that photographed a fossil, from the setup and
+from the fossil's shape, and it isn't which genera or species the museum holds.
 **License:** MIT
 
 ## The claim being tested
@@ -75,7 +77,7 @@ leak-free folds.
   detectors still fail to box the top echo alone.
 - It doesn't reach real data yet. On published fossil radargrams (Schettino et al. 2024,
   Garilli et al. 2023) the void-trained detector scores bone no higher than bare host
-  (3 of 5 pairs), and none of those bones is read as denser than its host.
+  (bone beats host on 2 of 5 pairs, p = 0.81), and none of those bones is read as denser than its host.
 
 ![A void-trained detector stepped from void-like to bone-like](results/figures/showcase/r_sweep.gif)
 
@@ -105,12 +107,19 @@ Noise sweep: 300 trials per level. Detection holds near 1.0 until noise reaches
 roughly 0.65 to 0.7 of signal peak, while polarity accuracy stays flat well past
 that. Details in `docs/notes/11_polarity_baseline.md`.
 
-### Learned detection on synthetic B-scans
+The table above is the 1D version from June, with the old fixed-eps classes (bone at eps 9).
+The 2D readout on the A1 sweep is the 576 of 576 in the headline.
+
+### Learned detection on the real infrastructure benchmark
+
+Early baseline (June 2026, experiment 02, note 06) on the public cavity and utility B-scans,
+before any synthetic data. This is the detector family the transfer study starts from, not a
+transfer result.
 
 | model | mAP@0.5 | mAP@0.5:0.95 |
 |---|---|---|
-| YOLOv8n (2-class) | 0.581 | 0.296 |
-| YOLOv8n (binary) | 0.600 | 0.312 |
+| YOLOv8n (2-class: cavity, utility) | 0.581 | 0.296 |
+| YOLOv8n (binary: anomaly) | 0.600 | 0.312 |
 
 ### Second thread: museum specimen photos
 
@@ -147,22 +156,31 @@ paper section is `docs/paper/museum_photos_section.md`.
 
 ## Controlled synthetic benchmark
 
-`configs/synthetic_controlled.yaml` drives a gprMax generator that holds scene
-geometry, depth, host medium, and target geometry constant and varies only the
-target dielectric. For every (host, depth, frequency, position) cell it emits the
-same scene four times, once per target type, under a shared `scene_id` so the
-conditions pair exactly. Four conditions: void, bone, magnitude-matched anti-bone,
-and a null with no contrast.
+`configs/synthetic_a1_full.yaml` drives a gprMax generator
+(`src/data/generate_gprmax_models.py`) that holds scene geometry, depth, host medium and
+target geometry constant and varies only the target permittivity. Every geometry cell is
+simulated ten times: a void, then a sweep of the reflection coefficient r from +0.30
+(void-like) through 0 (no contrast) to -0.30 (denser than the host), set relative to each
+host so the mirror pairs (+r, -r) have equal strength and opposite sign. Two hosts (dry sand,
+eps 4; limestone, eps 8.4 from Garilli's velocities), 40 cells each, 800 B-scans, manifest in
+`data/processed/synthetic/a1_full/manifest.csv`. The fidelity gate (Schettino's porous-bone
+sign sequence, mirror amplitudes, an exact 1D check) passed before any training (note 15).
 
-The point is to isolate the variable. If the void-trained detector drops on bone,
-the design tells you whether that is polarity, contrast magnitude, or just
-"synthetic looks different."
+The point is to isolate the variable. If the void-trained detector drops on dense targets,
+the mirror pairs tell you whether that is polarity, contrast magnitude, or just
+"synthetic looks different." The first design, four fixed classes (void, bone at eps 9, a
+magnitude-matched anti-bone, null) in `configs/synthetic_controlled.yaml`, was replaced by the
+sweep in amendment A1 after Schettino's bone turned out to be the low-eps case.
 
 ## What is not yet established
 
-- **The radar results are all synthetic.** No result in this repo has touched real fossil
-  GPR. The anchor experiment is a small set of real B-scans digitized from the
-  literature, and it is not done.
+- **The radar findings are synthetic.** The anchor on real fossil GPR is done (A8, note 15):
+  five crops digitized from published figures, and the void-trained detector scores bone no
+  higher than bare host. None of those bones is read as denser than its host, so the dense-bone
+  box slide, the main controlled finding, can't be checked on published data. Closing that needs
+  raw field data over bone with a known permittivity contrast.
+- **Two threads, not one data set.** The photo experiments ask the same shortcut question on
+  real data, but they are no evidence about radar.
 - **The early fossil-image classification numbers in `results/tables/baseline_results.csv`
   have not had validity work.** ResNet18 reports 99.5% test accuracy with a
   train-val gap of exactly 0.0, which is the shape of a leak rather than a result.
@@ -174,35 +192,45 @@ the design tells you whether that is polarity, contrast magnitude, or just
 ## Layout
 
 ```
-src/data/          forward model, gprMax generation, preprocessing, splits
-src/models/        polarity matched filter, detectors, classifiers, evaluation
+src/data/          forward model, gprMax generation, GBIF downloads, preprocessing, splits
+src/models/        polarity matched filter, detectors, transfer analysis and bootstrap
+src/vision/        photo track: embeddings, masks, probes (experiments 04 to 12)
 src/visualization/ figure generation
-configs/           experiment configs, including synthetic_controlled.yaml
-docs/notes/        numbered research log, 00 through 12
-docs/experiments/  experiment_01 baseline, 02 detection, 03 transfer
-results/           tables, figures, detection runs
-tests/             physics and generator tests
-notebooks/         exploration
+configs/           experiment configs, including synthetic_a1_full.yaml
+docs/notes/        numbered research log, 00 through 29
+docs/experiments/  pre-registrations: 01 baseline, 02 detection, 03 transfer, 04 to 12 photos
+docs/paper/        paper outline and section drafts
+results/           tables, figures, per-experiment result JSONs
+tests/             physics, generator, statistics and probe tests
+notebooks/         exploration (nothing load-bearing)
 ```
 
-Start with `docs/notes/09_research_hypothesis.md`. It is the spine of the project
-and everything else serves it.
+Start with `docs/notes/09_research_hypothesis.md` and the amendment log in
+`docs/experiments/experiment_03_transfer.md` (section 11): the hypothesis as first written, then
+every dated change to it. The paper plan is `docs/paper/outline.md`.
 
 ## Reproducing
 
+Everything from experiment 03's A1 sweep on, and every photo experiment, ran in the repo
+`.venv` (Python 3.13, CUDA 13 torch, RTX 5090). Its exact versions are in
+`requirements-5090.lock.txt`. The conda lock is the older June environment.
+
 ```bash
-conda env create -f environment.lock.yml    # or: pip install -r requirements.txt
-pytest tests/                               # physics and generator tests
+python -m venv .venv
+pip install -r requirements-5090.lock.txt --extra-index-url https://download.pytorch.org/whl/cu130
+pip install -e . --no-deps
+python -m pytest tests/
 python -m src.data.run_forward_model_validation
 python -m src.models.run_polarity_baseline
 ```
 
 gprMax scene generation is the expensive step and is driven by
-`src/data/generate_gprmax_models.py` with `configs/synthetic_controlled.yaml`.
+`src/data/generate_gprmax_models.py` with `configs/synthetic_a1_full.yaml` (note 15 has the
+run commands and timings). Each photo experiment's commands are in its pre-registration.
 
 ## References
 
 The infrastructure dataset is the published Morocco utilities/voids/intact set
-(2,239 images, Bestagini / El Mahdaoui et al., *Data in Brief*). Bone permittivity
+(2,239 images; Mojahid, El Ouai, El Amraoui, El-Hami and Aitbenamer, *Data in Brief* 59, 111338 (2025), doi:10.1016/j.dib.2025.111338; data CC BY 4.0, doi:10.17632/ww7fd9t325.1). Bone permittivity
 range follows Schettino et al. Full literature matrix in
 `docs/reference/literature_matrix.md`.

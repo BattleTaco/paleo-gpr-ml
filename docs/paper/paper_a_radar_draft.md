@@ -1,10 +1,18 @@
 # The detector finds the bone and boxes the wrong echo: a controlled study of void-to-fossil transfer in GPR object detection
 
-**Michael Ramirez** (sole author, independent)
+**Michael Ramirez** (sole author, independent). **[TODO: ORCID and contact email.]**
 
 **Draft 1, 2026-12-06.** Built from the plan in `docs/paper/outline.md` (section 2). Every number
 here comes from a table or note in this repository, and the source is named next to it. Nothing
 in this draft is a new result. Places where I still owe something are marked **[TODO]**.
+
+**Review against the outline and the integrity checklist (2026-12-06).** Every number checked
+against T1, T1b, the S table, `transfer_curve_*_a9_geomclust.csv` and note 15 (A7, A8, A9): all
+match. Changes in this pass: the abstract now carries the one-group caveat on the column-hit gap
+(outline 6.1), section 12 says what the smallest sign-flip p means, the CC BY crop is marked as
+changed, an ORCID TODO is added, and every reference has its title. Still open: the
+Zenodo DOI and data deposit, and ORCID. (The two IEEE DOIs were resolved later the same day,
+from IEEE Xplore and the Crossref record, and F6 was redrawn from the cached gate runs.)
 
 ---
 
@@ -18,7 +26,8 @@ from void-like to denser than the host in two hosts, holding geometry fixed, and
 detectors (YOLOv8n and RT-DETR-l, 5-fold cross-validation grouped by geometry, 5 seeds) under a
 protocol registered in git before each run, with every later change dated. A void-trained
 detector loses 0.10 [0.06, 0.14] AP to a detector trained on dense targets when a detection only
-has to hit the target's column, and 0.76 [0.66, 0.82] when the box has to match at IoU 0.5. A
+has to hit the target's column, right at the bar I registered (it falls to 0.09 without one of the
+16 geometry groups), and 0.76 [0.66, 0.82] when the box has to match at IoU 0.5. A
 sign control with equal strength and opposite sign differs by 0.02 [-0.02, 0.06] at column hit.
 The loss comes from echo geometry instead: a dense cylinder focuses energy onto its base, and the
 detector boxes the base echo. That holds without sign information in the input and with a second
@@ -151,10 +160,18 @@ Before training I required the simulations to reproduce known physics (experimen
 After those fixes the gate passed on the full set: signs and mirror-pair ratios at 800 MHz,
 kinematics, and an exact 1D comparison.
 
-**[F6]** `results/figures/paper/f6_fidelity.png`: the 400 MHz Schettino-style check against an exact
-1D prediction, for porous, fluorapatite and iron-mineralized bone, with and without the Mn-oxide
-layer. Correlations are 0.961 to 0.990. The FDTD peaks run about 1.2 to 1.3 times the 1D ones because
-the slab is finite in width; full-width twins bring the ratio to 0.96 to 1.03 (note 17).
+**Figure 6** (`results/figures/paper/f6_fidelity.png`, drawn by
+`src/visualization/plot_f6_fidelity.py` from the cached gate runs). Check 4 of the gate: a 4 cm
+bone slab at 30 cm in eps 4.5 sediment at 400 MHz, the Schettino et al. (2024) setting, for three
+bone permittivities, alone and on 1 cm of Mn oxide. Solid: gprMax trace minus the empty run.
+Dashed: the exact 1D layered response, multiples included, driven by the same run's flat
+reflection. Both are scaled by the gprMax peak. The gate is the correlation inside the shaded
+6 to 11.5 ns window, r >= 0.90; all six pass (0.961 to 0.990). I set 0.90 after seeing the
+numbers, so it is a sanity check with margin. The FDTD peaks run about 1.2 to 1.3 times the 1D
+ones because the slab is finite in width; full-width twins bring the ratio to 0.96 to 1.03
+(note 17). The spike strings are reports only. For iron-mineralized bone on Mn oxide the
+hand-written triplet I started with was wrong: two permittivity increases in a row give - - +
+and then the thin Mn layer rings, and the 1D model reads - - + - like the FDTD run (note 15, D3).
 
 ## 5. Detectors and protocol
 
@@ -357,7 +374,7 @@ r < 0 target, which collapsed its IoU and led to the column-hit rule (A4).
 
 With 16 groups, a percentile bootstrap can under-cover. After all verdicts were in I added a
 check, logged before it ran (experiment_03, P1): leave one group out, a group-level sign-flip test
-(10,000 random flips), and BCa intervals. It cannot change a registered verdict, and it doesn't
+(10,000 random flips, so the smallest p it can report is about 0.0002), and BCa intervals. It cannot change a registered verdict, and it doesn't
 change any reading.
 
 Every percentile interval that excludes zero has a sign-flip p of 0.048 or less; every one that
@@ -440,7 +457,8 @@ section 7.6).
 ## References
 
 - Ganin, Y. et al. 2016. Domain-adversarial training of neural networks. JMLR 17(59), 1 to 35.
-- Garilli, V. et al. 2023. Cretaceous Research 150, 105582. doi:10.1016/j.cretres.2023.105582.
+- Garilli, V. et al. 2023. Ground penetrating radar to detect dinosaur bones within a Cretaceous
+  hard limestone in Sicily. Cretaceous Research 150, 105582. doi:10.1016/j.cretres.2023.105582.
 - Geirhos, R. et al. 2020. Shortcut learning in deep neural networks. Nature Machine Intelligence
   2(11), 665 to 673. doi:10.1038/s42256-020-00257-z.
 - Jocher, G., Chaurasia, A. and Qiu, J. Ultralytics YOLOv8, software, version 8.4.226.
@@ -449,14 +467,21 @@ section 7.6).
   doi:10.1109/JSEN.2025.3642308. arXiv:2506.06311 (numbers from v3, 2026-01-11, Table 6).
 - Kapoor, S. and Narayanan, A. 2023. Leakage and the reproducibility crisis in machine-learning-based
   science. Patterns 4(9), 100804. doi:10.1016/j.patter.2023.100804.
-- Küçükdemirci, M. and Sarris, A. 2022. Remote Sensing 14(14), 3377. doi:10.3390/rs14143377.
-- Mojahid et al. 2025. Data in Brief 59, 111338. doi:10.1016/j.dib.2025.111338.
-- Pham, M.-T. and Lefèvre, S. 2018. Buried object detection from B-scan ground penetrating radar data
-  using Faster-RCNN. IGARSS 2018, 6804 to 6807. doi:10.1109/IGARSS.2018.8517683.
-- Roberts, D. R. et al. 2017. Ecography 40(8), 913 to 929. doi:10.1111/ecog.02881.
-- Schettino, A. et al. 2024. Remote Sensing 16(20), 3858. doi:10.3390/rs16203858.
-- Tobin, J. et al. 2017. Domain randomization for transferring deep neural networks from simulation
-  to the real world. IROS 2017, 23 to 30. doi:10.1109/IROS.2017.8202133.
+- Küçükdemirci, M. and Sarris, A. 2022. GPR data processing and interpretation based on artificial
+  intelligence approaches: future perspectives for archaeological prospection. Remote Sensing
+  14(14), 3377. doi:10.3390/rs14143377.
+- Mojahid, A., El Ouai, D., El Amraoui, K., El-Hami, K. and Aitbenamer, H. 2025. Intelligent
+  recognition of subsurface utilities and voids: a ground penetrating radar dataset for deep
+  learning applications. Data in Brief 59, 111338. doi:10.1016/j.dib.2025.111338.
+- Pham, M.-T. and Lefèvre, S. 2018. Buried object detection from B-scan ground penetrating radar
+  data using Faster-RCNN. IGARSS 2018, 6804 to 6807. doi:10.1109/IGARSS.2018.8517683.
+- Roberts, D. R. et al. 2017. Cross-validation strategies for data with temporal, spatial,
+  hierarchical, or phylogenetic structure. Ecography 40(8), 913 to 929. doi:10.1111/ecog.02881.
+- Schettino, A. et al. 2024. Detection of vertebrate skeletons by ground penetrating radars: an
+  example from the Ica Desert Fossil-Lagerstätte. Remote Sensing 16(20), 3858.
+  doi:10.3390/rs16203858.
+- Tobin, J. et al. 2017. Domain randomization for transferring deep neural networks from
+  simulation to the real world. IROS 2017, 23 to 30. doi:10.1109/IROS.2017.8202133.
 - Warren, C., Giannopoulos, A. and Giannakis, I. 2016. gprMax. Computer Physics Communications 209,
   163 to 170. doi:10.1016/j.cpc.2016.08.020.
 - Zhao, Y. et al. 2024. DETRs beat YOLOs on real-time object detection. CVPR 2024, 16965 to 16974.
