@@ -69,9 +69,15 @@ Things only Michael can do or decide:
    `[TODO: file name, or anonymised repository link]`.
 4. **Paper B Zenodo release.** Tag a paper B release so one archived version holds everything,
    and cite its DOI on the title page. This creates a permanent public record.
-5. **Figures at 600 dpi without the "F1" to "F6" title prefixes.** The PNGs are 150 to 200 dpi
-   and their in-image titles carry the draft labels (the image now captioned Figure 3 says "F2").
-   MDPI asks for 600 dpi files in one zip. Redrawing is a few minutes of CPU plotting.
+5. ~~**Figures at 600 dpi without the "F1" to "F6" title prefixes.**~~ Done 2026-12-07. The
+   in-image titles no longer carry the draft labels, and the repo PNGs (150 to 200 dpi, embedded
+   in the manuscripts) are redrawn. The 600 dpi files come from
+   `python scripts/render_submission_figures.py --photo-dir data/raw/specimen_photos/gbif_genus`,
+   which writes `results/figures/submission/paper_a/Figure1.png` to `Figure6.png`,
+   `paper_b/Fig1.png` and `Fig2.png` under the journal numbers, and
+   `paper_a_figures.zip` for MDPI. Git ignores that folder. It needs the gprMax outputs, the
+   `results/transfer_cv` predictions and the A8 crops, which live in the gprmax checkout. Fig. 2's
+   photos are 400 px thumbnails, so 600 dpi doesn't make them sharper.
 6. **Paper A length.** MDPI asks that an Article "comprise at least 18 pages". The text is about
    5,500 words with six figures and two large tables, which should land near that in the
    template; check once it is in the Word template.

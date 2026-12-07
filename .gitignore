@@ -251,3 +251,6 @@ papers/references/external/GPR_DepthNet_arxiv_2008.08731.pdf
 
 # Word-ready HTML built from docs/paper/submission (absolute local image paths)
 docs/paper/submission/html/
+
+# 600 dpi submission figures, rebuilt by scripts/render_submission_figures.py
+results/figures/submission/

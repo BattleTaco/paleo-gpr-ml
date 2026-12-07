@@ -79,7 +79,9 @@ def main() -> None:
     flags = np.array([fl[f] for f in files])
     g, sel = select(gen, inst, groups, flags)
     cols = [(m, i) for m in PAIR for i in sel[m]]
-    fig, axes = plt.subplots(len(ROWS), len(cols), figsize=(1.9 * len(cols), 2.1 * len(ROWS)))
+    fig, axes = plt.subplots(
+        len(ROWS), len(cols), figsize=(1.9 * len(cols), 2.1 * len(ROWS)), dpi=150
+    )
     for c, (m, i) in enumerate(cols):
         f = str(files[i])
         for r, (v, name) in enumerate(ROWS):
@@ -99,7 +101,7 @@ def main() -> None:
                  f"{N_PER} specimens each, drawn at random (seed {SEED})", fontsize=11)
     fig.tight_layout()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT, dpi=150)
+    fig.savefig(OUT)
     print(g, {m: [str(files[i]) for i in sel[m]] for m in PAIR}, "->", OUT)
 
 

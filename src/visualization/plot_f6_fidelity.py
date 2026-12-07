@@ -108,7 +108,7 @@ def draw(p: dict, out: Path, t_lim: tuple[float, float] = (5.5, 12.5)) -> None:
         ax.set_xlabel("two-way time (ns)", fontsize=9, color=INK2)
     axes[0, 1].legend(loc="lower right", fontsize=8, frameon=False, labelcolor=INK)
     fig.suptitle(
-        "F6  Fidelity: gprMax matches an exact 1D prediction on Schettino-style layers",
+        "Fidelity: gprMax matches an exact 1D prediction on Schettino-style layers",
         x=0.01,
         ha="left",
         fontsize=12,
