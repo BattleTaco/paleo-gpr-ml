@@ -11,6 +11,7 @@ drafts' own; if a draft changes, change the submission file too.
 | `paper_a_cover_letter.md` | Remote Sensing | Cover letter with the two statements MDPI requires word for word |
 | `paper_b_mee_main_anonymised.md` | MEE | Main document, anonymised for double-anonymous review |
 | `paper_b_mee_title_page.md` | MEE | Separate title page file: author, address, running headline, statements |
+| `paper_b_cover_letter.md` | MEE | Cover letter |
 
 Build Word-ready HTML (no pandoc needed, the output goes to `html/`, which git ignores):
 
@@ -30,6 +31,18 @@ in the repo), render the 600 dpi figures, then build on Windows with Word instal
 That writes `html/paper_a_remote_sensing_MDPI.docx` with MDPI's paragraph styles, the figures
 embedded and the references numbered. Video S1 (`results/figures/showcase/wavefield_lens.gif`)
 is uploaded separately as a supplementary file.
+
+Paper B's files for MEE are built as Word documents, also on Windows with Word installed:
+
+    python scripts/build_mee_docx.py
+
+That writes the anonymised main document, the title page, the supporting information (Table S1,
+built from `results/experiment_10c/explore_screen_sensitivity.json`) and the cover letter as
+.docx: A4, Times New Roman 12 pt, double spaced, page numbers, and continuous line numbers on the
+main document and supporting information. The main document and supporting information are
+searched for the author's name, address, ORCID, email, repository and DOIs, document properties
+included, and the build fails on a hit. Everything to upload, with the 600 dpi figures and the
+review archive, is copied into `html/mee_upload/`.
 
 ## What changed from the drafts
 
