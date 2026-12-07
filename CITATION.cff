@@ -14,4 +14,14 @@ keywords:
   - shortcut learning
   - paleontology
   - museum specimens
-# Add the Zenodo DOI here once the first tagged release is archived (docs/paper/outline.md, 7.1).
+references:
+  - type: data
+    title: "paleo-gpr-ml paper A data: controlled gprMax sweep, detector predictions and weights"
+    authors:
+      - family-names: Ramirez
+        given-names: Michael
+    doi: 10.5281/zenodo.24913603
+    license: CC-BY-4.0
+    version: v1.0-paper-a
+    date-released: 2026-12-07
+# Add the software DOI as `doi:` above once the v1.0-paper-a release is archived by Zenodo.
