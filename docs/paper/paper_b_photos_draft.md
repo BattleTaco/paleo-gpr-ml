@@ -1,6 +1,6 @@
 # Frozen vision models name the museum: shortcut signals in fossil specimen photographs
 
-**Michael Ramirez** (sole author, independent). **[TODO: ORCID and contact email.]**
+**Michael Ramirez** (sole author, independent). ORCID 0009-0009-6923-1062. **[TODO: contact email.]**
 
 **Draft 1, 2026-12-06.** Paper B of two (decision in `docs/paper/outline.md`, 1.1). Built from
 `museum_photos_section.md`, which passed its integrity check, plus the outline's section 3. Every
@@ -108,7 +108,7 @@ groups per cell, two museums per genus); brachiopods are 18 of the 47 genera (no
 ## 4. Method
 
 - **Embeddings.** Frozen `facebook/dinov2-large` (pooled, 1024-d) and
-  `google/siglip2-so400m-patch14-384` (image features, 1152-d) (Oquab et al.; Tschannen et al.
+  `google/siglip2-so400m-patch14-384` (image features, 1152-d) (Oquab et al. 2024; Tschannen et al.
   2025). Embeddings were hashed before any probe ran. No fine-tuning anywhere.
 - **Probe.** Logistic regression, C = 1, balanced classes, StratifiedGroupKFold over specimen
   groups, 5 folds, 5 fold seeds.
@@ -308,9 +308,9 @@ than state or county is reported.
   139, 5637 to 5664.
 - Liu, Z. and He, K. 2025. A decade's battle on dataset bias: are we there yet? ICLR 2025.
   arXiv:2403.08632.
-- Oquab, M. et al. DINOv2: learning robust visual features without supervision. Transactions on
-  Machine Learning Research, reviewed at openreview.net/forum?id=a68SUt6zFt. arXiv:2304.07193.
-  **[TODO: TMLR year; OpenReview's browser check blocked the lookup, so read it there by hand]**
+- Oquab, M. et al. 2024. DINOv2: learning robust visual features without supervision.
+  Transactions on Machine Learning Research (January 2024, Featured Certification).
+  openreview.net/forum?id=a68SUt6zFt. arXiv:2304.07193.
 - Ravi, N. et al. 2025. SAM 2: segment anything in images and videos. ICLR 2025. arXiv:2408.00714.
 - Torralba, A. and Efros, A. A. 2011. Unbiased look at dataset bias. CVPR 2011, 1521 to 1528.
   doi:10.1109/CVPR.2011.5995347.

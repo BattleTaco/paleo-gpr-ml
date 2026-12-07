@@ -4,6 +4,7 @@ title: "paleo-gpr-ml: void-to-fossil transfer in GPR detection, and museum short
 authors:
   - family-names: Ramirez
     given-names: Michael
+    orcid: "https://orcid.org/0009-0009-6923-1062"
 license: MIT
 version: v1.0-paper-a
 doi: 10.5281/zenodo.24914376
@@ -22,6 +23,7 @@ references:
     authors:
       - family-names: Ramirez
         given-names: Michael
+        orcid: "https://orcid.org/0009-0009-6923-1062"
     doi: 10.5281/zenodo.24913603
     license: CC-BY-4.0
     version: v1.0-paper-a

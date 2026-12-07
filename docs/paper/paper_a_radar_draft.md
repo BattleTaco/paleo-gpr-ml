@@ -1,6 +1,6 @@
 # The detector finds the bone and boxes the wrong echo: a controlled study of void-to-fossil transfer in GPR object detection
 
-**Michael Ramirez** (sole author, independent researcher). No ORCID. **[TODO: contact email for
+**Michael Ramirez** (sole author, independent researcher). ORCID 0009-0009-6923-1062. **[TODO: contact email for
 the corresponding author.]**
 
 **Draft 1, 2026-12-06.** Built from the plan in `docs/paper/outline.md` (section 2). Every number
@@ -13,7 +13,7 @@ match. Changes in this pass: the abstract now carries the one-group caveat on th
 (outline 6.1), section 12 says what the smallest sign-flip p means, the CC BY crop is marked as
 changed, an ORCID TODO is added, and every reference has its title. Still open: the
 Zenodo DOI and data deposit, and ORCID. (Since closed: data DOI 10.5281/zenodo.24913603, code DOI
-10.5281/zenodo.24914376, and there is no ORCID. The two IEEE DOIs were resolved later the same day,
+10.5281/zenodo.24914376, and ORCID 0009-0009-6923-1062, added 2026-12-06. The two IEEE DOIs were resolved later the same day,
 from IEEE Xplore and the Crossref record, and F6 was redrawn from the cached gate runs.)
 
 ---
