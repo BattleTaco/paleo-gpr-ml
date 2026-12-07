@@ -3,19 +3,6 @@
 **Michael Ramirez** (sole author, independent researcher). ORCID 0009-0009-6923-1062.
 Correspondence: galvis14306@gmail.com.
 
-**Draft 1, 2026-12-06.** Built from the plan in `docs/paper/outline.md` (section 2). Every number
-here comes from a table or note in this repository, and the source is named next to it. Nothing
-in this draft is a new result. Places where I still owe something are marked **[TODO]**.
-
-**Review against the outline and the integrity checklist (2026-12-06).** Every number checked
-against T1, T1b, the S table, `transfer_curve_*_a9_geomclust.csv` and note 15 (A7, A8, A9): all
-match. Changes in this pass: the abstract now carries the one-group caveat on the column-hit gap
-(outline 6.1), section 12 says what the smallest sign-flip p means, the CC BY crop is marked as
-changed, an ORCID TODO is added, and every reference has its title. Still open: the
-Zenodo DOI and data deposit, and ORCID. (Since closed: data DOI 10.5281/zenodo.24913603, code DOI
-10.5281/zenodo.24914376, and ORCID 0009-0009-6923-1062, added 2026-12-06. The two IEEE DOIs were resolved later the same day,
-from IEEE Xplore and the Crossref record, and F6 was redrawn from the cached gate runs.)
-
 ---
 
 ## Abstract
@@ -124,7 +111,7 @@ echo for dense targets. The top echo still flips sign as predicted. So two thing
 the sign of the top echo, and which echo is strongest. A detector could fail on dense bone for
 either reason, and the design has to tell them apart.
 
-**[F1]** `results/figures/paper/f1_examples.png`: B-scans across r, the scattered trace at the
+**Figure 1.** `results/figures/paper/f1_examples.png`: B-scans across r, the scattered trace at the
 apex for a void and for r = -0.3, and the sign curve.
 
 ## 4. Simulated data
@@ -234,14 +221,14 @@ Primary metric AP at IoU 0.5; secondary, recall at 0.1 false positives per image
 
 ## 6. Results: the gap and the sign control
 
-**[T1]** `results/figures/paper/t1_h1_by_arm.md`. **[F2]** `f2_h1a_by_arm.png`. **[F3]**
+**Table 1.** `results/figures/paper/t1_h1_by_arm.md`. **Figure 2.** `f2_h1a_by_arm.png`. **Figure 3.**
 `f3_mirror_d_by_arm.png`.
 
 The void-trained detector's AP at IoU 0.5 falls from 0.93 at r = +0.3 to 0.19 to 0.28 at
 r = -0.2, depending on the host. Its column-hit AP stays at 0.81 to 0.93 (`transfer_vs_r_*_a9.png`).
 It still finds most dense targets. It puts the box in the wrong place.
 
-Main arm, YOLOv8n, 800 MHz (T1):
+Main arm, YOLOv8n, 800 MHz (Table 1):
 
 | | IoU 0.5 | column hit | verdict |
 |---|---|---|---|
@@ -301,16 +288,16 @@ registered box-slide prediction held for one antenna of the two (2 of 4 cells): 
 antenna most detectors drew one tall box from above the top to past the base. No detector, with
 either antenna, boxed the top echo alone.
 
-**Recall at 0.1 false positives per image (secondary metric).** **[T1b]**
+**Recall at 0.1 false positives per image (secondary metric).** **Table 1b.**
 `results/figures/paper/t1b_recall_by_arm.md`. This was registered and then not computed until the
 final integrity check caught it. It agrees with AP: at column hit H1a is 0.31 [0.07, 0.40] for
 YOLOv8n and 0.29 [0.14, 0.41] for RT-DETR-l, mirror D has an interval over zero on every arm, and
-with A6 labels the gap is 0.05 [-0.02, 0.16]. The 0.10 bar was set for AP, so T1b carries no
+with A6 labels the gap is 0.05 [-0.02, 0.16]. The 0.10 bar was set for AP, so Table 1b carries no
 verdicts.
 
 ## 8. Results: adaptation
 
-**[F4]** `f4_h1c_recovery.png`.
+**Figure 4.** `f4_h1c_recovery.png`.
 
 Flip augmentation recovers 0.56 [0.29, 0.78] of the column-hit gap and makes IoU 0.5 worse
 (recovery -0.11 [-0.22, -0.03]). Verdict: hit-only. I do not read that as polarity mattering after
@@ -324,7 +311,7 @@ is not a feature mismatch: the detector finds the target and places the box on t
 
 ## 9. Results: real fossil radargrams
 
-**[F5]** `f5_real_anchor.png`.
+**Figure 5.** `f5_real_anchor.png`.
 
 After the controlled results, H1d was rewritten (A8, before any figure was cropped) to test what
 the study predicts: dense bone (r < 0) should show the box slide, porous bone (r > 0) should not.
@@ -372,7 +359,7 @@ r < 0 target, which collapsed its IoU and led to the column-hit rule (A4).
 
 ## 12. Small-cluster check on the bootstrap (post hoc)
 
-**[S-table]** `results/figures/paper/s_small_cluster_check.md` (PR #18).
+**Supplementary Table S1.** `results/figures/paper/s_small_cluster_check.md`.
 
 With 16 groups, a percentile bootstrap can under-cover. After all verdicts were in I added a
 check, logged before it ran (experiment_03, P1): leave one group out, a group-level sign-flip test

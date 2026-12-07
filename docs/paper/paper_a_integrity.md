@@ -35,3 +35,18 @@ Fixes made on this pass:
 Closed on 2026-12-07: the data deposit is doi:10.5281/zenodo.24913603 and release v1.0-paper-a is
 doi:10.5281/zenodo.24914376. The contact email was added to the author line on 2026-12-07; nothing in the author line is open. The Kang et al. numbers were checked later the same day against arXiv v3 Table 6
 (0.031 ± 0.037 and 0.357 ± 0.089, 11 real test images), and the journal DOI was added.
+
+## Draft provenance and review notes (moved from the draft on 2026-12-07, unchanged)
+
+**Draft 1, 2026-12-06.** Built from the plan in `docs/paper/outline.md` (section 2). Every number
+here comes from a table or note in this repository, and the source is named next to it. Nothing
+in this draft is a new result. Places where I still owe something are marked **[TODO]**.
+
+**Review against the outline and the integrity checklist (2026-12-06).** Every number checked
+against T1, T1b, the S table, `transfer_curve_*_a9_geomclust.csv` and note 15 (A7, A8, A9): all
+match. Changes in this pass: the abstract now carries the one-group caveat on the column-hit gap
+(outline 6.1), section 12 says what the smallest sign-flip p means, the CC BY crop is marked as
+changed, an ORCID TODO is added, and every reference has its title. Still open: the
+Zenodo DOI and data deposit, and ORCID. (Since closed: data DOI 10.5281/zenodo.24913603, code DOI
+10.5281/zenodo.24914376, and ORCID 0009-0009-6923-1062, added 2026-12-06. The two IEEE DOIs were resolved later the same day,
+from IEEE Xplore and the Crossref record, and F6 was redrawn from the cached gate runs.)
