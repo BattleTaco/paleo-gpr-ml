@@ -9,7 +9,8 @@ runs scripts/build_mdpi_docx.ps1, which opens the template in Word (macros disab
 first page, pours in the body, back matter, appendices and references with MDPI's paragraph
 styles, and embeds the 600 dpi figures from results/figures/submission/paper_a/ (run
 scripts/render_submission_figures.py first). Output:
-docs/paper/submission/html/paper_a_remote_sensing_MDPI.docx (git ignores the folder).
+docs/paper/submission/html/paper_a_remote_sensing_MDPI.docx (git ignores the folder), and the
+cover letter as html/paper_a_cover_letter.docx.
 """
 
 from __future__ import annotations
@@ -23,7 +24,8 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "docs" / "paper" / "submission" / "paper_a_remote_sensing.md"
+SUB_DIR = ROOT / "docs" / "paper" / "submission"
+SRC = SUB_DIR / "paper_a_remote_sensing.md"
 OUT_DIR = ROOT / "docs" / "paper" / "submission" / "html"
 PARTS = OUT_DIR / "mdpi_parts"
 FIGS = ROOT / "results" / "figures" / "submission" / "paper_a"
@@ -193,6 +195,27 @@ def main() -> None:
             str(PARTS),
             "-Out",
             str(DOCX),
+        ],
+        check=True,
+    )
+    letter()
+
+
+def letter() -> None:
+    """The cover letter as its own .docx, through the same Word step as paper B's files."""
+    src = SUB_DIR / "paper_a_cover_letter.md"
+    html = PARTS / "paper_a_cover_letter.html"
+    html.write_text(page(md().render(src.read_text(encoding="utf-8"))), encoding="utf-8")
+    subprocess.run(
+        [
+            "powershell",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(ROOT / "scripts" / "build_mee_docx.ps1"),
+            "-Jobs",
+            f"{html}|{OUT_DIR / 'paper_a_cover_letter.docx'}|0",
         ],
         check=True,
     )

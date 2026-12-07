@@ -29,7 +29,7 @@ in the repo), render the 600 dpi figures, then build on Windows with Word instal
     python scripts/build_mdpi_docx.py --template PATH/remotesensing-template.dot
 
 That writes `html/paper_a_remote_sensing_MDPI.docx` with MDPI's paragraph styles, the figures
-embedded and the references numbered. Video S1 (`results/figures/showcase/wavefield_lens.gif`)
+embedded and the references numbered, plus `html/paper_a_cover_letter.docx`. Video S1 (`results/figures/showcase/wavefield_lens.gif`)
 is uploaded separately as a supplementary file.
 
 Paper B's files for MEE are built as Word documents, also on Windows with Word installed:
