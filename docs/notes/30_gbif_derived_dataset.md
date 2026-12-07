@@ -71,8 +71,8 @@ Then the DOI goes into paper B section 8 and the reference list.
 
 ## Form values, ready to paste (gbif.org, sign in, Derived datasets, Register)
 
-- **Title**: Fossil specimen photos used in "museum identity in frozen image embeddings"
-  (paleo-gpr-ml, paper B)
+- **Title**: Fossil specimen photos used in "Frozen vision models name the museum: shortcut
+  signals in fossil specimen photographs" (paleo-gpr-ml)
 - **Description**: 8,623 CC0 occurrence records with specimen photos from 8 GBIF datasets
   (6 museums), retrieved through the GBIF occurrence API in 2026 and used to measure how much
   museum identity frozen DINOv2 and SigLIP 2 embeddings carry. Record list with gbif_id,
