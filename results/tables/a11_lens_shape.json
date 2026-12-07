@@ -1,0 +1,24 @@
+{
+  "S0": {
+    "slab_below_1": 4,
+    "passes": true
+  },
+  "C1": {
+    "within_10pct": 4,
+    "passes": true
+  },
+  "keeps_of_4": {
+    "circle_cyl": 4,
+    "circle_box": 4,
+    "ell2": 4,
+    "ell4": 4,
+    "tall": 4,
+    "blob1": 4,
+    "blob2": 4,
+    "blob3": 4,
+    "slab": 0
+  },
+  "S1": "supported",
+  "S1_lost": [],
+  "S2_ell4": "keeps the lens"
+}

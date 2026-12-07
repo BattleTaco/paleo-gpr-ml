@@ -7,6 +7,8 @@ matplotlib's savefig dpi raised and writes into results/figures/submission/ (git
     paper_a/Figure1.png ... Figure6.png   Remote Sensing numbering (F6 is Figure 2)
     paper_a/FigureA1.png, FigureA2.png    appendix C, AP against signed r
     paper_a/FigureA3.png, FigureA4.png    appendix D, the 3D antenna check (A7)
+    paper_a/FigureA5.png, FigureA6.png    appendix E, exact solution (A12), vertebra (A13)
+    paper_a/FigureA7.png                  appendix F, the thickness sweep
     paper_b/Fig1.png, Fig2.png            MEE numbering
 
 It reads the same inputs the plot scripts do (data/processed/synthetic, results/transfer_cv, the
@@ -43,6 +45,12 @@ PAPER_A = {
     "transfer_vs_r_hit_a9.png": "FigureA2.png",
     "a7_antenna_ascans_limestone.png": "FigureA3.png",
     "a7_antenna_bscans_limestone.png": "FigureA4.png",
+}
+# Added with A11 to A13 and the thickness sweep; --new-only draws just these.
+PAPER_A_NEW = {
+    "s_a12_exact_cylinder.png": "FigureA5.png",
+    "a13_bone_scene.png": "FigureA6.png",
+    "thickness_sweep_fractions.png": "FigureA7.png",
 }
 PAPER_B = {"museum_photo_summary.png": "Fig1.png", "paperb_f3_same_genus.png": "Fig2.png"}
 
@@ -92,17 +100,45 @@ def draw_all(tmp: Path, photo_dir: Path) -> None:
     plot_example_panel.main()
 
 
+def draw_new(tmp: Path) -> None:
+    """Appendix E and F figures (A12, A13, thickness sweep)."""
+    import csv
+
+    from src.data.run_thickness_sweep import plot_fractions
+    from src.visualization import bone_scene_3d, plot_a12_exact
+
+    dpi = matplotlib.rcParams["savefig.dpi"]
+    plot_a12_exact.render(tmp / "s_a12_exact_cylinder.png", dpi=dpi)
+    bone_scene_3d.render(tmp / "a13_bone_scene.png", dpi=dpi)
+    with (ROOT / "results" / "tables" / "thickness_sweep.csv").open() as fh:
+        rows = [
+            {k: (v if k == "group" else float(v)) for k, v in r.items()} for r in csv.DictReader(fh)
+        ]
+    plot_fractions(rows, tmp / "thickness_sweep_fractions.png", dpi=dpi)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--photo-dir", type=Path, required=True, help="paper B photo folder")
+    ap.add_argument("--photo-dir", type=Path, help="paper B photo folder")
+    ap.add_argument(
+        "--new-only", action="store_true", help="only the appendix E and F figures of paper A"
+    )
     ap.add_argument("--dpi", type=int, default=600)
     ap.add_argument("--out-dir", type=Path, default=ROOT / "results" / "figures" / "submission")
     a = ap.parse_args()
     matplotlib.rcParams["savefig.dpi"] = a.dpi
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
-        draw_all(tmp, a.photo_dir.resolve())
-        for sub, names in (("paper_a", PAPER_A), ("paper_b", PAPER_B)):
+        if a.new_only:
+            draw_new(tmp)
+            jobs = (("paper_a", PAPER_A_NEW),)
+        else:
+            if a.photo_dir is None:
+                ap.error("--photo-dir is required unless --new-only")
+            draw_all(tmp, a.photo_dir.resolve())
+            draw_new(tmp)
+            jobs = (("paper_a", {**PAPER_A, **PAPER_A_NEW}), ("paper_b", PAPER_B))
+        for sub, names in jobs:
             (a.out_dir / sub).mkdir(parents=True, exist_ok=True)
             for src, dst in names.items():
                 shutil.copyfile(tmp / src, a.out_dir / sub / dst)

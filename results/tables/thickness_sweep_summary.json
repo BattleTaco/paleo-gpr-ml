@@ -1,0 +1,49 @@
+{
+  "band_pred": [
+    0.125,
+    0.5
+  ],
+  "n_points": 192,
+  "n_outside": 128,
+  "wrong_outside": 0,
+  "abstain_outside": 38,
+  "wrong_outside_ids": [],
+  "pass": true,
+  "n_wrong_total": 0,
+  "n_abstain_total": 64,
+  "empirical_wrong_band": null,
+  "empirical_abstain_band": [
+    0.05,
+    0.5229530811023116
+  ],
+  "per_group": {
+    "dry_sand_400": {
+      "wrong_band": null,
+      "abstain_band": [
+        0.05,
+        0.26741089115476313
+      ]
+    },
+    "dry_sand_800": {
+      "wrong_band": null,
+      "abstain_band": [
+        0.05,
+        0.26741089115476313
+      ]
+    },
+    "limestone_400": {
+      "wrong_band": null,
+      "abstain_band": [
+        0.05,
+        0.5229530811023116
+      ]
+    },
+    "limestone_800": {
+      "wrong_band": null,
+      "abstain_band": [
+        0.05,
+        0.5229530811023116
+      ]
+    }
+  }
+}

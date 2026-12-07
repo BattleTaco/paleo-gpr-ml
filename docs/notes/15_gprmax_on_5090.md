@@ -1453,3 +1453,73 @@ absence of a sign effect (column hit D) are stable under every check. It does sh
 already said. The detection-level gap is real, but "it clears 0.10" is a statement about a gap of
 about 0.10, and the paper should report it as a gap of about 0.1 that is clearly above zero, not as
 a comfortable pass. That goes into section 6 and the limitations of the draft.
+
+## A11: the lens doesn't need a circle (2026-12-07)
+
+Registered as A11 in experiment_03 before any shape ran. Same 2D setup as A1 (800 MHz, top 8 cm
+down, 10 cm thick through the top), 1 mm grid, eight dense shapes plus a flat slab as the control.
+Code `src/data/lens_shape_check.py`, table `results/tables/a11_lens_shape.csv`.
+
+| Shape | base over top, 4 dense cases | keeps the lens |
+|---|---|---|
+| circle (#cylinder) | 1.46 to 1.95 | 4 of 4 |
+| ellipse 2:1, flat | 1.22 to 1.41 | 4 of 4 |
+| ellipse 4:1, flat | 1.04 to 1.63 | 4 of 4 |
+| ellipse 1:2, standing | 1.91 to 2.43 | 4 of 4 |
+| blobs 1 to 3 | 1.20 to 2.39 | 4 of 4 each |
+| slab | 0.72 to 0.73 | 0 of 4 |
+
+- S0 (the slab shows no lens) passes, so the readout can say no. The slab sits right on the paraxial
+  ray estimate (0.70 to 0.71), which is the one case ray optics should get right.
+- S1 supported: every rounded shape keeps the lens. S2: the 4:1 ellipse keeps it too, though its
+  weakest case (limestone, r = -0.2) is only 1.04.
+- C1 passed, but it turned out to test less than I meant. The circle written as 1 mm rows gives
+  exactly the circle's numbers, because gprMax's #cylinder also fills cells by their centres. So
+  the rows and gprMax build the same grid.
+- Timing within 0.25 T in all 36 cases (worst -0.25 T), top sign flipped against the void in all.
+- Movie: `results/figures/showcase/wavefield_shapes.gif` (circle, 4:1 ellipse, blob 1, slab; panels
+  picked before any number was read).
+
+## A12: gprMax against the exact answer (2026-12-07)
+
+Registered as A12. A circular cylinder under a line source has an exact Bessel and Hankel series,
+so I compared gprMax with it in a full space (no ground surface), same pulse samples, same readout.
+Code `src/data/exact_cylinder_check.py`, table `results/tables/a12_exact_cylinder.csv`, figure
+`results/figures/paper/s_a12_exact_cylinder.png`.
+
+- Code checks first: extra series terms change nothing (15 terms already agree to 1e-8, the code uses
+  60 or more), a target with the host's own properties scatters nothing, and an asymmetric
+  source and receiver swap gives the same trace. My first version of the null check left the
+  target lossless in a lossy host and the swap check used a symmetric pair, so both were weaker than
+  they looked. I fixed both before running anything.
+- V1: correlation 0.9998 to 1.0000 in 6 of 6. V2: the exact series alone gives base over top 1.36 to
+  1.77 for dense targets, 4 of 4. V3: gprMax within 0.3% of the exact value, 4 of 4. The peak
+  amplitudes agree to 0.4% as well, which I didn't even test for.
+- At 2 mm, the A1 grid, correlation stays at or above 0.996 and base over top within 0.4%.
+
+So the lens is physics, not a gprMax artifact, and the A1 grid reproduces it. Meep was the
+original plan for a second solver but it needs Linux; the exact series is the better test anyway.
+
+## A13: a real fossil bone doesn't behave like the cylinder (2026-12-07)
+
+Registered as A13. The Smithsonian's CC0 scan of USNM V18254, a mosasaur vertebra, voxelised at 1 mm
+(189.24 cm^3 against the mesh's 189.29), laid flat by its principal axes, top 13 cm down, under the
+GSSI-like antenna and the 3D dipole from A7. Code `src/data/real_bone_check.py`, table
+`results/tables/a13_real_bone.csv`, picture `results/figures/showcase/a13_bone_scene.png`.
+
+One slip before running: my registration said the top on the line under the antenna was 13 cm. It's
+13.9 cm there; the 13 cm point is off to the side. I logged the correction before any bone model ran.
+
+- **B1 fails**: base over top > 1 in 2 of 8 GSSI cases (0.24 to 1.33), 2 of 8 with the dipole. The top
+  sign still flips against the void in all 16.
+- The base timing misses by +0.29 to +1.04 T, always late. Under the antenna there's only 3.5 cm of
+  bone, and the strong late echo comes from the thicker centrum around it, so the registered window
+  often sat on a trough.
+- Exploratory, post hoc and labelled as such: taking the largest echo anywhere after the top, it is
+  0.76 to 1.35 times the top, above it in 6 of 8, arriving 1.1 to 1.7 ns after the top.
+
+What I take from it: A11 and A12 settle the mechanism for rounded targets on the scale of the A1
+cylinder. A real vertebra that's thin under the antenna gives a late echo about as strong as its
+top, not the clean base-dominated return. The paper has to say that the lens is shown for targets
+like the A1 cylinder, and that for a real bone the picture is mixed. That's a fair limit, and it
+came from the first real shape I tried.

@@ -1,0 +1,22 @@
+[
+  {
+    "point_id": "limestone_rm020_f0800_h00",
+    "dx_base_m": 0.0005,
+    "dx_alt_m": 0.001,
+    "theta_base": -54.0,
+    "theta_alt": -54.0,
+    "arc_base": 0,
+    "arc_alt": 0,
+    "flip": false
+  },
+  {
+    "point_id": "dry_sand_rm020_f0400_h05",
+    "dx_base_m": 0.002,
+    "dx_alt_m": 0.001,
+    "theta_base": -36.0,
+    "theta_alt": -36.0,
+    "arc_base": 0,
+    "arc_alt": 0,
+    "flip": false
+  }
+]
