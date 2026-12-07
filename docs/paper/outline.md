@@ -326,7 +326,7 @@ Repository: github.com/BattleTaco/paleo-gpr-ml, MIT licence. Before submission:
 
 ### 7.4 Author, contributions, interests, funding
 
-- Sole author, independent. CRediT: all roles mine. An ORCID is expected by most journals.
+- Sole author, independent. CRediT: all roles mine. ORCID 0009-0009-6923-1062.
 - Competing interests: none that I know of. Funding: none (say so explicitly).
 - Ethics: no human or animal subjects; museum photos are public CC0 records; no locality finer
   than state or county is published.
