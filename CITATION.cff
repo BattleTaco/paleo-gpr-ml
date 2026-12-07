@@ -5,8 +5,10 @@ authors:
   - family-names: Ramirez
     given-names: Michael
 license: MIT
+version: v1.0-paper-a
+doi: 10.5281/zenodo.24914376
 repository-code: "https://github.com/BattleTaco/paleo-gpr-ml"
-date-released: 2026-12-06
+date-released: 2026-12-07
 keywords:
   - ground-penetrating radar
   - gprMax
@@ -24,4 +26,4 @@ references:
     license: CC-BY-4.0
     version: v1.0-paper-a
     date-released: 2026-12-07
-# Add the software DOI as `doi:` above once the v1.0-paper-a release is archived by Zenodo.
+# Software DOI: 10.5281/zenodo.24914376 (v1.0-paper-a); all versions: 10.5281/zenodo.24914375.
