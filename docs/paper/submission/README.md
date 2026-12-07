@@ -98,6 +98,8 @@ Things only Michael can do or decide:
    reviewers.
 4. ~~**Paper B Zenodo release.**~~ Done 2026-12-07: GitHub release v1.1-paper-b (commit
    11777c3), archived by Zenodo as doi:10.5281/zenodo.24921988, cited on the title page.
+   Superseded 2026-12-07 by release v1.2 (commit bd5e2b5), doi:10.5281/zenodo.24955059, which
+   adds experiment 13 and paper A's thickness sweep and A11 to A13. Both papers now cite v1.2.
 5. ~~**Figures at 600 dpi without the "F1" to "F6" title prefixes.**~~ Done 2026-12-07. The
    in-image titles no longer carry the draft labels, and the repo PNGs (150 to 200 dpi, embedded
    in the manuscripts) are redrawn. The 600 dpi files come from

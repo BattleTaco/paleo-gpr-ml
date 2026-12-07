@@ -567,8 +567,8 @@ https://doi.org/10.5281/zenodo.24913603 (version v1.0-paper-a) [16]: the gprMax 
 training images, labels and fold assignment, the 225 prediction files behind every table, and
 seed-0 weights for every fold of every reported arm, with checksums, under CC BY 4.0 (the model
 weights also carry the Ultralytics AGPL-3.0 terms). The code is openly available at
-https://github.com/BattleTaco/paleo-gpr-ml under the MIT licence, archived as release v1.0-paper-a
-at https://doi.org/10.5281/zenodo.24914376 [14]. The synthetic set can also be regenerated from the
+https://github.com/BattleTaco/paleo-gpr-ml under the MIT licence, archived as release v1.2
+at https://doi.org/10.5281/zenodo.24955059 [14]. The synthetic set can also be regenerated from the
 configuration files. The crop from Schettino et al. [1] is CC BY 4.0 and shown with attribution;
 the crops from Garilli et al. [2] are reported as scores only. The code and results for the
 thickness sweep and amendments A11 to A13 are in the same repository. The vertebra mesh used in A13
@@ -784,8 +784,8 @@ fail.
     online: https://github.com/ultralytics/ultralytics (accessed on 7 December 2026).
 13. Zhao, Y.; et al. DETRs Beat YOLOs on Real-Time Object Detection. In Proceedings of the CVPR
     2024, Seattle, WA, USA, 16 to 22 June 2024; pp. 16965-16974.
-14. Ramirez, M. paleo-gpr-ml, release v1.0-paper-a. Zenodo, 2026.
-    https://doi.org/10.5281/zenodo.24914376.
+14. Ramirez, M. paleo-gpr-ml, release v1.2. Zenodo, 2026.
+    https://doi.org/10.5281/zenodo.24955059.
 15. Kang, M.; Kaji, S.; Lee, S.-Y.; Kim, T.; Ryu, H.-H.; Choi, S. Shape-Aware Topological
     Representation for Pipeline Hyperbola Detection in GPR Data. *IEEE Sens. J.* **2025**.
     https://doi.org/10.1109/JSEN.2025.3642308. Numbers from arXiv:2506.06311v3, Table 6.

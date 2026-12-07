@@ -11,13 +11,17 @@ causes it; echo geometry is. That holds with a real antenna model too. On publis
 fossil radargrams the detector doesn't find bone, and no published case has the dense
 bone the study is about, so the real-data question stays open. A leak check on the
 cross-validation folds changed two verdicts (below, and note 15). A second detector
-family, the transformer RT-DETR, gives the same verdicts (A10).
-Photo side: pre-registered experiments 04 to 12 on real museum specimen photos (December
+family, the transformer RT-DETR, gives the same verdicts (A10). Later checks: a thickness sweep
+maps where the polarity readout fails (note 16), the lens holds for other rounded shapes (A11),
+gprMax matches the exact cylinder solution (A12), and a scanned mosasaur vertebra gives a late
+echo about as strong as its top, not clearly stronger (A13).
+Photo side: pre-registered experiments 04 to 13 on real museum specimen photos (December
 2026). Frozen vision models name the museum that photographed a fossil, from the setup and
 from the fossil's shape, and it isn't which genera or species the museum holds.
 **License:** MIT (code). Code releases on Zenodo: v1.0-paper-a (paper A)
 [doi:10.5281/zenodo.24914376](https://doi.org/10.5281/zenodo.24914376), v1.1-paper-b (paper B)
-[doi:10.5281/zenodo.24921988](https://doi.org/10.5281/zenodo.24921988). Paper A data on Zenodo, CC BY 4.0:
+[doi:10.5281/zenodo.24921988](https://doi.org/10.5281/zenodo.24921988), v1.2 (both papers as submitted)
+[doi:10.5281/zenodo.24955059](https://doi.org/10.5281/zenodo.24955059). Paper A data on Zenodo, CC BY 4.0:
 [doi:10.5281/zenodo.24913603](https://doi.org/10.5281/zenodo.24913603)
 
 ## The claim being tested
