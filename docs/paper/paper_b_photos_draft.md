@@ -8,6 +8,11 @@ Correspondence: galvis14306@gmail.com.
 number comes from a pre-registered experiment's results note, named next to it. Nothing here is a
 new result. Places where I still owe something are marked **[TODO]**.
 
+**Pre-submission review (2026-12-07).** Every T1 and T2 value checked against its result JSON
+(experiments 04, 07, 10, 10b, 11, 12). Two were misrounded and are fixed here and in notes 25 and
+28: SigLIP 2 background-only upper bound 1.03 to 1.02, and DINOv2 species K_sp 0.96 to 0.95. No
+verdict changes.
+
 ---
 
 ## Abstract
@@ -163,11 +168,11 @@ one axis. **[T2]** Share of the museum signal kept, 95% CI.
 | Experiment | Control | DINOv2 | SigLIP 2 | Verdict | Note |
 |---|---|---|---|---|---|
 | 10 | Fossil cut out on white / full photo | 0.86 [0.79, 0.93] | 0.83 [0.78, 0.88] | M1 refuted | 25 |
-| 10 | Background only / full photo | 1.09 [1.02, 1.16] | 1.00 [0.98, 1.03] | M2 supported | 25 |
+| 10 | Background only / full photo | 1.09 [1.02, 1.16] | 1.00 [0.98, 1.02] | M2 supported | 25 |
 | 10b | Smoothed outline / SAM outline | 0.93 [0.81, 1.07] | 0.96 [0.89, 1.02] | O1 refuted | 26 |
 | 10b | Convex hull / SAM outline | 0.86 [0.75, 1.00] | 0.84 [0.78, 0.91] | O2 supported | 26 |
 | 10c | Box-free elongation / SAM elongation (one feature) | 0.72 [0.38, 1.15] | | E2 inconclusive | 27 |
-| 11 | One species / its genus (14 cells) | 0.96 [0.90, 1.00] | 1.00 [0.98, 1.02] | S1 supported | 28 |
+| 11 | One species / its genus (14 cells) | 0.95 [0.90, 1.00] | 1.00 [0.98, 1.02] | S1 supported | 28 |
 | 12 | One species in one state / that species (7 cells) | 1.00 [0.93, 1.07] | 1.01 [1.00, 1.03] | not decided | 29 |
 
 M1 was registered as "the setup carries most of the museum signal" (cutout ratio at most 0.50), so

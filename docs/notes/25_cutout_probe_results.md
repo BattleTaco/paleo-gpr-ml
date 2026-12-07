@@ -25,7 +25,7 @@ the setup around it, how much of the within-genus museum signal is left? This ti
 | Museum signal, full photo (P1n) | 0.78 | 0.94 |
 | D0, genus kept by the cutout (bar 0.80) | 0.90 [0.86, 0.95], pass | 0.87 [0.82, 0.92], pass |
 | R_C, museum kept by the cutout | **0.86** [0.79, 0.93] | **0.83** [0.78, 0.88] |
-| R_B, museum kept by the background alone | **1.09** [1.02, 1.16] | **1.00** [0.98, 1.03] |
+| R_B, museum kept by the background alone | **1.09** [1.02, 1.16] | **1.00** [0.98, 1.02] |
 
 - **D0 passes.** A cutout still shows the fossil.
 - **M1 is refuted on both backbones.** Cutting out the fossil keeps 83 to 86% of the museum
@@ -115,3 +115,6 @@ each genus.
 All items pass. Experiment 03's T1 and F1 to F6 are the GPR figures, so this result has no slot
 there. It belongs in the museum-photo part of the paper, with `exp10_cutout_retained.png` as its
 figure and the outline caveat next to it.
+
+**Correction, 2026-12-07.** The SigLIP 2 R_B upper bound was printed as 1.03; result.json has
+1.0245, which rounds to 1.02. Found in the pre-submission review. No verdict changes.

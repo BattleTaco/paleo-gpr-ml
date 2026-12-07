@@ -29,9 +29,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install "ruff>=0.4"
-      # src/vision is excluded for now: those modules are owned by the photo-side work and carry
-      # known lint debt (an unsorted import block in elongation_probe.py). Drop the flag once fixed.
-      - run: ruff check . --extend-exclude src/vision
+      - run: ruff check .
 
   test:
     runs-on: ubuntu-latest

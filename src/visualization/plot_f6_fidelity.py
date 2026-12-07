@@ -38,14 +38,24 @@ ROWS = (
 COLS = ("slab alone", "slab on 1 cm Mn oxide (eps 65)")
 
 
+SETTLED_MISMATCH = {"bone_e15_mn"}  # note 15 D3: the hand string was wrong, 1D agrees with FDTD
+
+
 def hand_note(p: dict, name: str) -> str:
-    """Second label line when the spike readout disagrees with the hand-written string."""
+    """Second label line when the spike readout disagrees with the hand-written string.
+
+    Only the mismatch note 15 D3 settled is called a wrong hand string. Any other mismatch is
+    flagged as unexplained, so a rerun can't quietly borrow D3's explanation.
+    """
     seq = p.get(f"{name}_sequence")
     if not seq:
         return ""
     got = " ".join(s for s, _, _ in seq)
     hand = SCHETTINO_VARIANTS[name][2]
-    return "" if got == hand else f"\nspikes {got}; hand string {hand} was wrong (D3)"
+    if got == hand:
+        return ""
+    why = "was wrong (D3)" if name in SETTLED_MISMATCH else "differs, unexplained"
+    return f"\nspikes {got}; hand string {hand} {why}"
 
 
 def draw(p: dict, out: Path, t_lim: tuple[float, float] = (5.5, 12.5)) -> None:

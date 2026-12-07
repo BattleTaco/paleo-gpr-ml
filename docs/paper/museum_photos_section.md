@@ -72,11 +72,11 @@ which genera a museum holds.
 | Experiment | Control | DINOv2 | SigLIP 2 | Verdict | Note |
 |---|---|---|---|---|---|
 | 10 | Fossil cut out on white / full photo | 0.86 [0.79, 0.93] | 0.83 [0.78, 0.88] | M1 refuted | 25 |
-| 10 | Background only / full photo | 1.09 [1.02, 1.16] | 1.00 [0.98, 1.03] | M2 supported | 25 |
+| 10 | Background only / full photo | 1.09 [1.02, 1.16] | 1.00 [0.98, 1.02] | M2 supported | 25 |
 | 10b | Smoothed outline / SAM outline | 0.93 [0.81, 1.07] | 0.96 [0.89, 1.02] | O1 refuted | 26 |
 | 10b | Convex hull / SAM outline | 0.86 [0.75, 1.00] | 0.84 [0.78, 0.91] | O2 supported | 26 |
 | 10c | Box-free elongation / SAM elongation (one feature) | 0.72 [0.38, 1.15] | | E2 inconclusive | 27 |
-| 11 | One species / its genus (14 cells) | 0.96 [0.90, 1.00] | 1.00 [0.98, 1.02] | S1 supported | 28 |
+| 11 | One species / its genus (14 cells) | 0.95 [0.90, 1.00] | 1.00 [0.98, 1.02] | S1 supported | 28 |
 | 12 | One species in one state / that species (7 cells) | 1.00 [0.93, 1.07] | 1.01 [1.00, 1.03] | not decided | 29 |
 
 Experiment 10 used 1115 single-view photos in 19 genus cells, with SAM 2 masks that passed a

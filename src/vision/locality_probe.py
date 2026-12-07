@@ -5,9 +5,10 @@ and where it was collected are both fixed?
     python -m src.vision.locality_probe analyse --data-dir D [--explore located]
 
 Definitions are experiment 12 sections 1 to 3. Locality key: GBIF country and state, normalised
-(county was the first choice; it leaves 2 cells, section 9). Locality cell: one species at one locality with 2+ museums of MIN_GROUPS+ specimen
-groups each. Parent species cell: the same species and museums at every locality. K_loc = mean
-P1n over locality cells / mean P1n over their parent species cells, bootstrap over genera.
+(county was the first choice; it leaves 2 cells, section 9). Locality cell: one species at one
+locality with 2+ museums of MIN_GROUPS+ specimen groups each. Parent species cell: the same
+species and museums at every locality. K_loc = mean P1n over locality cells / mean P1n over their
+parent species cells, bootstrap over genera.
 """
 from __future__ import annotations
 
@@ -48,13 +49,13 @@ def build_cells(sp, loc, inst, groups, min_groups=MIN_GROUPS, located_only=False
     lc, pc = [], []
     for s in np.unique(sp[sp != ""]):
         ms_all = (sp == s) & ((loc != "") if located_only else True)
-        for l in np.unique(loc[ms_all & (loc != "")]):
-            m = ms_all & (loc == l)
+        for place in np.unique(loc[ms_all & (loc != "")]):
+            m = ms_all & (loc == place)
             ms = museums_ok(m, inst, groups, min_groups)
             if len(ms) < 2:
                 continue
             ps = [x for x in ms if x in museums_ok(ms_all, inst, groups, min_groups)]
-            lc.append((f"{s} @ {l}", np.flatnonzero(m & np.isin(inst, ps)), len(ps)))
+            lc.append((f"{s} @ {place}", np.flatnonzero(m & np.isin(inst, ps)), len(ps)))
             pc.append((s, np.flatnonzero(ms_all & np.isin(inst, ps)), len(ps)))
     return lc, pc
 

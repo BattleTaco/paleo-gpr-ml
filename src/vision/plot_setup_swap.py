@@ -364,7 +364,11 @@ def _ratio(path: str, *keys) -> tuple[float, float, float] | None:
     d = json.loads(f.read_text())
     for k in keys[:-1]:
         d = d[k]
-    v, ci = (d[keys[-1]]["value"], d[keys[-1]]["ci"]) if isinstance(d[keys[-1]], dict)         else (d[keys[-1]], d["ci"])
+    last = d[keys[-1]]
+    if isinstance(last, dict):
+        v, ci = last["value"], last["ci"]
+    else:
+        v, ci = last, d["ci"]
     return float(v), float(ci[0]), float(ci[1])
 
 
@@ -406,7 +410,7 @@ def fig_museum_summary() -> None:
               ("shape", "one shape feature", INK2, 0.0))
     seen = set()
     for r, yi in zip(rows, y):
-        weak = not r["verdict"].split()[-1] in ("supported", "refuted")
+        weak = r["verdict"].split()[-1] not in ("supported", "refuted")
         for key, lab, c, dy in series:
             v = r.get(key)
             if v is None:

@@ -21,7 +21,7 @@ same genus.
 |---|---|---|
 | Museum signal inside one species (P1n) | 0.88 | 0.98 |
 | Same museums, whole genus (P1n) | 0.93 | 0.98 |
-| **K_sp**, species / genus (bar 0.80) | **0.96** [0.90, 1.00] | **1.00** [0.98, 1.02] |
+| **K_sp**, species / genus (bar 0.80) | **0.95** [0.90, 1.00] | **1.00** [0.98, 1.02] |
 
 - **S0 passes**: 14 cells, bar 10.
 - **S1 supported on both backbones.** Fixing the species keeps 96 to 100% of the museum signal.
@@ -91,3 +91,7 @@ photographed.
 
 All items pass. It belongs in the museum-photo part of the paper, as the test that rules out the
 species mix, with its museum-pair scope next to it.
+
+**Correction, 2026-12-07.** The DINOv2 K_sp was printed as 0.96; result.json has 0.9549, which
+rounds to 0.95 (the experiment 11 log already says 0.955). Found in the pre-submission review. S1
+stays supported: the bar is 0.80.
