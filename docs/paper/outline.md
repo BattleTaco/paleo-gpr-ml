@@ -141,7 +141,7 @@ All in `results/figures/paper/` on main (README there).
 | F3 | Mirror D by arm | done |
 | F4 | H1c recovery | done |
 | F5 | Real anchor | done (Schettino pixels CC BY 4.0, Garilli as scores only) |
-| F6 | Fidelity against Schettino | done: `results/figures/paper/f6_fidelity_schettino.png` (`src/visualization/plot_f6_fidelity.py`) |
+| F6 | Fidelity against Schettino | done: `results/figures/paper/f6_fidelity.png` (`src/visualization/plot_f6_fidelity.py`) |
 | S1 | AP against signed r | supporting, exists |
 | S2 | Antenna A-scans and B-scans | supporting, exists |
 | S3 | Amendment timeline (A1 to A10, D1 to D5) with what each changed | to make; the table already exists in experiment_03 section 11 |
