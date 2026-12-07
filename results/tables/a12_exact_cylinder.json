@@ -1,0 +1,17 @@
+{
+  "V1": {
+    "cases": 6,
+    "pass": 6,
+    "holds": true
+  },
+  "V2": {
+    "cases": 4,
+    "pass": 4,
+    "holds": true
+  },
+  "V3": {
+    "cases": 4,
+    "pass": 4,
+    "holds": true
+  }
+}
