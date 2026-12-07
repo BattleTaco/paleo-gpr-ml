@@ -1019,3 +1019,11 @@ bone in the ground. None of these is tested.
 
 **Scope.** One bone, one fill permittivity, two orientations, one depth. Result in note 15 and
 `results/tables/a13_real_bone.csv`.
+
+**A13 correction, 2026-12-07, before any bone model ran.** The setup says d_top on the line under
+the midpoint is "0.13 m". It isn't: the placement rule puts the highest bone cell within 1 cm of
+that line at 0.13 m, and on the line itself the top is 0.139 m (`along`) and 0.138 m (`across`).
+The readout uses the line under the midpoint for d_top, h_b and h_g, as the rule says; the
+"(0.13 m)" was my mistake in the text. On that line h_b is 0.035 m and 0.036 m with no gaps, much
+thinner than the A1 cylinder's 0.10 m, so this bone tests a thin, flat target. The voxel check
+passed: 189.24 cm^3 against the mesh's 189.29 cm^3 (-0.03%).
