@@ -1,0 +1,57 @@
+# Thickness sweep (note 16, pre-registration in docs/experiments/thickness_sweep_prereg.md).
+#
+# Maps where the first arrival stops carrying the sign of r, as a function of target thickness h
+# over the wavelength inside the target, lambda_in = c / (f sqrt(eps_target)). The arc rule from
+# check_gprmax_fidelity.py is frozen as of ae9953c and only read here, never tuned.
+#
+# Every point is a single apex A-scan (target, null, and the three signed reference models), run
+# on the GPU through gprMax 4's OpenCL backend. Driven by src/data/run_thickness_sweep.py.
+
+experiment:
+  name: thickness_sweep
+  prereg: docs/experiments/thickness_sweep_prereg.md
+
+sweep:
+  h_over_lambda: {lo: 0.05, hi: 2.0, n: 12}   # log-spaced, h = cylinder diameter = 2 radius
+  hosts:
+    dry_sand: 4.0
+    limestone: 8.4
+  r: [0.20, 0.10, -0.10, -0.20]               # eps_target from eps_for_reflection(host, r)
+  freqs_mhz: [400, 800]                        # Ricker centre frequency
+
+geometry:
+  top_depth_m: 0.11       # target top below the surface (the failed confirmation point's top)
+  air_gap_m: 0.04
+  antenna_separation_m: 0.04   # tx at x0 - 0.02, rx at x0 + 0.02, target centred at x0
+  min_width_m: 0.50       # never smaller than the A1 domain
+  min_ground_m: 0.30
+  min_margin_m: 0.10      # host between the target and the PML: max(this, lambda_host / 2)
+  round_to_m: 0.01        # width and ground depth are rounded up to this
+
+grid:
+  dx_choices_m: [0.002, 0.001, 0.0005]   # largest one with >= min_cells across h
+  min_cells_across_h: 16
+  min_time_window_ns: 12.0
+  extra_periods: 5        # window = max(min, t_base + extra_periods / f)
+
+material:
+  host_sigma_s_m: 0.005
+  target_sigma_s_m: 0.0
+
+# Method check 1 (prereg): rebuild the failed confirmation point as a single trace.
+anchor:
+  host_name: dry_sand
+  host_eps: 4.0
+  r: -0.20
+  freq_mhz: 400
+  depth_m: 0.15
+  radius_m: 0.04
+  width_m: 0.50
+  ground_m: 0.30
+  src_x_m: 0.232          # apex trace of the confirm_arc B-scan (index 48, 4 mm steps from 0.04)
+  rx_x_m: 0.272
+  target_x_m: 0.25
+  dx_m: 0.002
+  time_window_ns: 12.0
+  bscan_theta_deg: -21.0
+  tol_deg: 5.0
