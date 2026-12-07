@@ -1,10 +1,17 @@
 # The detector finds the bone and boxes the wrong echo: a controlled study of void-to-fossil transfer in GPR object detection
 
-**Michael Ramirez** (sole author, independent)
+**Michael Ramirez** (sole author, independent). **[TODO: ORCID and contact email.]**
 
 **Draft 1, 2026-12-06.** Built from the plan in `docs/paper/outline.md` (section 2). Every number
 here comes from a table or note in this repository, and the source is named next to it. Nothing
 in this draft is a new result. Places where I still owe something are marked **[TODO]**.
+
+**Review against the outline and the integrity checklist (2026-12-06).** Every number checked
+against T1, T1b, the S table, `transfer_curve_*_a9_geomclust.csv` and note 15 (A7, A8, A9): all
+match. Changes in this pass: the abstract now carries the one-group caveat on the column-hit gap
+(outline 6.1), section 12 says what the smallest sign-flip p means, the CC BY crop is marked as
+changed, an ORCID TODO is added, and every reference has its title. Still open: F6 redraw, the
+Zenodo DOI and data deposit, two IEEE DOIs, and ORCID.
 
 ---
 
@@ -18,7 +25,8 @@ from void-like to denser than the host in two hosts, holding geometry fixed, and
 detectors (YOLOv8n and RT-DETR-l, 5-fold cross-validation grouped by geometry, 5 seeds) under a
 protocol registered in git before each run, with every later change dated. A void-trained
 detector loses 0.10 [0.06, 0.14] AP to a detector trained on dense targets when a detection only
-has to hit the target's column, and 0.76 [0.66, 0.82] when the box has to match at IoU 0.5. A
+has to hit the target's column, right at the bar I registered (it falls to 0.09 without one of the
+16 geometry groups), and 0.76 [0.66, 0.82] when the box has to match at IoU 0.5. A
 sign control with equal strength and opposite sign differs by 0.02 [-0.02, 0.06] at column hit.
 The loss comes from echo geometry instead: a dense cylinder focuses energy onto its base, and the
 detector boxes the base echo. That holds without sign information in the input, with a second
@@ -346,7 +354,7 @@ r < 0 target, which collapsed its IoU and led to the column-hit rule (A4).
 
 With 16 groups, a percentile bootstrap can under-cover. After all verdicts were in I added a
 check, logged before it ran (experiment_03, P1): leave one group out, a group-level sign-flip test
-(10,000 random flips), and BCa intervals. It cannot change a registered verdict, and it doesn't
+(10,000 random flips, so the smallest p it can report is about 0.0002), and BCa intervals. It cannot change a registered verdict, and it doesn't
 change any reading.
 
 Every percentile interval that excludes zero has a sign-flip p of 0.048 or less; every one that
@@ -408,7 +416,8 @@ Zenodo DOI.]**
 
 **Data availability.** The synthetic set can be regenerated from the configs. **[TODO: deposit the
 800 images, labels, manifest and the prediction files behind every table on Zenodo.]** The
-Schettino et al. (2024) crops are CC BY 4.0 and shown with attribution. The Garilli et al. (2023)
+Schettino et al. (2024) crop is CC BY 4.0, shown with attribution and marked as changed (cropped,
+annotations masked) in the figure caption. The Garilli et al. (2023)
 crops are reported as scores only.
 
 **Competing interests.** None. **Funding.** None.
@@ -427,18 +436,28 @@ section 7.6).
 ## References
 
 - Ganin, Y. et al. 2016. Domain-adversarial training of neural networks. JMLR 17(59), 1 to 35.
-- Garilli, V. et al. 2023. Cretaceous Research 150, 105582. doi:10.1016/j.cretres.2023.105582.
+- Garilli, V. et al. 2023. Ground penetrating radar to detect dinosaur bones within a Cretaceous
+  hard limestone in Sicily. Cretaceous Research 150, 105582. doi:10.1016/j.cretres.2023.105582.
 - Geirhos, R. et al. 2020. Shortcut learning in deep neural networks. Nature Machine Intelligence
   2(11), 665 to 673. doi:10.1038/s42256-020-00257-z.
 - Jocher, G., Chaurasia, A. and Qiu, J. Ultralytics YOLOv8, software, version 8.4.226.
 - Kapoor, S. and Narayanan, A. 2023. Leakage and the reproducibility crisis in machine-learning-based
   science. Patterns 4(9), 100804. doi:10.1016/j.patter.2023.100804.
-- Küçükdemirci, M. and Sarris, A. 2022. Remote Sensing 14(14), 3377. doi:10.3390/rs14143377.
-- Mojahid et al. 2025. Data in Brief 59, 111338. doi:10.1016/j.dib.2025.111338.
-- Pham, M.-T. and Lefèvre, S. 2018. IGARSS 2018, 6804 to 6807. arXiv:1803.08414. **[TODO: IEEE DOI]**
-- Roberts, D. R. et al. 2017. Ecography 40(8), 913 to 929. doi:10.1111/ecog.02881.
-- Schettino, A. et al. 2024. Remote Sensing 16(20), 3858. doi:10.3390/rs16203858.
-- Tobin, J. et al. 2017. IROS 2017, 23 to 30. arXiv:1703.06907. **[TODO: confirm IEEE DOI]**
+- Küçükdemirci, M. and Sarris, A. 2022. GPR data processing and interpretation based on artificial
+  intelligence approaches: future perspectives for archaeological prospection. Remote Sensing
+  14(14), 3377. doi:10.3390/rs14143377.
+- Mojahid, A., El Ouai, D., El Amraoui, K., El-Hami, K. and Aitbenamer, H. 2025. Intelligent
+  recognition of subsurface utilities and voids: a ground penetrating radar dataset for deep
+  learning applications. Data in Brief 59, 111338. doi:10.1016/j.dib.2025.111338.
+- Pham, M.-T. and Lefèvre, S. 2018. Buried object detection from B-scan ground penetrating radar
+  data using Faster-RCNN. IGARSS 2018, 6804 to 6807. arXiv:1803.08414. **[TODO: IEEE DOI]**
+- Roberts, D. R. et al. 2017. Cross-validation strategies for data with temporal, spatial,
+  hierarchical, or phylogenetic structure. Ecography 40(8), 913 to 929. doi:10.1111/ecog.02881.
+- Schettino, A. et al. 2024. Detection of vertebrate skeletons by ground penetrating radars: an
+  example from the Ica Desert Fossil-Lagerstätte. Remote Sensing 16(20), 3858.
+  doi:10.3390/rs16203858.
+- Tobin, J. et al. 2017. Domain randomization for transferring deep neural networks from
+  simulation to the real world. IROS 2017, 23 to 30. arXiv:1703.06907. **[TODO: confirm IEEE DOI]**
 - Warren, C., Giannopoulos, A. and Giannakis, I. 2016. gprMax. Computer Physics Communications 209,
   163 to 170. doi:10.1016/j.cpc.2016.08.020.
 - Zhao, Y. et al. 2024. DETRs beat YOLOs on real-time object detection. CVPR 2024, 16965 to 16974.

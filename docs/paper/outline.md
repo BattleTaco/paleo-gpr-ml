@@ -407,7 +407,9 @@ energy. If a venue wants energy, the honest figure is "not measured".
 6. ~~Small-cluster check on the radar bootstrap.~~ Done (P1, PR #18). It found that the YOLOv8n column-hit H1a pass rests on one group; the abstract and paper A must say so. [Claude]
 7. ~~Check every reference in section 5.~~ Done 2026-12-06; four details left to read off publisher pages (marked "check"). One wrong attribution found and fixed (the infrastructure dataset). [Claude]
 8. Write the statements in section 7 (ORCID, funding, AI use). Compute is drafted in 7.6. [me]
-9. Draft both papers, methods first, then run `research-integrity-check` on each full draft. [both]
+9. Draft both papers, then run `research-integrity-check` on each full draft. [both] Paper A: first
+   full draft `paper_a_radar_draft.md` (PR #17), reviewed against this outline 2026-12-06. Paper B:
+   waits on the one-or-two-papers decision (1.1); `museum_photos_section.md` is the starting point.
 
 **Strengthens it, doesn't block**:
 
