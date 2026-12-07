@@ -33,5 +33,5 @@ Fixes made on this pass:
    It now reads "column-hit AP at r = -0.2 is 0.81 to 0.93".
 
 Still open (marked TODO in the draft): the release tag, the Zenodo DOI and the data deposit, which need
-Michael's accounts, and the Kang et al. numbers, which differ between arXiv versions and need checking
-against the published version.
+Michael's accounts. The Kang et al. numbers were checked later the same day against arXiv v3 Table 6
+(0.031 ± 0.037 and 0.357 ± 0.089, 11 real test images), and the journal DOI was added.

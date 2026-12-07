@@ -319,8 +319,9 @@ overlays masked (Elsevier; reported as scores only, pixels not reproduced). The 
 detectors on A9 folds scored bone above host in 2 of 5 pairs (sign test p = 0.81), with bone
 scores of 0.004 to 0.09 against 0.89 on their own synthetic voids. A detector trained only on
 clean gprMax B-scans does not find bone in processed field figures. That agrees with the one study
-I found that measures the gap directly: a YOLOv5s trained only on gprMax B-scans scored mAP@0.5 of
-0.031 on a real site, against 0.357 for training on real data (Kang et al. 2025). It means
+I found that measures the gap directly: a YOLOv5 detector trained only on gprMax B-scans scored
+mAP@0.5 of 0.031 ± 0.037 on a held-out real site, against 0.357 ± 0.089 for training on real data
+(Kang et al. 2025, Table 6; the real test set is 11 images). It means
 the controlled findings cannot be checked against field data yet.
 
 ## 10. A leak that changed two verdicts
@@ -444,9 +445,8 @@ section 7.6).
   2(11), 665 to 673. doi:10.1038/s42256-020-00257-z.
 - Jocher, G., Chaurasia, A. and Qiu, J. Ultralytics YOLOv8, software, version 8.4.226.
 - Kang, M., Kaji, S., Lee, S.-Y., Kim, T., Ryu, H.-H. and Choi, S. 2025. Shape-aware topological
-  representation for pipeline hyperbola detection in GPR data. IEEE Sensors Journal. arXiv:2506.06311.
-  Numbers quoted from arXiv v3; the versions differ, so **[TODO: confirm them against the published
-  version]**.
+  representation for pipeline hyperbola detection in GPR data. IEEE Sensors Journal.
+  doi:10.1109/JSEN.2025.3642308. arXiv:2506.06311 (numbers from v3, 2026-01-11, Table 6).
 - Kapoor, S. and Narayanan, A. 2023. Leakage and the reproducibility crisis in machine-learning-based
   science. Patterns 4(9), 100804. doi:10.1016/j.patter.2023.100804.
 - Küçükdemirci, M. and Sarris, A. 2022. Remote Sensing 14(14), 3377. doi:10.3390/rs14143377.
