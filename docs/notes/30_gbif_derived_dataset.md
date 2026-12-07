@@ -61,3 +61,28 @@ Then the DOI goes into paper B section 8 and the reference list.
   GBIF's publishing organization key, not a name, so I renamed it `publisher_key`. No count moved.
   Paper B section 8 and its references now list the eight datasets; the derived-dataset DOI is
   the last TODO there, and registering it is mine.
+
+- 2026-12-06, registration attempt. gbif.org sits behind a Cloudflare bot check, and GBIF's
+  derived-dataset API needs my GBIF username and password, so Claude can't register it. It's mine.
+  One correction to the plan above: the source URL can't be the v1.0-paper-a Zenodo record,
+  because that release predates `results/gbif_derived_dataset/` and the photo manifests aren't in
+  git at all. The record list lives on main, so the source URL points there until the paper B
+  release exists, then I update it.
+
+## Form values, ready to paste (gbif.org, sign in, Derived datasets, Register)
+
+- **Title**: Fossil specimen photos used in "museum identity in frozen image embeddings"
+  (paleo-gpr-ml, paper B)
+- **Description**: 8,623 CC0 occurrence records with specimen photos from 8 GBIF datasets
+  (6 museums), retrieved through the GBIF occurrence API in 2026 and used to measure how much
+  museum identity frozen DINOv2 and SigLIP 2 embeddings carry. Record list with gbif_id,
+  datasetKey and licence in results/gbif_derived_dataset/records.csv; method in
+  docs/notes/30_gbif_derived_dataset.md.
+- **Source URL**:
+  https://github.com/BattleTaco/paleo-gpr-ml/tree/main/results/gbif_derived_dataset
+- **Related datasets file**: upload `results/gbif_derived_dataset/dataset_counts.csv`
+  (datasetKey,count; no header; 8 rows).
+- **Registration date**: leave at today.
+
+After it's minted, the DOI replaces both "[TODO: ... DOI ...]" markers in paper B (section 8 and
+the GBIF.org reference), and the source URL moves to the paper B Zenodo release once tagged.

@@ -227,7 +227,7 @@ to be read off the publisher page before it goes in a bibliography.
 | Site confounding | Zech, Badgeley, Liu, Costa, Titano and Oermann 2018, *PLOS Medicine* 15(11), e1002683 | doi:10.1371/journal.pmed.1002683 | Paper B: hospital as the setting | checked |
 | Site confounding | DeGrave, Janizek and Lee 2021, "AI for radiographic COVID-19 detection selects shortcuts over signal", *Nature Machine Intelligence* 3, 610 to 619 | doi:10.1038/s42256-021-00338-7 | Paper B | checked |
 | Concept erasure | Belrose, Schneider-Joseph, Ravfogel, Cotterell, Raff and Biderman 2023, "LEACE: perfect linear concept erasure in closed form", NeurIPS 2023 | arXiv:2306.03819 | Experiment 06 | checked |
-| Backbones | Oquab et al., "DINOv2: learning robust visual features without supervision", TMLR | arXiv:2304.07193 | Paper B | check: TMLR year on openreview.net/forum?id=a68SUt6zFt (its browser check blocks automated lookup) |
+| Backbones | Oquab et al., "DINOv2: learning robust visual features without supervision", TMLR | arXiv:2304.07193 | Paper B | checked 2026-12-06: TMLR, January 2024 (jmlr.org/tmlr/papers list and its BibTeX, OpenReview id a68SUt6zFt) |
 | Backbones | Tschannen et al. 2025, "SigLIP 2: multilingual vision-language encoders with improved semantic understanding, localization, and dense features" | arXiv:2502.14786 | Paper B | checked (preprint) |
 | Masks | Ravi et al., "SAM 2: segment anything in images and videos", ICLR 2025 | arXiv:2408.00714 | Paper B | checked |
 | Masks | Zheng, Gao, Fan, Liu, Laaksonen, Ouyang and Sebe 2024, "Bilateral reference for high-resolution dichotomous image segmentation", *CAAI Artificial Intelligence Research* 3, 9150038 | doi:10.26599/AIR.2024.9150038 | BiRefNet, experiment 10c | checked |
@@ -406,7 +406,7 @@ energy. If a venue wants energy, the honest figure is "not measured".
    `results/gbif_derived_dataset/dataset_counts.csv`. [me]
 5. Zenodo: link the repo, tag a release, deposit the synthetic set and the prediction files. [me]
 6. ~~Small-cluster check on the radar bootstrap.~~ Done (P1, PR #18). It found that the YOLOv8n column-hit H1a pass rests on one group; the abstract and paper A must say so. [Claude]
-7. ~~Check every reference in section 5.~~ Done 2026-12-06; one detail left (the DINOv2 TMLR year, marked "check"). One wrong attribution found and fixed (the infrastructure dataset). [Claude]
+7. ~~Check every reference in section 5.~~ Done 2026-12-06, including the DINOv2 TMLR year (2024, from TMLR's own paper list). One wrong attribution found and fixed (the infrastructure dataset). [Claude]
 8. Write the statements in section 7 (ORCID, funding, AI use). Compute is drafted in 7.6. [me]
 9. Draft both papers, then run `research-integrity-check` on each full draft. [both] Paper A: first
    full draft `paper_a_radar_draft.md` (PR #17), reviewed against this outline 2026-12-06. Paper B: first
