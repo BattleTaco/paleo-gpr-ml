@@ -1,9 +1,12 @@
 """A12 code checks and decision rule."""
 
+import pytest
+
 from src.data import exact_cylinder_check as ec
 
 
 def test_registered_code_checks():
+    pytest.importorskip("gprMax")  # the series uses gprMax's own Ricker samples; CI has no gprMax
     c = ec.code_checks()
     assert c["terms_change"] < 1e-6
     assert c["null_max"] < 1e-6

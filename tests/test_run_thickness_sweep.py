@@ -16,6 +16,7 @@ import numpy as np
 import pytest
 import yaml
 
+from src.data.check_gprmax_fidelity import apex_index
 from src.data.generate_gprmax_models import Geometry, Scene, build_input_file, eps_for_reflection
 from src.data.run_thickness_sweep import (
     B_PRED,
@@ -32,7 +33,6 @@ from src.data.run_thickness_sweep import (
     score,
     verdict,
 )
-from src.data.check_gprmax_fidelity import apex_index
 
 CFG = yaml.safe_load(
     (Path(__file__).resolve().parents[1] / "configs" / "thickness_sweep.yaml").read_text()

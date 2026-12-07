@@ -459,8 +459,13 @@ def verdict(rows: list[dict], band: tuple[float, float] = B_PRED) -> dict:
             f"{h}_{int(f)}": {
                 "wrong_band": span([r["h_over_lambda"] for r in rows
                                     if r["wrong"] and (r["host_name"], r["freq_mhz"]) == (h, f)]),
-                "abstain_band": span([r["h_over_lambda"] for r in rows
-                                      if r["abstain"] and (r["host_name"], r["freq_mhz"]) == (h, f)]),
+                "abstain_band": span(
+                    [
+                        r["h_over_lambda"]
+                        for r in rows
+                        if r["abstain"] and (r["host_name"], r["freq_mhz"]) == (h, f)
+                    ]
+                ),
             }
             for h, f in groups
         },
