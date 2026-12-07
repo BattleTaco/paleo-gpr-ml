@@ -23,7 +23,7 @@ reviewer pools, each one is a full study on its own (radar: 10 amendments, 225 t
 photos: 9 pre-registered experiments), and a radar reviewer has no way to judge DINOv2 probes, or
 the other way round. A combined paper would have to cut both to fit.
 
-**My recommendation: two papers that cite each other.** Paper A (radar) is the original
+**Decided 2026-12-06: two papers that cite each other.** Paper A (radar) is the original
 project and the stronger methods story. Paper B (photos) stands on its own and fits
 biodiversity informatics or a vision venue. Each gets one paragraph pointing at the other as a
 companion. If I go with one paper anyway, section 3 becomes a "real-data companion" section of
@@ -408,8 +408,8 @@ energy. If a venue wants energy, the honest figure is "not measured".
 7. ~~Check every reference in section 5.~~ Done 2026-12-06; four details left to read off publisher pages (marked "check"). One wrong attribution found and fixed (the infrastructure dataset). [Claude]
 8. Write the statements in section 7 (ORCID, funding, AI use). Compute is drafted in 7.6. [me]
 9. Draft both papers, then run `research-integrity-check` on each full draft. [both] Paper A: first
-   full draft `paper_a_radar_draft.md` (PR #17), reviewed against this outline 2026-12-06. Paper B:
-   waits on the one-or-two-papers decision (1.1); `museum_photos_section.md` is the starting point.
+   full draft `paper_a_radar_draft.md` (PR #17), reviewed against this outline 2026-12-06. Paper B: first
+   full draft `paper_b_photos_draft.md` (2026-12-06), integrity check at its end.
 
 **Strengthens it, doesn't block**:
 
