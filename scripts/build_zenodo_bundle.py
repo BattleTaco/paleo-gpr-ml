@@ -87,8 +87,11 @@ https://github.com/BattleTaco/paleo-gpr-ml (MIT), commit {commit}.
   recomputes T1 from them.
 - weights_seed0.zip: best.pt for seed 0 of every fold of each reported condition ({n_w} files).
 {h5_line}
-Licence: [TO DECIDE before upload. CC BY 4.0 is the usual choice for the data and predictions;
-the weights were trained with ultralytics, which is AGPL-3.0, so check its terms for them.]
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0),
+https://creativecommons.org/licenses/by/4.0/. Cite the paper and this record when you reuse it.
+The weights in weights_seed0.zip are YOLOv8n and RT-DETR-l checkpoints trained with Ultralytics,
+which licenses its models under AGPL-3.0; using them with Ultralytics software is subject to those
+terms as well.
 Checksums: SHA256SUMS.
 """
 

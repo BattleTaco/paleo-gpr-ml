@@ -420,8 +420,8 @@ Zenodo DOI.]**
 **Data availability.** The synthetic set can be regenerated from the configs. The deposit is
 packaged by `python scripts/build_zenodo_bundle.py`: the gprMax inputs, manifest, training images and
 labels and fold assignment (22 MB), the 225 prediction files behind every table (56 MB), and seed-0
-weights for every fold of every reported arm (889 MB), with checksums. **[TODO: upload to Zenodo,
-choose the data licence, and put the DOI here.]** The Schettino et al. (2024) crops are CC BY 4.0 and
+weights for every fold of every reported arm (889 MB), with checksums. The deposit is released under CC BY 4.0
+(the model weights also carry the Ultralytics AGPL-3.0 terms). **[TODO: Zenodo DOI.]** The Schettino et al. (2024) crops are CC BY 4.0 and
 shown with attribution. The Garilli et al. (2023) crops are reported as scores only.
 
 **Competing interests.** None. **Funding.** None.
