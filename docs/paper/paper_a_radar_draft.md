@@ -223,7 +223,8 @@ Main arm, YOLOv8n, 800 MHz (T1):
 | H1a gap | 0.759 [0.659, 0.823] | 0.103 [0.058, 0.141] | supported |
 | mirror D | 0.597 [0.546, 0.630] | 0.024 [-0.022, 0.061] | box-confounded |
 
-There is a transfer gap at detection level, just over the bar I set: 0.10 at column hit. The sign
+There is a transfer gap at detection level of about 0.1 at column hit, clearly above zero and
+right at the bar I set (section 12 shows that one geometry group decides whether it clears 0.10). The sign
 control does not account for it. At equal strength, flipping the sign costs 0.02 at column hit,
 with an interval that includes zero. At IoU 0.5 the mirror difference is large (0.60), but that
 difference is about box placement, which the column hit separates out.
@@ -341,13 +342,25 @@ r < 0 target, which collapsed its IoU and led to the column-hit rule (A4).
 
 ## 12. Small-cluster check on the bootstrap (post hoc)
 
-**[S-table]** `results/figures/paper/s_small_cluster_check.md`. **[TODO: fill in from the P1 run
-once it finishes; the run, its registration in experiment_03 section 11 and the note 15 section
-are on branch `gprmax-5090`.]**
+**[S-table]** `results/figures/paper/s_small_cluster_check.md` (PR #18).
 
 With 16 groups, a percentile bootstrap can under-cover. After all verdicts were in I added a
-check, logged before it ran (experiment_03, P1): leave one group out, an exact sign-flip test over
-all 2^16 group-level swaps, and BCa intervals. It cannot change a registered verdict.
+check, logged before it ran (experiment_03, P1): leave one group out, a group-level sign-flip test
+(10,000 random flips), and BCa intervals. It cannot change a registered verdict, and it doesn't
+change any reading.
+
+Every percentile interval that excludes zero has a sign-flip p of 0.048 or less; every one that
+includes zero has p of 0.16 or more. BCa moves no interval across zero; the bootstrap
+distributions are skewed, and BCa shifts the intervals slightly up (H1a at column hit [0.069,
+0.157] against [0.058, 0.141]), so the percentile intervals were the conservative ones. Mirror D
+does not depend on any one group: at IoU 0.5 it stays between 0.58 and 0.70 with any group
+dropped, and at column hit it never rises above 0.04.
+
+The one thing the check flags is the size of the detection-level gap. On the main and envelope
+arms, H1a at column hit is 0.103 and 0.105, and dropping one group (limestone, 20 cm depth, 5 cm
+radius) takes it to 0.093 and 0.087. The gap is clearly above zero (p = 0.0002 and 0.0014), but
+whether it clears the 0.10 bar depends on that group. RT-DETR-l stays above the bar with any group
+dropped (0.112 to 0.135).
 
 ## 13. Discussion
 
@@ -379,7 +392,8 @@ than its host, and some real clutter in training. None of the published cases ha
 - **The detection-level gap depends on labels.** With base-echo labels (A6) the column-hit H1a is
   0.04, under the bar. The mislocalization holds under both labelings; the size of the detection
   gap does not.
-- **Few independent units.** 16 geometry groups (section 12).
+- **Few independent units.** 16 geometry groups. A post hoc check (section 12) changes no reading,
+  but the column-hit gap clears the 0.10 bar only with all 16 groups in.
 - **2D.** The main sweep is 2D. A7 checks the lens in 3D with two antenna models, on one geometry.
 - **Exploratory pieces.** The occlusion test uses one seed per fold and was not registered.
 - **Registration.** Every experiment was registered in a public git repository before it ran, and
