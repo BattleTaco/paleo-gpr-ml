@@ -20,6 +20,17 @@ Open each HTML file in Word, then: File > Save As > .docx; Edit Links to Files >
 picture in document"; Layout > Line Numbers > Continuous (MEE requires it); Insert > Page Number.
 The HTML is already double spaced.
 
+Paper A's submission file goes straight into MDPI's own Word template instead. Download
+`remotesensing-template.dot` from the journal's instructions page (it is MDPI's file, so it is not
+in the repo), render the 600 dpi figures, then build on Windows with Word installed:
+
+    python scripts/render_submission_figures.py --photo-dir data/raw/specimen_photos/gbif_genus
+    python scripts/build_mdpi_docx.py --template PATH/remotesensing-template.dot
+
+That writes `html/paper_a_remote_sensing_MDPI.docx` with MDPI's paragraph styles, the figures
+embedded and the references numbered. Video S1 (`results/figures/showcase/wavefield_lens.gif`)
+is uploaded separately as a supplementary file.
+
 ## What changed from the drafts
 
 **Both.** Figures are renumbered in order of first mention, figure and table captions are written
@@ -93,6 +104,8 @@ Things only Michael can do or decide:
    became Appendix D (Figures A3 and A4). With figures at full width, as the template's figure
    style places them, it is 19 pages; at text width it is 17. An earlier estimate of about 20 in a
    home-made layout was wrong: that layout squeezed the tables into the text column.
+   The final file from `scripts/build_mdpi_docx.py` is 18 pages: one author, so no second
+   affiliation or correspondence lines, and the back matter set as one paragraph per item.
 7. ~~**Dates**~~ Done 2026-12-07 (cover letter, Ultralytics "accessed on").
 
 ## Journal requirements (read 2026-12-07)
