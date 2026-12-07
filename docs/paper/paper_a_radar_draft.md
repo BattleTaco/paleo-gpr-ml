@@ -1,7 +1,7 @@
 # The detector finds the bone and boxes the wrong echo: a controlled study of void-to-fossil transfer in GPR object detection
 
-**Michael Ramirez** (sole author, independent researcher). ORCID 0009-0009-6923-1062. **[TODO: contact email for
-the corresponding author.]**
+**Michael Ramirez** (sole author, independent researcher). ORCID 0009-0009-6923-1062.
+Correspondence: galvis14306@gmail.com.
 
 **Draft 1, 2026-12-06.** Built from the plan in `docs/paper/outline.md` (section 2). Every number
 here comes from a table or note in this repository, and the source is named next to it. Nothing

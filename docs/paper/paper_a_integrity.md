@@ -33,5 +33,5 @@ Fixes made on this pass:
    It now reads "column-hit AP at r = -0.2 is 0.81 to 0.93".
 
 Closed on 2026-12-07: the data deposit is doi:10.5281/zenodo.24913603 and release v1.0-paper-a is
-doi:10.5281/zenodo.24914376. Still open: a contact email in the author line. The Kang et al. numbers were checked later the same day against arXiv v3 Table 6
+doi:10.5281/zenodo.24914376. The contact email was added to the author line on 2026-12-07; nothing in the author line is open. The Kang et al. numbers were checked later the same day against arXiv v3 Table 6
 (0.031 ± 0.037 and 0.357 ± 0.089, 11 real test images), and the journal DOI was added.

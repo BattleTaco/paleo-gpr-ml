@@ -1,6 +1,7 @@
 # Frozen vision models name the museum: shortcut signals in fossil specimen photographs
 
-**Michael Ramirez** (sole author, independent). ORCID 0009-0009-6923-1062. **[TODO: contact email.]**
+**Michael Ramirez** (sole author, independent). ORCID 0009-0009-6923-1062.
+Correspondence: galvis14306@gmail.com.
 
 **Draft 1, 2026-12-06.** Paper B of two (decision in `docs/paper/outline.md`, 1.1). Built from
 `museum_photos_section.md`, which passed its integrity check, plus the outline's section 3. Every
