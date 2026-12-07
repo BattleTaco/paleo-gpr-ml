@@ -6,7 +6,7 @@ authors:
     given-names: Michael
     orcid: "https://orcid.org/0009-0009-6923-1062"
 license: MIT
-version: v1.1-paper-b
+version: v1.2
 doi: 10.5281/zenodo.24914375
 repository-code: "https://github.com/BattleTaco/paleo-gpr-ml"
 date-released: 2026-12-07
@@ -29,4 +29,4 @@ references:
     version: v1.0-paper-a
     date-released: 2026-12-07
 # Software concept DOI, all versions: 10.5281/zenodo.24914375. v1.0-paper-a (paper A): 10.5281/zenodo.24914376.
-# v1.1-paper-b (paper B): 10.5281/zenodo.24921988.
+# v1.1-paper-b (paper B): 10.5281/zenodo.24921988. v1.2 (both papers as submitted): 10.5281/zenodo.24955059.
