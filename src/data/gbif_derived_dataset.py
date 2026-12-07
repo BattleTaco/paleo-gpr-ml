@@ -14,7 +14,7 @@ source dataset's title and publisher. Already cached files are skipped.
 build: writes results/gbif_derived_dataset/
   records.csv           gbif_id, manifest, datasetKey, publishingOrgKey, license, status
   dataset_counts.csv    datasetKey,count (no header): the file GBIF's form takes
-  datasets.csv          datasetKey, count, title, publisher, doi, license
+  datasets.csv          datasetKey, count, title, publisher_key, doi, license
 Records GBIF no longer serves (404) are kept in records.csv with status "gone" and left out of
 the counts, since GBIF can't resolve them.
 """
@@ -133,7 +133,7 @@ def cmd_build() -> None:
         csv.writer(f).writerows(sorted(c.items(), key=lambda kv: (-kv[1], kv[0])))
     with open(OUT / "datasets.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["datasetKey", "count", "title", "publisher", "doi", "license"])
+        w.writerow(["datasetKey", "count", "title", "publisher_key", "doi", "license"])
         for k, n in sorted(c.items(), key=lambda kv: (-kv[1], kv[0])):
             p = ROOT / "_datasets" / f"{k}.json"
             d = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
