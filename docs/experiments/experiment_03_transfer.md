@@ -927,3 +927,48 @@ size, and I don't use it to set any bar.
 **Scope.** 2D, ideal source, 800 MHz, one depth. No detectors and no B-scans: this is about the echo
 the detectors box, not the detectors. If S1 holds, the paper's limitation "cylinders only" becomes
 "cylinders and the shapes in A11". Result in note 15 and `results/tables/a11_lens_shape.csv`.
+
+### A12, 2026-12-07: gprMax against the exact solution for a cylinder. Registered before any run
+
+**Why.** Every lens number in the paper comes from one solver. A reviewer can ask whether a dense
+cylinder's strong base echo is real physics or a gprMax artifact (grid dispersion, the staircased
+circle, the source model). A circular cylinder under a line source has an exact answer, a Bessel and
+Hankel series, so this checks gprMax against the physics itself, not against a second code with
+its own errors. I had planned a second FDTD code (Meep), but it doesn't run on this machine without
+Linux, and the exact solution is the stronger check anyway.
+
+**Setup** (`src/data/exact_cylinder_check.py`).
+
+- Full space: host everywhere, no ground surface, because the series is for a cylinder in an
+  unbounded medium. Otherwise the A1 cell: R = 0.05 m, line source and receiver 0.04 m apart and
+  0.08 m above the top of the cylinder, centred over it, Ricker 800 MHz, host sigma 0.005 S/m,
+  lossless target. Hosts dry sand and limestone; targets void, rm020, rm030; scattered trace =
+  target run minus null run. 12 ns.
+- gprMax: 2D, 1 mm grid, #cylinder, hertzian_dipole z, domain 0.60 m x 0.60 m. The same models at
+  2 mm, the A1 grid, are reported but not tested.
+- Exact: TMz, e^{jwt}. The scattered Ez at the receiver for each frequency is
+  -(w mu0 / 4) I(w) sum_n c_n H_n(k1 rho_s) H_n(k1 rho_r) e^{jn(phi_r - phi_s)}, with c_n from
+  continuity of Ez and H_phi at rho = R, complex host k from sigma. I(w) is the FFT of gprMax's own
+  Ricker samples at gprMax's dt, so both traces share time axis and source pulse. Back to time by
+  inverse FFT.
+- Readout: the A7 part 1 rules, each solver with its own void as the time reference.
+
+**Code checks, before the comparison is read.** (1) Doubling the number of series terms changes the
+trace by less than 1e-6 of its peak. (2) A target with the host's permittivity gives a zero
+scattered trace. (3) Swapping source and receiver gives the same trace (reciprocity).
+
+**Predictions.**
+
+- V1, the waveforms agree: zero-lag normalised correlation between the gprMax and exact scattered
+  traces >= 0.95 in all 6 cases (2 hosts x void, rm020, rm030).
+- V2, the lens is real: exact base over top > 1 for rm020 and rm030 in both hosts (4 of 4).
+- V3, gprMax gets its size right: gprMax base over top within 10% of the exact value in all 4 dense
+  cases.
+
+V1 and V3 together say gprMax's lens numbers are physics at this grid. V2 on its own says the
+mechanism doesn't depend on any solver. If V2 fails, the paper's mechanism is wrong in full space and
+I say so. If V1 or V3 fails at 1 mm, the 2 mm numbers say whether A1's grid makes it worse.
+
+**Scope.** Full space, not a half space: the ground surface and the antenna's coupling to it are
+not in the series. A7 already covers real antennas. Result in note 15 and
+`results/tables/a12_exact_cylinder.csv`.
