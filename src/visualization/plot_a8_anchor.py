@@ -157,7 +157,7 @@ def main() -> None:
     ax.set_title("All five crop pairs, scores only", loc="left", color=INK, fontsize=10)
     wins = sum(med[(c, "bone")]["score"] > med[(c, "host")]["score"] for c in ids)
     fig.suptitle(
-        "F5  On published fossil radargrams the void-trained detector doesn't find bone",
+        "On published fossil radargrams the void-trained detector doesn't find bone",
         x=0.05,
         ha="left",
         color=INK,

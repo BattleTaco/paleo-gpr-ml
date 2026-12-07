@@ -204,7 +204,7 @@ def main() -> None:
     forest(
         arms,
         "H1a",
-        "F2  The transfer gap: dense-trained minus void-trained AP on r = -0.2",
+        "The transfer gap: dense-trained minus void-trained AP on r = -0.2",
         "AP difference (positive: the void-trained detector loses dense targets)",
         a.out_dir / "f2_h1a_by_arm.png",
         0.0,
@@ -213,7 +213,7 @@ def main() -> None:
     forest(
         arms,
         "H1b_D",
-        ("F3  The sign control: void-trained AP on +|r| minus -|r|, |r| = 0.1, 0.2, 0.3"),
+        ("The sign control: void-trained AP on +|r| minus -|r|, |r| = 0.1, 0.2, 0.3"),
         "mirror-pair AP difference (same |r|, opposite sign)",
         a.out_dir / "f3_mirror_d_by_arm.png",
         0.0,
@@ -222,7 +222,7 @@ def main() -> None:
     forest(
         arms,
         "H1c_recovery",
-        "F4  How much of the gap flip augmentation recovers",
+        "How much of the gap flip augmentation recovers",
         "recovery ratio (1 closes the gap, 0 does nothing, below 0 makes it worse)",
         a.out_dir / "f4_h1c_recovery.png",
         0.0,

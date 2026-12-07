@@ -134,7 +134,7 @@ def main() -> None:
         fontweight="bold",
     )
     fig.suptitle(
-        "F1  The controlled gprMax set and the polarity flip",
+        "The controlled gprMax set and the polarity flip",
         x=0.04,
         ha="left",
         color=INK,

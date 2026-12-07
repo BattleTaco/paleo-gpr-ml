@@ -399,7 +399,7 @@ def museum_summary_rows() -> list[dict]:
 def fig_museum_summary() -> None:
     """Experiments 10 to 12 on one axis: share of the museum signal each control keeps."""
     rows = museum_summary_rows()
-    fig, ax = plt.subplots(figsize=(9.6, 4.8))
+    fig, ax = plt.subplots(figsize=(9.6, 4.8), dpi=200)
     style(ax)
     ax.axvspan(0.5, 0.8, color="#f5f5f5", zorder=0)
     for x in (0.5, 0.8, 1.0):
@@ -432,7 +432,7 @@ def fig_museum_summary() -> None:
                  "hollow markers: inconclusive or not decided", fontsize=10, color=INK,
                  x=0.01, ha="left")
     fig.tight_layout()
-    fig.savefig(OUT / "museum_photo_summary.png", dpi=200)
+    fig.savefig(OUT / "museum_photo_summary.png")
     plt.close(fig)
 
 
