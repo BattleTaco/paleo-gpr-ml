@@ -10,7 +10,7 @@ Please consider the enclosed manuscript, "Frozen vision models name the museum: 
 in fossil specimen photographs", for publication as a Research Article.
 
 Museum photographs published through GBIF are the largest open source of fossil images, and they
-are starting to be used as training data for recognition models. Each photograph is taken by one
+are the obvious training data for fossil recognition models. Each photograph is taken by one
 museum, with its own setup, preparation habits and holdings. The manuscript asks whether frozen
 vision models learn the fossil or the museum, and then takes the photograph apart to find where
 the museum signal sits.
