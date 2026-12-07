@@ -11,7 +11,7 @@ Article type: Research Article
    recognition. Each photograph is also taken by one museum, with its own setup, preparation habits
    and holdings. I asked whether frozen vision models learn the fossil or the museum.
 2. I embedded CC0 fossil photographs from six museums with frozen DINOv2-large and SigLIP 2 and
-   read them with linear probes over specimen-grouped folds. Across thirteen pre-registered
+   read them with linear probes over specimen-grouped folds. Across fourteen pre-registered
    experiments I controlled for collection content at genus and species level and took the
    photograph apart: border, background, the fossil cut out on white, its outline, and a single
    shape number.
@@ -20,8 +20,9 @@ Article type: Research Article
    museums where it can be tested, inside a single species, so it is not which taxa a museum
    holds. The background alone keeps all of the museum signal, the fossil cut out on white keeps
    83 to 86% of it, and inside the cutout most of it is gross shape, which smoothing the outline
-   barely touches and a convex hull keeps at 84 to 86%. Four experiments failed their own quality
-   gates and are reported as failed.
+   barely touches and a convex hull keeps at 84 to 86%. A third model family, a ConvNeXt trained
+   with class labels, gives the same verdict on all eight registered results. Four experiments
+   failed their own quality gates and are reported as failed.
 4. Why fossils from different museums differ in shape is left open: preparation, completeness and
    which pieces get photographed are all candidates. Anyone training on museum photographs should
    hold out whole museums when testing, and should not assume that cutting out the background
@@ -63,7 +64,8 @@ registered before it ran, with its decision bars, and every later change is date
 The contributions are:
 
 1. A measurement of museum identity in frozen DINOv2 and SigLIP 2 embeddings of fossil
-   photographs, and of what it costs a class probe on an unseen museum.
+   photographs, and of what it costs a class probe on an unseen museum, with every registered
+   verdict checked on a third, label-trained model family.
 2. Controls for collection content at genus and species level, showing the museum signal is not
    the taxa a museum holds.
 3. A decomposition of the photograph: border, background, cutout, outline, and a single shape
@@ -108,6 +110,11 @@ eligibility rule (20 specimen groups per cell, two museums per genus); brachiopo
 - **Embeddings.** Frozen `facebook/dinov2-large` (pooled, 1024-d) and
   `google/siglip2-so400m-patch14-384` (image features, 1152-d) (Oquab et al., 2024; Tschannen et
   al., 2025). Embeddings were hashed before any probe ran. No fine-tuning anywhere.
+- **Third family (experiment 13).** Frozen ConvNeXt-Large trained with ImageNet-22k labels and
+  fine-tuned on ImageNet-1k (Liu et al., 2022), `timm/convnext_large.fb_in22k_ft_in1k`, pooled
+  1536-d features, through timm (Wightman, 2019) with its own evaluation transform. The same
+  images, views, folds, seeds and bars as the original experiments, with their analysis code
+  unchanged.
 - **Probe.** Logistic regression, C = 1, balanced classes, StratifiedGroupKFold over specimen
   groups, five folds, five fold seeds.
 - **Transfer.** A_in is class balanced accuracy with museums mixed; A_out is the same with the test
@@ -139,8 +146,8 @@ dated in each one's log. The project notes cited as Note N are in the same archi
 
 ### 2.5 | Software
 
-Probes and bootstraps used scikit-learn; embeddings used PyTorch and the Hugging Face model
-releases named above. The full environment is frozen in the review archive.
+Probes and bootstraps used scikit-learn; embeddings used PyTorch, timm and the Hugging Face
+model releases named above. The full environment is frozen in the review archive.
 
 ### 2.6 | Use of AI tools
 
@@ -241,9 +248,30 @@ from one state the numbers say the same (12), but that test had seven cells agai
 guard of eight, so it's not decided. GBIF records for the two museums share only state and county;
 county left two cells.
 
-### 3.3 | What failed
+### 3.3 | A third model family (experiment 13)
 
-**Table 3.** Experiments that failed their own registered gates.
+Every verdict above was decided on a self-supervised model and a model trained against text. To
+check that none of them is one kind of model's quirk, I registered a third family, a convolutional
+network trained with class labels, and fixed in advance that a single verdict going the opposite
+way on it would count against the paper's claims. None did. ConvNeXt gives the same verdict as
+DINOv2 and SigLIP 2 on all eight registered results (04 P1 and P2, 07 M1 and M3, 10 M1 and M2, 10b
+O2, 11 S1), and on the three reported ones (07 M2, 10b O1 and O3) (Note 31).
+
+**Table 3.** Experiment 13 next to the two original backbones, 95% CI.
+
+| Measure | ConvNeXt | DINOv2 | SigLIP 2 |
+|---|---|---|---|
+| 04, gap G | 0.36 [0.33, 0.37] | 0.29 [0.26, 0.30] | 0.32 [0.29, 0.33] |
+| 10, cutout / full photo | 0.88 [0.83, 0.93] | 0.86 [0.79, 0.93] | 0.83 [0.78, 0.88] |
+| 10, background / full photo | 0.94 [0.86, 1.00] | 1.09 [1.02, 1.16] | 1.00 [0.98, 1.02] |
+
+A label-trained network is, if anything, a little more exposed: it loses more on an unseen museum
+and keeps a little more of the museum in a cutout. ImageNet labels never name a museum, so it had
+no reason to learn one on purpose.
+
+### 3.4 | What failed
+
+**Table 4.** Experiments that failed their own registered gates.
 
 | Experiment | What it asked | Why it isn't a result |
 |---|---|---|
@@ -282,8 +310,9 @@ same way is open.
 - **Locality.** GBIF records share only state and county across the two museums. Locality finer
   than a state isn't ruled out, and formation is too sparsely recorded to test (experiment 12).
 - **Frozen embeddings and linear probes.** Fine-tuned models may lean on the museum more or less.
-- **Two backbones.** One self-supervised, one language-supervised. A third family would make "not
-  one model's quirk" firmer.
+- **Three backbone families, all frozen.** Self-supervised, language-supervised and
+  label-supervised models agree on every verdict; other architectures and fine-tuned models are
+  untested.
 - **AI annotators.** The photo-type audit and specimen-group thresholds were judged by AI
   annotators with registered gates, not by a human expert.
 - **Cause not identified.** Why shapes differ between museums is not tested.
@@ -323,6 +352,10 @@ Hedrick, B. P., et al. (2020). Digitization and the future of natural history co
 Koh, P. W., et al. (2021). WILDS: A benchmark of in-the-wild distribution shifts. In *Proceedings
 of the 38th International Conference on Machine Learning*, PMLR 139 (pp. 5637-5664).
 
+Liu, Z., Mao, H., Wu, C.-Y., Feichtenhofer, C., Darrell, T., & Xie, S. (2022). A ConvNet for the
+2020s. In *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition
+(CVPR)* (pp. 11976-11986). https://doi.org/10.1109/CVPR52688.2022.01167
+
 Liu, Z., & He, K. (2025). A decade's battle on dataset bias: Are we there yet? In *International
 Conference on Learning Representations (ICLR 2025)*. https://arxiv.org/abs/2403.08632
 
@@ -339,6 +372,9 @@ https://doi.org/10.1109/CVPR.2011.5995347
 Tschannen, M., et al. (2025). SigLIP 2: Multilingual vision-language encoders with improved
 semantic understanding, localization, and dense features. *arXiv*.
 https://arxiv.org/abs/2502.14786
+
+Wightman, R. (2019). *PyTorch Image Models* [Computer software]. GitHub.
+https://doi.org/10.5281/zenodo.4414861
 
 Zech, J. R., et al. (2018). Variable generalization performance of a deep learning model to detect
 pneumonia in chest radiographs: A cross-sectional study. *PLOS Medicine*, 15(11), e1002683.

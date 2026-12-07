@@ -43,7 +43,7 @@ paths, the repository link and archive DOIs are replaced by placeholders such as
 [withheld]. Git history is not included. Everything else is the code, pre-registrations
 (docs/experiments), notes (docs/notes) and result files as committed.
 
-Paper B's analyses are under src/vision, docs/experiments/experiment_04 to experiment_12 and
+Paper B's analyses are under src/vision, docs/experiments/experiment_04 to experiment_13 and
 results/experiment_*. The README in this folder explains the layout and how to run things.
 """
 
