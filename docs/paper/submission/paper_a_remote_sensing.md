@@ -43,7 +43,10 @@ by 0.02 [-0.02, 0.06] at column hit. The loss comes from echo geometry instead: 
 focuses energy onto its base, and the detector boxes the base echo. That holds without sign
 information in the input and with a second detector family. Under 3D models of two commercial
 antennas the lens survives and no detector boxes the top echo alone, though with one antenna the
-failure shows as a box that is too tall rather than too deep. On five crops from published fossil
+failure shows as a box that is too tall rather than too deep. The base echo also leads for
+flattened and irregular dense shapes and matches the exact series solution for a cylinder, but a
+scanned fossil vertebra, thin under the antenna, returns a late echo only about as strong as its
+top. On five crops from published fossil
 radargrams the detector scored bone no higher than bare host, and none of those bones is denser
 than its host, so the dense-bone prediction is untested on field data. I release the generator,
 the sweep, the prediction files behind every table and the full amendment log.
@@ -98,7 +101,8 @@ The contributions are:
 2. A test, registered before the runs, showing that the sign is not what costs a void-trained
    detector its dense targets. Echo geometry is.
 3. The mechanism, a lens-focused base echo, shown with a physics baseline, a sign-free input, two
-   detector families and two antenna models.
+   detector families, two antenna models, other target shapes and the exact solution for a
+   cylinder, and its limit on a scanned fossil bone.
 4. A real-data check that came back negative, and a statement of what data would settle it.
 5. A worked example of a leak in cross-validation that changed two verdicts (amendment A9), kept
    in the paper rather than hidden.
@@ -120,7 +124,8 @@ For r < 0 the cylinder is optically denser than its surroundings, and it acts as
 wavefield simulation (Video S1) shows it: at about 3.8 ns a dense cylinder (eps 29 in limestone,
 depth 0.13 m, radius 0.05 m) pulls the pulse into a focus on its base, while a void spreads it. At
 7 ns the dense target is still returning a base echo larger than its top echo (Note 15). In 2D the
-base echo is 1.7 to 2.2 times the top echo for dense targets. The top echo still flips sign as
+base echo is 1.7 to 2.2 times the top echo for dense targets, and the exact series solution for a
+dielectric cylinder gives the same ratios (A12, Section 3.2). The top echo still flips sign as
 predicted. So two things change at r = 0: the sign of the top echo, and which echo is strongest. A
 detector could fail on dense bone for either reason, and the design has to tell them apart
 (Figure 1).
@@ -141,6 +146,9 @@ configuration file and the pairing across r is exact. A geometry group is host, 
 
 400 MHz is reported and never gated. At that frequency the 8 to 10 cm targets are below the tuning
 thickness and the polarity readout breaks down (deviation D1). The paper's claims are at 800 MHz.
+A registered thickness sweep later mapped where that readout fails (Appendix F): over target
+thickness from 0.05 to 2 wavelengths inside the target, the frozen rule never called the sign
+wrong, and it abstained on 64 of 192 points, mostly the thinnest.
 
 ### 2.4. The Fidelity Gate
 
@@ -330,6 +338,28 @@ registered box-slide prediction held for one antenna of the two (2 of 4 cells): 
 antenna most detectors drew one tall box from above the top to past the base. No detector, with
 either antenna, boxed the top echo alone (Appendix D, Figures A3 and A4).
 
+**Other shapes (A11).** A circle is the shape most likely to focus. In the 2D setup, with every
+target 10 cm thick through its top, the base echo beats the top in all four dense cases for flat
+ellipses at 2:1 (1.22 to 1.41) and 4:1 (1.04 to 1.63), an upright 1:2 ellipse, and three irregular
+blobs drawn from fixed seeds (1.20 to 2.39). A flat slab, the registered control, gives 0.72 to 0.73,
+so the readout does report no lens when there is none (Video S2).
+
+**The exact solution (A12).** A dielectric cylinder under a line source has an exact Bessel and
+Hankel series solution. In a full space, gprMax's scattered traces match it with a correlation of
+at least 0.9998, and gprMax's base over top is within 0.3% of the exact value in every dense case
+(exact 1.36 to 1.77); at the 2 mm grid of the main sweep it is within 0.4% (Appendix E, Figure A5).
+The lens is physics, not a solver artifact.
+
+**A real fossil bone (A13).** I buried the Smithsonian's CC0 scan of a mosasaur vertebra (USNM
+V18254) [17], voxelised at 1 mm, 13 cm deep under the GSSI-like antenna and the 3D dipole, in both hosts
+and two orientations. The registered prediction failed: the base echo beat the top in 2 of 8
+antenna cases (0.24 to 1.33), against a bar of 7. Under the antenna this bone is only 3.5 cm thick,
+and its strong late echo comes from the thicker body around that line, 0.3 to 1 period later than
+the base time the rule predicts, so the registered window often missed it. Read post hoc, the
+largest late echo is 0.76 to 1.35 times the top. The top echo still flips sign in all 16 cases. So
+for this bone the late echo is about as strong as the top, not clearly stronger (Appendix E,
+Figure A6, Video S3).
+
 **Recall at 0.1 false positives per image (secondary metric).** This was registered and then not
 computed until the final integrity check caught it. It agrees with AP (Table 2): at column hit H1a
 is 0.31 [0.07, 0.40] for YOLOv8n and 0.29 [0.14, 0.41] for RT-DETR-l, mirror D has an interval over
@@ -452,7 +482,9 @@ dense target it starts about half a box height too deep.
 The sign, which I set out to test as the cause, is not what costs the detector. Taking the sign
 away (A5) changes nothing, and the mirror pairs differ by 0.02. The cost comes from where the echo
 energy sits. A dense cylinder makes its base echo the strongest, and a detector trained on voids
-boxes the strongest echo.
+boxes the strongest echo. That holds for rounded targets of other shapes (A11), but the one
+scanned fossil bone I tested gave a late echo only about as strong as its top (A13), so how often
+real dense bone produces a dominant base echo is open.
 
 Two practical points follow. Labels for dense targets should cover the base echo (A6), which
 shrinks the detection gap to 0.04, although the box still sits too deep. And the evaluation should
@@ -466,15 +498,18 @@ than its host, and some real clutter in training. None of the published cases ha
 
 - **Synthetic data.** Every controlled result is from gprMax. The real anchor is five crops from
   published figures, JPEG-compressed and annotated, and it came back negative.
-- **Scope of the sweep.** Two hosts (dry sand and limestone), cylinders only, 800 MHz. Wet sand and
-  clay were moved to a later extension in A1. 400 MHz is below the tuning thickness for these
-  targets (D1); a thickness sweep is registered and not run.
+- **Scope of the sweep.** Two hosts (dry sand and limestone), cylinders, 800 MHz. Wet sand and
+  clay were moved to a later extension in A1. A11 adds ellipses, irregular blobs and a slab in 2D,
+  and A13 one scanned vertebra in 3D, where the registered lens prediction failed. 400 MHz is below
+  the tuning thickness for these targets (D1); the thickness sweep (Appendix F) finds the polarity
+  rule abstains there rather than calling the sign wrong.
 - **The detection-level gap depends on labels.** With base-echo labels (A6) the column-hit H1a is
   0.04, under the bar. The mislocalization holds under both labelings; the size of the detection
   gap does not.
 - **Few independent units.** 16 geometry groups. A post hoc check (Section 3.7) changes no reading,
   but the column-hit gap clears the 0.10 bar only with all 16 groups in.
-- **2D.** The main sweep is 2D. A7 checks the lens in 3D with two antenna models, on one geometry.
+- **2D.** The main sweep is 2D. A7 checks the lens in 3D with two antenna models on one cylinder,
+  and A13 on one scanned bone with its interior filled uniformly.
 - **Exploratory pieces.** The occlusion test uses one seed per fold and was not registered.
 - **Registration.** Every experiment was registered in a public git repository before it ran, and
   every later change is dated in the amendment log. This is not a third-party registry, and the
@@ -486,8 +521,11 @@ than its host, and some real clutter in training. None of the published cases ha
 In a controlled gprMax sweep, a detector trained on voids loses its dense targets to box placement,
 not to reflection sign. Mirror pairs of equal strength and opposite sign differ by 0.02 AP at
 column hit, a sign-free input gives the same verdicts, and a second detector family agrees. The
-loss follows a lens-focused base echo that survives in 3D antenna models. Whether the same happens
-over real bone denser than its host is untested, because no published radargram has such a case.
+loss follows a lens-focused base echo that survives in 3D antenna models, holds for flattened and
+irregular rounded shapes, and matches the exact solution for a cylinder. In the one scanned fossil
+bone I simulated, the late echo was about as strong as the top rather than clearly stronger. Whether
+the same happens over real bone denser than its host is untested in the field, because no
+published radargram has such a case.
 
 ---
 
@@ -497,6 +535,10 @@ The following supporting information is archived with the code [14]:
 
 - **Video S1:** Wavefield of a pulse meeting a dense cylinder and an air void, showing the lens
   (`results/figures/showcase/wavefield_lens.gif`).
+- **Video S2:** The same dense target as a circle, a flat 4:1 ellipse, an irregular blob and a flat
+  slab, side by side (A11; `results/figures/showcase/wavefield_shapes.gif`).
+- **Video S3:** A pulse meeting the scanned fossil vertebra, void-filled and dense, in 3D (A13;
+  `results/figures/showcase/wavefield_vertebra.gif`).
 - **Notes:** The project notes cited as Note N (`docs/notes/`).
 
 ## Author Contributions
@@ -528,7 +570,9 @@ weights also carry the Ultralytics AGPL-3.0 terms). The code is openly available
 https://github.com/BattleTaco/paleo-gpr-ml under the MIT licence, archived as release v1.0-paper-a
 at https://doi.org/10.5281/zenodo.24914376 [14]. The synthetic set can also be regenerated from the
 configuration files. The crop from Schettino et al. [1] is CC BY 4.0 and shown with attribution;
-the crops from Garilli et al. [2] are reported as scores only.
+the crops from Garilli et al. [2] are reported as scores only. The code and results for the
+thickness sweep and amendments A11 to A13 are in the same repository. The vertebra mesh used in A13
+is the Smithsonian 3D Digitization program's scan of USNM V18254, released under CC0 [17].
 
 ## Acknowledgments
 
@@ -591,8 +635,8 @@ repository; "Written before" says which data existed at that point. Every entry 
 result is computed was committed before the data it governs existed, except two: the recall entry,
 which adds a registered metric that had been left out, and P1, which is post hoc by label.
 
-**Table A2.** Changes to the experiment 03 protocol: the ten amendments A1 to A10, deviations D1 to
-D5, the late recall metric and the post hoc check P1, with the registering commit, what data
+**Table A2.** Changes to the experiment 03 protocol: the amendments A1 to A13, deviations D1 to
+D5, the thickness sweep, the late recall metric and the post hoc check P1, with the registering commit, what data
 existed when each was written, and its effect on the reported verdicts.
 
 | ID | Registered (commit, date) | Written before | What changed | Effect on reported verdicts |
@@ -611,13 +655,17 @@ existed when each was written, and its effect on the reported verdicts.
 | A10 | 8a2d639, 2026-12-05 | any RT-DETR run | Second detector family, RT-DETR-l | Same verdicts as YOLOv8n |
 | D5 | 8a2d639, 2026-12-05 | any DA run | Adversarial domain-adaptation baseline (C3c) dropped | None; reason in the entry |
 | Recall | 6f27234, 2026-12-06 | (computed late) | The registered secondary metric, recall at 0.1 FP per image, had not been computed; added as T1b | None; T1b carries no verdicts |
+| Sweep | 3691399, 2026-12-04 | any sweep model | Thickness sweep of the frozen polarity rule over h / lambda_in 0.05 to 2, separate registration | D1 explained: no wrong call outside the predicted band; 64 of 192 abstain |
+| A11 | 21b2755, 2026-12-07 | any shape model | Lens check on ellipses, blobs and a slab control (2D) | Lens holds for every rounded shape; slab shows none |
+| A12 | 748e591, 2026-12-07 | any full-space run | gprMax against the exact series solution for a cylinder | Agreement within 0.3%; lens in the exact solution |
+| A13 | 2dea56d, 2026-12-07 | any bone model | A scanned fossil vertebra in 3D; top depth corrected in 961161a before any run | Lens prediction fails, 2 of 8 |
 | P1 | 5461c1b, 2026-12-06 | the P1 run | Post hoc small-cluster check (leave one group out, sign-flip test, BCa) | None by design; flags that the column-hit H1a clears 0.10 only with all 16 groups |
 
 ## Appendix C. Void-Trained AP Against Signed r
 
 Figures A1 and A2 show the curve behind Section 3.1: the void-trained detector's AP at every
 target strength and sign, at IoU 0.5 and at column hit. The 400 MHz panels are the tuning regime,
-reported but not gated (deviation D1).
+reported but not gated (deviation D1); Appendix F maps where the polarity readout fails.
 
 ![Figure A1](../../../results/figures/transfer_vs_r_iou05_a9.png)
 
@@ -654,6 +702,40 @@ bar beside an image is one detector's highest-confidence box containing the apex
 as its time span; dashed lines are the predicted top and base echo times. With the MALA-like
 antenna most detectors draw one tall box from above the top echo to past the base. No detector
 boxes the top echo alone.
+
+## Appendix E. The Lens Against the Exact Solution and on a Real Bone
+
+Section 3.2 summarises amendments A11 to A13. Figure A5 compares gprMax with the exact series
+solution, and Figure A6 shows the scanned vertebra as the simulation sees it.
+
+![Figure A5](../../../results/figures/paper/s_a12_exact_cylinder.png)
+
+**Figure A5.** Scattered field at the receiver for a cylinder of radius 0.05 m in a full space,
+gprMax at 1 mm (black) over the exact Bessel and Hankel series (grey), for a void and the two
+dense targets in both hosts. Both use gprMax's own Ricker samples. The curves overlap in every
+panel; for the dense targets the later, larger pulse is the base echo.
+
+![Figure A6](../../../results/figures/showcase/a13_bone_scene.png)
+
+**Figure A6.** The mosasaur vertebra USNM V18254 (Smithsonian 3D, CC0) as 1 mm cells, buried 13 cm
+deep under the antenna footprint in the gprMax model of amendment A13.
+
+## Appendix F. Where the Polarity Readout Fails: Thickness Sweep
+
+Deviation D1 put 400 MHz out of every claim because the polarity readout failed there. A separate
+registration fixed the rule, the criterion and a predicted failure band before any model ran: no
+wrong sign call outside h / lambda_in = 1/8 to 1/2, where top and base echoes overlap. Two hosts,
+r = ±0.1 and ±0.2, 400 and 800 MHz and 12 thicknesses from 0.05 to 2 gave 192 points. The rule made
+no wrong call anywhere: 128 points decided, all correct, and 64 abstained, from the thinnest targets
+up to 0.52 (Figure A7). The one known wrong call, the point that failed in D1, lies inside the
+predicted band. A grid check at half or double the cell size changed no call.
+
+![Figure A7](../../../results/figures/thickness_sweep_fractions.png)
+
+**Figure A7.** Fraction of the 16 points at each thickness (both hosts, both frequencies, four r)
+where the frozen polarity rule decides, is correct, and is wrong, against target thickness over the
+wavelength inside the target. The shaded band is the registered prediction for where the rule could
+fail.
 
 ## References
 
@@ -699,3 +781,7 @@ boxes the top echo alone.
 16. Ramirez, M. Synthetic GPR sweep, prediction files and detector weights for "The detector
     finds the bone and boxes the wrong echo", version v1.0-paper-a. Zenodo, 2026.
     https://doi.org/10.5281/zenodo.24913603.
+17. Smithsonian Institution. *Plioplatecarpus primaevus* Russell, 1967: B: Vertebra (USNM V18254),
+    3D model, CC0. Smithsonian 3D Digitization. Available online:
+    https://3d.si.edu/object/3d/plioplatecarpus-primaevus-russell-1967-b-vertebra:c336a44b-01f3-4e23-bef9-1033fc1bbb4f
+    (accessed on 7 December 2026).
