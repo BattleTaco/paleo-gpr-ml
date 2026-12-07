@@ -19,8 +19,8 @@ from PIL import Image
 from scipy import ndimage
 
 from src.vision.annotate_consensus import read_csv, write_csv
-from src.vision.cutout_probe import cell_p1n, pct, pool_rows, ratio_boot
 from src.vision.cutout_probe import cdir as cutout_dir
+from src.vision.cutout_probe import cell_p1n, pct, pool_rows, ratio_boot
 from src.vision.genus_probe import museum_cells
 from src.vision.shortcut_probe import BOOT_SEED, N_BOOT
 
