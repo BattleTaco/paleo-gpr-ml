@@ -537,7 +537,7 @@ def plot_theta(rows: list[dict], out_png: Path) -> None:
     plt.close(fig)
 
 
-def plot_fractions(frac_rows: list[dict], out_png: Path) -> None:
+def plot_fractions(frac_rows: list[dict], out_png: Path, dpi: int = 150) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
@@ -557,7 +557,7 @@ def plot_fractions(frac_rows: list[dict], out_png: Path) -> None:
     ax.grid(alpha=0.3)
     ax.legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(out_png, dpi=150)
+    fig.savefig(out_png, dpi=dpi)
     plt.close(fig)
 
 

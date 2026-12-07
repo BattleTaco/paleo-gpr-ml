@@ -19,7 +19,7 @@ from src.data import real_bone_check as rb
 INK, INK2 = "#191919", "#666666"
 
 
-def render(out: Path, orientation: str = "along") -> None:
+def render(out: Path, orientation: str = "along", dpi: int = 110) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
@@ -95,7 +95,7 @@ def render(out: Path, orientation: str = "along") -> None:
         fontsize=10,
     )
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=110, facecolor="white")
+    fig.savefig(out, dpi=dpi, facecolor="white")
     plt.close(fig)
 
 
