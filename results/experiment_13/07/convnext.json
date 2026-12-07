@@ -1,0 +1,128 @@
+{
+  "n_photos": 3757,
+  "n_groups": 3728,
+  "n_genera": 47,
+  "museums_held_out": [
+    "FMNH",
+    "MNHNL",
+    "NHMUK",
+    "USNM",
+    "YPM"
+  ],
+  "M1": {
+    "P1_genus": 0.4730783603421166,
+    "ci": [
+      0.4674202493578367,
+      0.47840759167451913
+    ],
+    "n_genera": 47,
+    "verdict": "supported"
+  },
+  "M2": {
+    "P1_class": 0.5716916050885328,
+    "P1_class_ci": [
+      0.5621171938546117,
+      0.5806500603148462
+    ],
+    "n_classes": 10,
+    "diff": 0.0986132447464162,
+    "ci": [
+      0.09051915614113,
+      0.10648472359226482
+    ],
+    "verdict": "inconclusive"
+  },
+  "M3": {
+    "A_in": 0.5736652231126774,
+    "A_in_ci": [
+      0.5602192479178794,
+      0.5874819711848578
+    ],
+    "A_out": 0.14847280585728012,
+    "A_out_ci": [
+      0.13857118746845457,
+      0.1581963023380822
+    ],
+    "G_genus": 0.4251924172553973,
+    "ci": [
+      0.41038054452724315,
+      0.4399610602859826
+    ],
+    "verdict": "supported",
+    "A_out_per_museum": {
+      "FMNH": 0.08893283604822066,
+      "MNHNL": 0.41250000000000003,
+      "NHMUK": 0.25847965440356746,
+      "USNM": 0.14585346986662776,
+      "YPM": 0.14219753445101296
+    },
+    "chance_in": 0.02127659574468085,
+    "scored_photos_out": 3677,
+    "held_out_photos": 3677
+  },
+  "exploratory": {
+    "P1_genus_per_genus": {
+      "Anthozoa|Favosites": 0.49,
+      "Anthozoa|Heliolites": 0.4423076923076923,
+      "Bivalvia|Gryphaea": 0.4700000000000001,
+      "Bivalvia|Ostrea": 0.578846153846154,
+      "Cephalopoda|Acrocoelites": 0.5,
+      "Cephalopoda|Orthoceras": 0.4612010796221322,
+      "Gastropoda|Conus": 0.475,
+      "Gastropoda|Platyceras": 0.47,
+      "Gastropoda|Turritella": 0.43499999999999994,
+      "Insecta|Hexatoma": 0.48461538461538467,
+      "Insecta|Plecia": 0.45153846153846156,
+      "Magnoliopsida|Acer": 0.4596530920060331,
+      "Magnoliopsida|Ficus": 0.4157894736842106,
+      "Magnoliopsida|Magnolia": 0.42068965517241375,
+      "Magnoliopsida|Platanus": 0.43185897435897436,
+      "Magnoliopsida|Populus": 0.39934210526315783,
+      "Magnoliopsida|Quercus": 0.4864864864864865,
+      "Magnoliopsida|Salix": 0.4724999999999999,
+      "Magnoliopsida|Viburnum": 0.42000000000000015,
+      "Mammalia|Mammuthus": 0.43653846153846154,
+      "Polypodiopsida|Asplenium": 0.45500000000000007,
+      "Polypodiopsida|Cladophlebis": 0.4467948717948719,
+      "Polypodiopsida|Equisetum": 0.437907137907138,
+      "Rhynchonellata|Atrypa": 0.48122332859174966,
+      "Rhynchonellata|Camarotoechia": 0.4850000000000001,
+      "Rhynchonellata|Dalmanella": 0.46684210526315795,
+      "Rhynchonellata|Dinorthis": 0.48750000000000004,
+      "Rhynchonellata|Eospirifer": 0.5,
+      "Rhynchonellata|Glyptorthis": 0.48750000000000004,
+      "Rhynchonellata|Hebertella": 0.5,
+      "Rhynchonellata|Meristina": 0.48464285714285715,
+      "Rhynchonellata|Orthis": 0.4724999999999999,
+      "Rhynchonellata|Pentamerus": 0.4897435897435898,
+      "Rhynchonellata|Plaesiomys": 0.48750000000000004,
+      "Rhynchonellata|Platystrophia": 0.5,
+      "Rhynchonellata|Plectorthis": 0.5,
+      "Rhynchonellata|Rhynchonella": 0.6174074074074074,
+      "Rhynchonellata|Spirifer": 0.5857971014492753,
+      "Rhynchonellata|Subcuspidella": 0.48249999999999993,
+      "Rhynchonellata|Terebratula": 0.4271241830065359,
+      "Rhynchonellata|Whitfieldella": 0.5,
+      "Trilobita|Calymene": 0.45499999999999985,
+      "Trilobita|Ceraurus": 0.4724999999999999,
+      "Trilobita|Dalmanites": 0.4675,
+      "Trilobita|Flexicalymene": 0.4392948717948716,
+      "Trilobita|Isotelus": 0.4315384615384614,
+      "Trilobita|Triarthrus": 0.4724999999999999
+    },
+    "P1_class_per_class": {
+      "Anthozoa": 0.46867088607594953,
+      "Bivalvia": 0.5956410256410258,
+      "Cephalopoda": 0.7257607962213225,
+      "Gastropoda": 0.7635789473684211,
+      "Insecta": 0.6403846153846153,
+      "Magnoliopsida": 0.4399929278642152,
+      "Mammalia": 0.43653846153846154,
+      "Polypodiopsida": 0.4383621373077533,
+      "Rhynchonellata": 0.7298174859765603,
+      "Trilobita": 0.47816876750700277
+    },
+    "knn_G_genus": 0.4037695227073786,
+    "G_class_same_photos": 0.3680807028853149
+  }
+}
