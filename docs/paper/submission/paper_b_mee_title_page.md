@@ -4,10 +4,10 @@
 
 **Running headline.** Museum identity in fossil photo embeddings
 
-**Author.** Michael Ramirez, Independent researcher, [TODO: full postal address]. ORCID
+**Author.** Michael Ramirez, Independent researcher, 5100 Wayzata Blvd, Golden Valley, Minnesota 55416, USA. ORCID
 0009-0009-6923-1062.
 
-**Correspondence.** Michael Ramirez, [TODO: full postal address]; galvis14306@gmail.com.
+**Correspondence.** Michael Ramirez, 5100 Wayzata Blvd, Golden Valley, Minnesota 55416, USA; galvis14306@gmail.com.
 
 **Article type.** Research Article.
 
