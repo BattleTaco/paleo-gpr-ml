@@ -1,0 +1,92 @@
+# Submission manuscripts
+
+Decided 2026-12-07: paper A goes to *Remote Sensing* (MDPI), paper B to *Methods in Ecology and
+Evolution* (MEE, British Ecological Society). These files are the working drafts in
+`docs/paper/` rearranged into each journal's required structure. The numbers and claims are the
+drafts' own; if a draft changes, change the submission file too.
+
+| File | For | What it is |
+|---|---|---|
+| `paper_a_remote_sensing.md` | Remote Sensing | Full manuscript: highlights, abstract, keywords, IMRaD, back matter, numbered references |
+| `paper_a_cover_letter.md` | Remote Sensing | Cover letter with the two statements MDPI requires word for word |
+| `paper_b_mee_main_anonymised.md` | MEE | Main document, anonymised for double-anonymous review |
+| `paper_b_mee_title_page.md` | MEE | Separate title page file: author, address, running headline, statements |
+
+Build Word-ready HTML (no pandoc needed, the output goes to `html/`, which git ignores):
+
+    python scripts/build_submission_html.py
+
+Open each HTML file in Word, then: File > Save As > .docx; Edit Links to Files > tick "Save
+picture in document"; Layout > Line Numbers > Continuous (MEE requires it); Insert > Page Number.
+The HTML is already double spaced.
+
+## What changed from the drafts
+
+**Both.** Figures are renumbered in order of first mention, figure and table captions are written
+out in full, file paths are out of the running text, and project notes are cited as "Note N" with
+the archive that holds them named once in the methods.
+
+**Paper A (Remote Sensing).**
+
+- Figure numbers: F1 is Figure 1, F6 (the fidelity check) is now Figure 2 because the methods cite
+  it first, F2 to F5 are Figures 3 to 6. T1 is Table 1, T1b is Table 2. The small-cluster table is
+  Table S1, the amendment log (S3) is Table S2, the two AP-against-r plots are Figures S1 and S2,
+  and the wavefield animation is Video S1.
+- Related work is folded into the introduction, as MDPI's section list has no related-work
+  section. The physics, data, gate, detectors and protocol are Materials and Methods; the
+  physics baseline and small-cluster check stay in Results. Limitations sit under the Discussion,
+  and a short Conclusions section restates the findings and adds nothing new.
+- Abstract defines AP, IoU and FDTD, as MDPI asks. Pre-registration link given, as MDPI requires.
+  GenAI use is stated in Methods (Section 2.10) and in Acknowledgments in MDPI's wording.
+- References are numbered in order of first citation in MDPI style. Free-format submission allows
+  "et al." lists for now; at revision MDPI will ask for full author lists.
+
+**Paper B (MEE).**
+
+- Anonymised: no name, ORCID, email, GitHub, Zenodo or GBIF derived-dataset DOI in the main
+  document (checked by search). They are on the title page.
+- Abstract numbered 1 to 4 (274 words, cap 350), "Code and data for peer review" statement under
+  it, key-words in alphabetical order (8, the cap).
+- Author-date citations with "&", references alphabetical with https DOIs, GBIF source datasets in
+  a Data sources section as MEE asks for multi-source data.
+- British spelling (catalogue, digitised), numbers one to nine spelled out, "Fig. 1" in text,
+  figures renumbered (the same-genus panel was "Figure 3" with no Figure 2; it is now Fig. 2).
+- LLM use stated in Methods (Section 2.6) with the models named, as MEE requires.
+- The statement on inclusion, required at submission, is in the title page's author
+  contributions.
+
+## Still open before submitting
+
+Things only Michael can do or decide:
+
+1. **Postal address** for both papers (`[TODO: ...]` markers). MDPI wants city, postcode,
+   state and country; MEE wants a full address.
+2. **Model versions** for the AI-use statements (`[TODO: confirm model versions]`, and the Claude
+   Sonnet version used as annotator in paper B). Both journals ask for names and versions.
+3. **Paper B review archive.** MEE's review is double anonymous, so reviewers need the code and
+   results without the author's name: either a zip of the repository with names, emails and git
+   history stripped, or an anonymised mirror link. Name it where paper B's main document says
+   `[TODO: file name, or anonymised repository link]`.
+4. **Paper B Zenodo release.** Tag a paper B release so one archived version holds everything,
+   and cite its DOI on the title page. This creates a permanent public record.
+5. **Figures at 600 dpi without the "F1" to "F6" title prefixes.** The PNGs are 150 to 200 dpi
+   and their in-image titles carry the draft labels (the image now captioned Figure 3 says "F2").
+   MDPI asks for 600 dpi files in one zip. Redrawing is a few minutes of CPU plotting.
+6. **Paper A length.** MDPI asks that an Article "comprise at least 18 pages". The text is about
+   5,500 words with six figures and two large tables, which should land near that in the
+   template; check once it is in the Word template.
+7. **Dates** in the cover letter and the Ultralytics "accessed on" reference.
+
+## Journal requirements (read 2026-12-07)
+
+*Remote Sensing*: mdpi.com/journal/remotesensing/instructions. Free format at first
+submission, Word or LaTeX template encouraged, figures after first citation, 600 dpi figures in a
+zip, data availability statement mandatory, preregistration links required, GenAI use disclosed
+in Methods and Acknowledgments, submitted at susy.mdpi.com.
+
+*MEE*: besjournals.onlinelibrary.wiley.com/hub/journal/2041210x/author-guidelines. Research
+Article up to 7,000 to 8,000 words including references, any file type at first submission,
+single column, double spaced, continuous line and page numbers, separate title page with a
+running headline of at most 45 characters, double-anonymous review, code and data available to
+reviewers in anonymised form, submitted at mc.manuscriptcentral.com/mee-besjournals.
+Pre-submission enquiries are welcome at coordinator@methodsinecologyandevolution.org.

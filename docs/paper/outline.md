@@ -32,8 +32,11 @@ venues that take long multi-part papers.
 
 ### 1.2 Venue
 
-I haven't checked current page limits, fees or review times. Each line is a fit, not a
-commitment. Read the author guidelines before choosing.
+**Decided 2026-12-07: paper A to *Remote Sensing* (MDPI), paper B to *Methods in Ecology and
+Evolution*.** Both author guidelines read the same day; the journal-format manuscripts and what
+is still open are in `docs/paper/submission/`. MEE reviews double anonymous, so paper B goes in
+with an anonymised main document and code archive. The table below is the shortlist the choice
+came from.
 
 | Paper | Venue type | Examples | Why it fits | Risk |
 |---|---|---|---|---|
@@ -400,7 +403,8 @@ energy. If a venue wants energy, the honest figure is "not measured".
 1. Merge PR #14, then this outline's PR #16, into main. [me: Michael] (`gprmax-5090` merged as
    PR #15 on 2026-12-06.)
 2. ~~Fix the A8 count on the README.~~ Done: 2 of 5 on the A9 detectors. [Claude]
-3. Decide one paper or two, and the venue (section 1). [me]
+3. ~~Decide one paper or two, and the venue (section 1).~~ Done: two papers (2026-12-06);
+   A to *Remote Sensing*, B to *MEE* (2026-12-07). Submission files in `docs/paper/submission/`.
 4. GBIF derived dataset: ~~fetch `datasetKey` per record~~ done 2026-12-06 (note 30: 8,623 records,
    8 datasets, all CC0, none deleted). Registered 2026-12-07 as doi:10.15468/dd.b7rfce; the
    registered counts match `dataset_counts.csv` exactly. [done]

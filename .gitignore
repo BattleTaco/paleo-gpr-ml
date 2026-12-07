@@ -248,3 +248,6 @@ data/external/a8_crops_local/
 papers/references/GPR_Dinosaur_Bones_Sicily_2023.pdf
 papers/references/external/GPR_DL_Forward_Solver_arxiv_2207.06527.pdf
 papers/references/external/GPR_DepthNet_arxiv_2008.08731.pdf
+
+# Word-ready HTML built from docs/paper/submission (absolute local image paths)
+docs/paper/submission/html/
