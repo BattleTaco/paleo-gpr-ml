@@ -29,4 +29,4 @@ references:
     version: v1.0-paper-a
     date-released: 2026-12-07
 # Software concept DOI, all versions: 10.5281/zenodo.24914375. v1.0-paper-a (paper A): 10.5281/zenodo.24914376.
-# v1.1-paper-b (paper B) gets its own version DOI from Zenodo when the release is published.
+# v1.1-paper-b (paper B): 10.5281/zenodo.24921988.

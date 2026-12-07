@@ -44,10 +44,8 @@ catalogue number and source URL. The 8,623 photo records come from eight GBIF da
 listed with counts in the Data sources section, and are registered with GBIF as a derived dataset,
 https://doi.org/10.15468/dd.b7rfce (GBIF.org, 2026). Code, pre-registrations, embeddings' hashes
 and every result file are at https://github.com/BattleTaco/paleo-gpr-ml (MIT licence), archived on
-Zenodo as release v1.0-paper-a, https://doi.org/10.5281/zenodo.24914376 (Ramirez, 2026). That
-release already holds every probe, pre-registration and result file behind this paper; the GBIF
-source counts were merged after it. [TODO: tag a paper B release at submission so one archived
-version has everything, and cite its DOI here.]
+Zenodo as release v1.1-paper-b, https://doi.org/10.5281/zenodo.24921988 (Ramirez, 2026), which
+holds every probe, pre-registration and result file behind this paper.
 
 These identifying links are withheld from the anonymised main document and replaced there by the
 review archive.

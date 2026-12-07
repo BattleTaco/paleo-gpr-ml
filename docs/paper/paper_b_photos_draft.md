@@ -246,10 +246,8 @@ same way is open.
 ## 8. Statements
 
 **Code availability.** github.com/BattleTaco/paleo-gpr-ml, MIT licence, archived on Zenodo as
-release v1.0-paper-a, doi:10.5281/zenodo.24914376. That release already holds every probe,
-pre-registration and result JSON behind this paper; the GBIF source counts merged after it.
-**[TODO: tag a paper B release at submission so one archived version has everything, and cite
-its DOI here.]**
+release v1.1-paper-b, doi:10.5281/zenodo.24921988, which holds every probe, pre-registration and
+result JSON behind this paper.
 
 **Data availability.** Photos are CC0 occurrence media from GBIF; the manifests list every GBIF
 record id, museum, catalog number and source URL. The 8,623 photo records come from eight GBIF
