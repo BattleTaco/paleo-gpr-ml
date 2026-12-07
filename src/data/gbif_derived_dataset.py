@@ -38,7 +38,7 @@ OUT = Path("results/gbif_derived_dataset")
 
 
 def get(url: str, dest: Path) -> dict | None:
-    """Cached GET. None if GBIF says 404 (a deleted record), and a marker file so it isn't retried."""
+    """Cached GET. None on a GBIF 404 (a deleted record); a marker file stops it being retried."""
     gone = dest.with_suffix(".gone")
     if dest.exists():
         return json.loads(dest.read_text(encoding="utf-8"))
