@@ -148,7 +148,10 @@ Before training I required the simulations to reproduce known physics (experimen
 After those fixes the gate passed on the full set: signs and mirror-pair ratios at 800 MHz,
 kinematics, and an exact 1D comparison.
 
-**[F6, TODO]** Redraw `results/figures/gprmax_fidelity_schettino_triplet.png` in the paper style.
+**[F6]** `results/figures/paper/f6_fidelity.png`: the 400 MHz Schettino-style check against an exact
+1D prediction, for porous, fluorapatite and iron-mineralized bone, with and without the Mn-oxide
+layer. Correlations are 0.961 to 0.990. The FDTD peaks run about 1.2 to 1.3 times the 1D ones because
+the slab is finite in width; full-width twins bring the ratio to 0.96 to 1.03 (note 17).
 
 ## 5. Detectors and protocol
 
@@ -327,7 +330,9 @@ column hit rose from 0.075 to 0.103 and became supported; mirror D at column hit
 leak overstated the sign effect: with a near twin in training, the void-trained detector found
 dense targets it had effectively seen.
 
-I kept the A2 results in the record (note 15) and report A9 throughout. Leakage of this kind is
+I kept the A2 results in the record (note 15) and report A9 throughout. Every change to the
+protocol, with the commit that registered it and what it changed, is in S3
+(`results/figures/paper/s3_amendments.md`). Leakage of this kind is
 easy to miss when a scene id looks like a unit and isn't.
 
 ## 11. Physics baseline
@@ -435,10 +440,12 @@ section 7.6).
   science. Patterns 4(9), 100804. doi:10.1016/j.patter.2023.100804.
 - Küçükdemirci, M. and Sarris, A. 2022. Remote Sensing 14(14), 3377. doi:10.3390/rs14143377.
 - Mojahid et al. 2025. Data in Brief 59, 111338. doi:10.1016/j.dib.2025.111338.
-- Pham, M.-T. and Lefèvre, S. 2018. IGARSS 2018, 6804 to 6807. arXiv:1803.08414. **[TODO: IEEE DOI]**
+- Pham, M.-T. and Lefèvre, S. 2018. Buried object detection from B-scan ground penetrating radar data
+  using Faster-RCNN. IGARSS 2018, 6804 to 6807. doi:10.1109/IGARSS.2018.8517683.
 - Roberts, D. R. et al. 2017. Ecography 40(8), 913 to 929. doi:10.1111/ecog.02881.
 - Schettino, A. et al. 2024. Remote Sensing 16(20), 3858. doi:10.3390/rs16203858.
-- Tobin, J. et al. 2017. IROS 2017, 23 to 30. arXiv:1703.06907. **[TODO: confirm IEEE DOI]**
+- Tobin, J. et al. 2017. Domain randomization for transferring deep neural networks from simulation
+  to the real world. IROS 2017, 23 to 30. doi:10.1109/IROS.2017.8202133.
 - Warren, C., Giannopoulos, A. and Giannakis, I. 2016. gprMax. Computer Physics Communications 209,
   163 to 170. doi:10.1016/j.cpc.2016.08.020.
 - Zhao, Y. et al. 2024. DETRs beat YOLOs on real-time object detection. CVPR 2024, 16965 to 16974.
