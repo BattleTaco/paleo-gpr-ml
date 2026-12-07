@@ -14,7 +14,7 @@ fossil or the museum. On CC0 fossil photos from six museums, embedded with froze
 SigLIP 2 and read by linear probes over specimen-grouped folds, a class probe loses 0.29 [0.26,
 0.30] and 0.32 [0.29, 0.33] balanced accuracy on a museum it has never seen. The museum stays
 readable inside a single genus (47 genera) and, for the two museums where it can be tested, inside
-a single species, so it isn't which taxa a museum holds. Across thirteen pre-registered
+a single species, so it isn't which taxa a museum holds. Across fourteen pre-registered
 experiments I took the photo apart: the
 background alone keeps all of the museum signal, the fossil cut out on white keeps 83 to 86% of
 it, and inside the cutout most of it is gross shape, which smoothing the outline barely touches
@@ -234,8 +234,9 @@ same way is open.
 - **Locality.** GBIF records share only state and county across the two museums. Locality finer
   than a state isn't ruled out, and formation is too sparsely recorded to test (experiment 12).
 - **Frozen embeddings and linear probes.** Fine-tuned models may lean on the museum more or less.
-- **Two backbones.** One self-supervised, one language-supervised. A third family would make
-  "not one model's quirk" firmer.
+- **Three backbone families, all frozen.** Self-supervised, language-supervised and
+  label-supervised (ConvNeXt, experiment 13, note 31) agree on every verdict; other architectures
+  and fine-tuned models are untested.
 - **AI annotators.** The photo-type audit and specimen-group thresholds were judged by AI
   annotators with registered gates, not by a human expert.
 - **Cause not identified.** Why shapes differ between museums is not tested.

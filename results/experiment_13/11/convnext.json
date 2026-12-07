@@ -1,0 +1,141 @@
+{
+  "n_species_cells": 14,
+  "S0": true,
+  "n_genera": 14,
+  "P1n_sp": 0.9328318917310516,
+  "P1n_gen": 0.9553162550718941,
+  "K_sp": 0.9764639581693809,
+  "ci": [
+    0.9518549591141531,
+    1.0013820714416457
+  ],
+  "verdict": "supported",
+  "per_cell": [
+    {
+      "species": "Atrypa nitida",
+      "genus": "Rhynchonellata|Whitfieldella",
+      "k": 2,
+      "n_sp": 35,
+      "n_gen": 79,
+      "P1n_sp": 0.9647058823529413,
+      "P1n_gen": 1.0
+    },
+    {
+      "species": "Atrypa reticularis",
+      "genus": "Rhynchonellata|Atrypa",
+      "k": 2,
+      "n_sp": 45,
+      "n_gen": 75,
+      "P1n_sp": 1.0,
+      "P1n_gen": 0.9624466571834993
+    },
+    {
+      "species": "Carcharias megalodon",
+      "genus": "Elasmobranchii|Otodus",
+      "k": 2,
+      "n_sp": 48,
+      "n_gen": 54,
+      "P1n_sp": 0.8999999999999999,
+      "P1n_gen": 0.9178571428571427
+    },
+    {
+      "species": "Ceraurus pleurexanthemus",
+      "genus": "Trilobita|Ceraurus",
+      "k": 2,
+      "n_sp": 33,
+      "n_gen": 80,
+      "P1n_sp": 0.862222222222222,
+      "P1n_gen": 0.9449999999999998
+    },
+    {
+      "species": "Dalmanella testudinaria",
+      "genus": "Rhynchonellata|Dalmanella",
+      "k": 2,
+      "n_sp": 47,
+      "n_gen": 78,
+      "P1n_sp": 0.9928571428571431,
+      "P1n_gen": 0.9336842105263159
+    },
+    {
+      "species": "Dinorthis pectinella",
+      "genus": "Rhynchonellata|Dinorthis",
+      "k": 2,
+      "n_sp": 24,
+      "n_gen": 80,
+      "P1n_sp": 1.0,
+      "P1n_gen": 0.9750000000000001
+    },
+    {
+      "species": "Flexicalymene meeki",
+      "genus": "Trilobita|Flexicalymene",
+      "k": 2,
+      "n_sp": 22,
+      "n_gen": 79,
+      "P1n_sp": 0.8,
+      "P1n_gen": 0.8785897435897432
+    },
+    {
+      "species": "Isotelus gigas",
+      "genus": "Trilobita|Isotelus",
+      "k": 2,
+      "n_sp": 29,
+      "n_gen": 79,
+      "P1n_sp": 0.8607843137254902,
+      "P1n_gen": 0.8630769230769229
+    },
+    {
+      "species": "Meristina maria",
+      "genus": "Rhynchonellata|Meristina",
+      "k": 2,
+      "n_sp": 46,
+      "n_gen": 75,
+      "P1n_sp": 0.9600000000000002,
+      "P1n_gen": 0.9692857142857143
+    },
+    {
+      "species": "Orthis insculpta",
+      "genus": "Rhynchonellata|Glyptorthis",
+      "k": 2,
+      "n_sp": 44,
+      "n_gen": 80,
+      "P1n_sp": 0.8999999999999999,
+      "P1n_gen": 0.9750000000000001
+    },
+    {
+      "species": "Orthis plicatella",
+      "genus": "Rhynchonellata|Plectorthis",
+      "k": 2,
+      "n_sp": 44,
+      "n_gen": 79,
+      "P1n_sp": 1.0,
+      "P1n_gen": 1.0
+    },
+    {
+      "species": "Orthis subquadrata",
+      "genus": "Rhynchonellata|Plaesiomys",
+      "k": 2,
+      "n_sp": 39,
+      "n_gen": 79,
+      "P1n_sp": 0.9230769230769229,
+      "P1n_gen": 0.9750000000000001
+    },
+    {
+      "species": "Pentamerus oblongus",
+      "genus": "Rhynchonellata|Pentamerus",
+      "k": 2,
+      "n_sp": 45,
+      "n_gen": 79,
+      "P1n_sp": 0.8960000000000001,
+      "P1n_gen": 0.9794871794871796
+    },
+    {
+      "species": "Spirifer radiatus",
+      "genus": "Rhynchonellata|Eospirifer",
+      "k": 2,
+      "n_sp": 54,
+      "n_gen": 79,
+      "P1n_sp": 1.0,
+      "P1n_gen": 1.0
+    }
+  ]
+}

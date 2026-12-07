@@ -1,0 +1,108 @@
+{
+  "verdicts": {
+    "04 P1": "supported",
+    "04 P2": "supported",
+    "07 M1": "supported",
+    "07 M2": "inconclusive",
+    "07 M3": "supported",
+    "10 M1": "refuted",
+    "10 M2": "supported",
+    "10b O1": "refuted",
+    "10b O2": "supported",
+    "10b O3": "supported",
+    "11 S1": "supported"
+  },
+  "numbers": {
+    "04 G": [
+      0.3573403779545674,
+      0.3327215254222247,
+      0.3702793211502648
+    ],
+    "10 Q_C": 0.9027296870451372,
+    "10 R_C": [
+      0.8804741214105785,
+      0.8302648335890499,
+      0.9297501283055576
+    ],
+    "10 R_B": [
+      0.9372447835172889,
+      0.8586822522885752,
+      1.0001785591353967
+    ]
+  },
+  "T0": true,
+  "T1": {
+    "verdict": "supported",
+    "judged_on": [
+      "04 P1",
+      "04 P2",
+      "07 M1",
+      "07 M3",
+      "10 M1",
+      "10 M2",
+      "10b O2",
+      "11 S1"
+    ],
+    "flips": [],
+    "not_matching": [],
+    "rows": {
+      "04 P1": {
+        "new": "supported",
+        "dinov2": "supported",
+        "siglip2": "supported"
+      },
+      "04 P2": {
+        "new": "supported",
+        "dinov2": "supported",
+        "siglip2": "supported"
+      },
+      "07 M1": {
+        "new": "supported",
+        "dinov2": "supported",
+        "siglip2": "supported"
+      },
+      "07 M3": {
+        "new": "supported",
+        "dinov2": "supported",
+        "siglip2": "supported"
+      },
+      "10 M1": {
+        "new": "refuted",
+        "dinov2": "refuted",
+        "siglip2": "refuted"
+      },
+      "10 M2": {
+        "new": "supported",
+        "dinov2": "supported",
+        "siglip2": "supported"
+      },
+      "10b O2": {
+        "new": "supported",
+        "dinov2": "supported",
+        "siglip2": "supported"
+      },
+      "11 S1": {
+        "new": "supported",
+        "dinov2": "supported",
+        "siglip2": "supported"
+      }
+    }
+  },
+  "reported": {
+    "07 M2": {
+      "new": "inconclusive",
+      "dinov2": "inconclusive",
+      "siglip2": "inconclusive"
+    },
+    "10b O1": {
+      "new": "refuted",
+      "dinov2": "refuted",
+      "siglip2": "refuted"
+    },
+    "10b O3": {
+      "new": "supported",
+      "dinov2": "supported",
+      "siglip2": "supported"
+    }
+  }
+}

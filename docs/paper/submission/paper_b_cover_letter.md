@@ -15,11 +15,12 @@ museum, with its own setup, preparation habits and holdings. The manuscript asks
 vision models learn the fossil or the museum, and then takes the photograph apart to find where
 the museum signal sits.
 
-Across thirteen experiments, each registered before it ran, a class probe on DINOv2 or SigLIP 2
+Across fourteen experiments, each registered before it ran, a class probe on DINOv2 or SigLIP 2
 embeddings loses about 0.3 balanced accuracy on a museum it has never seen. The museum stays
 readable inside a single genus and, where it can be tested, inside a single species, so it is not
 which taxa a museum holds. Cutting the fossil out on white keeps 83 to 86% of the museum signal,
-and most of what is left is gross shape. Four experiments failed their own quality gates and are
+and most of what is left is gross shape. A third model family, trained with class labels, gives
+the same verdict on every registered result. Four experiments failed their own quality gates and are
 reported as failed. The practical result is a method point for anyone training on digitised
 collections: hold out whole museums when testing, and don't assume that removing the background
 removes the museum.
