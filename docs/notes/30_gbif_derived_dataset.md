@@ -86,3 +86,12 @@ Then the DOI goes into paper B section 8 and the reference list.
 
 After it's minted, the DOI replaces both "[TODO: ... DOI ...]" markers in paper B (section 8 and
 the GBIF.org reference), and the source URL moves to the paper B Zenodo release once tagged.
+
+- 2026-12-07, registered. Michael registered it on gbif.org with the values above; the first try
+  came back HTTP 403 (a new account, cause not confirmed), the second went through. DOI
+  10.15468/dd.b7rfce, resolving to gbif.org/derivedDataset/10.15468/dd.b7rfce. I checked the
+  record through the API: title, description and source URL as entered, 8 linked datasets, and
+  the per-dataset numberRecords equal `dataset_counts.csv` exactly (8,623 in total). GBIF's own
+  citation string: "Derived dataset GBIF.org (7 December 2026) Filtered export of GBIF occurrence
+  data https://doi.org/10.15468/dd.b7rfce". Paper B section 8 and its GBIF.org reference now
+  carry the DOI. The source URL stays on main until the paper B release, then I update it.
