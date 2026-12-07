@@ -861,3 +861,69 @@ ran 2.5 hours without finishing its first arm (it shares the CPU with another jo
 10,000 random flips plus the identity, a valid Monte Carlo p with a standard error under 0.005 near
 p = 0.05. Everything else in P1 is unchanged. A test checks the Monte Carlo p against the exact one on
 a small case.
+
+### A11, 2026-12-07: does the base echo need a round target? Registered before any run
+
+**Why.** The paper's mechanism rests on one shape. Every A1 target is a circular cylinder, and a
+circle is the shape most likely to focus. Fossil bone in cross-section is rarely a circle: a rib or
+a flattened limb bone is closer to an ellipse lying on its side, and a vertebra is irregular. A
+reviewer can fairly ask whether "the base echo is the strongest" is a property of dense targets or
+of circles. This check puts dense targets of other shapes into the same 2D setup and reads them with
+the A7 part 1 rules. It cannot change any registered verdict; it says how far the mechanism reaches.
+
+**Setup** (`src/data/lens_shape_check.py`, gprMax 4.0.2, OpenCL on the RTX 5090).
+
+- 2D, A1 physics: ideal line source, Ricker 800 MHz, Tx and Rx 0.04 m apart on the surface, centred
+  over the target's topmost point, host sigma 0.005 S/m, lossless target, 12 ns window. Hosts dry
+  sand (eps 4) and limestone (eps 8.4). Targets void, rm020 and rm030 (A1 permittivities), plus one
+  null (no target) per host. One A-scan per model.
+- Grid 1 mm, so the shapes are resolved better than A1's 2 mm. Domain 1.20 m wide, 0.30 m of
+  ground, 0.04 m of air, target centred laterally.
+- Every target's top is 0.08 m below the surface and its vertical thickness through the top is
+  0.10 m, the A1 cell at 0.13 m depth with R = 0.05 m. So the predicted top and base times are the
+  same for every shape; only the shape around the apex changes.
+- Shapes, written as one #box per 1 mm row (cell centres inside the shape), except the reference:
+  - `circle_cyl`: R = 0.05 m, written with #cylinder as in A1. The reference.
+  - `circle_box`: the same circle written as rows. Rasterisation check only.
+  - `ell2`: ellipse lying flat, semi-axes 0.10 m across and 0.05 m down (2:1).
+  - `ell4`: ellipse lying flat, 0.20 m by 0.05 m (4:1). Its top is almost flat over the first
+    Fresnel zone.
+  - `tall`: ellipse standing up, 0.025 m by 0.05 m (1:2).
+  - `blob1`, `blob2`, `blob3`: r(theta) = 0.05 (1 + sum over k = 2, 3, 4 of a_k cos(k theta + phi_k)),
+    a_k uniform in [-0.12, 0.12] and phi_k uniform in [0, 2 pi), from `numpy.random.default_rng`
+    with seeds 1, 2 and 3. Then rescaled about the top so the vertical thickness through the topmost
+    point is 0.10 m. The antenna sits over the topmost point.
+  - `slab`: a rectangle 0.80 m wide and 0.10 m thick. Flat, so nothing focuses. The negative
+    control. Its corners are far enough out that their diffraction arrives after every base window;
+    the code checks this from the geometry before it runs anything.
+
+**Fixed readout.** The A7 part 1 rules, with the void of the same shape and host as the time
+reference: t_ant from the void's first scattered envelope peak of at least half the maximum, minus
+the geometric top time; T from the void's spectral peak; t_top = geometric top time + t_ant;
+t_base = t_top + 2 H sqrt(eps_t) / c with H = 0.10 m; base over top = envelope maximum within T/2 of
+t_base over envelope maximum within T/2 of t_top. Scattered trace = target run minus the host's null.
+
+**Predictions.** A shape "keeps the lens" if base over top > 1 in at least 3 of its 4 dense cases
+(2 hosts x rm020, rm030).
+
+- S0, guard (the readout can say no): `slab` has base over top < 1 in at least 3 of 4. If S0 fails,
+  S1 and S2 are not read, because then the readout can't tell a lens from no lens.
+- S1, the lens is not a circle artifact: all six rounded shapes (`circle_cyl`, `ell2`, `tall`,
+  `blob1` to `blob3`) keep the lens. Supported if all six do, refuted if two or more don't, partial
+  if exactly one doesn't (and I name it).
+- S2, flat targets: `ell4` is a question, not a prediction. I don't know which way it goes. If it
+  keeps the lens, the mechanism reaches flattened bone. If it doesn't, the paper says the base echo
+  needs a cross-section rounded on the scale of the wavelength.
+- C1, rasterisation: `circle_box` base over top within 10% of `circle_cyl` in all 4 cases. If C1
+  fails, the row-written shapes are not comparable to the reference, and S1 and S2 are reported as
+  not decided.
+
+**Reported, not tested:** base timing error in T and top polarity against the void (A7's P2 and P3)
+for every shape; `circle_cyl` against the A1 range (1.7 to 2.2 at 2 mm); and a paraxial ray estimate
+of base over top per shape, which I worked out while designing this and which already misses the
+circle (0.89 to 1.05 against 1.7 to 2.2 in the full-wave runs). So ray optics is no guide at this
+size, and I don't use it to set any bar.
+
+**Scope.** 2D, ideal source, 800 MHz, one depth. No detectors and no B-scans: this is about the echo
+the detectors box, not the detectors. If S1 holds, the paper's limitation "cylinders only" becomes
+"cylinders and the shapes in A11". Result in note 15 and `results/tables/a11_lens_shape.csv`.
