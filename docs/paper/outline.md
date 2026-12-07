@@ -94,6 +94,8 @@ be checked on published data.
 > dense-bone prediction is untested on field data. I release the generator, the sweep, the
 > trained models' predictions and the full amendment log.
 
+After the small-cluster check (PR #18), the abstract should add that the 0.10 column-hit gap sits
+at the registered bar and drops to 0.09 without one of the 16 geometry groups (RT-DETR's 0.12 doesn't).
 Checked against T1 on main after PR #15: the 0.76 is the IoU 0.5 H1a gap (0.759 [0.659, 0.823]).
 The A8 count is 2 of 5 on the A9 detectors (p = 0.81); the README now says so.
 
@@ -257,7 +259,7 @@ note 09 retired.
 | It's your labels | A6 relabels to the base echo: the IoU gap stays (0.70), the column-hit gap drops to 0.04 | T1 A6 rows | partly: the column-hit H1a depends on label convention. Say it in the limitations, not a footnote (the gprMax session's integrity check makes the same point) |
 | It's YOLO | RT-DETR-l gives the same verdicts | A10 | answered |
 | Folds leaked | They did, A9 caught it, two verdicts changed, A9 is the reported protocol | A9 | answered, and a strength |
-| 16 clusters is few for a bootstrap | It's honest about the independent units; percentile intervals can under-cover with few clusters | | **open**: add a check (leave-one-group-out, or a cluster permutation test on H1a and D) as supplementary, labelled post hoc |
+| 16 clusters is few for a bootstrap | Checked post hoc (P1, PR #18): sign-flip tests and BCa intervals agree with every percentile interval, and no reading changes. But leaving out one group (limestone d020 r050) drops the YOLOv8n column-hit H1a from 0.103 to 0.093 and the envelope arm's from 0.105 to 0.087, under the 0.10 bar; RT-DETR's 0.122 holds | PR #18, note 15 | answered, with a caveat the paper has to state: the YOLOv8n pass of the 0.10 bar rests on one geometry group. Say "at the bar", not "clears it" |
 | Polarity is textbook | It is. The paper is about what a detector does with it, and the answer is "not what you'd expect" | intro | answered |
 | Only two hosts, one shape | True. Wet sand and clay were moved to an extension in A1; shapes are cylinders | A1 | limitation |
 | 400 MHz dropped | D1: 10 cm targets are below tuning thickness there; reported, not gated | D1 | limitation; thickness sweep registered, not run |
@@ -402,7 +404,7 @@ energy. If a venue wants energy, the honest figure is "not measured".
 4. GBIF derived dataset: fetch `datasetKey` per record (needs my yes on the download), then
    register it on gbif.org. [Claude, then me]
 5. Zenodo: link the repo, tag a release, deposit the synthetic set and the prediction files. [me]
-6. Small-cluster check on the radar bootstrap (section 6.1), labelled post hoc. [Claude]
+6. ~~Small-cluster check on the radar bootstrap.~~ Done (P1, PR #18). It found that the YOLOv8n column-hit H1a pass rests on one group; the abstract and paper A must say so. [Claude]
 7. ~~Check every reference in section 5.~~ Done 2026-12-06; four details left to read off publisher pages (marked "check"). One wrong attribution found and fixed (the infrastructure dataset). [Claude]
 8. Write the statements in section 7 (ORCID, funding, AI use). Compute is drafted in 7.6. [me]
 9. Draft both papers, methods first, then run `research-integrity-check` on each full draft. [both]
@@ -427,7 +429,7 @@ hypothesis); experiments 08, 08b, 09, 09b as results (they go in as failed gates
 | 1 | Pre-registered | PASS | No new result. Each claim in 2.1, 2.2 and 3.1 is a registered verdict or labelled as a reading; T1b carries no verdicts, as note 15 says |
 | 2 | Controlled | PASS | Each claim names its control (mirror pairs, envelope, labels, detector, antenna; genus, species, view) |
 | 3 | Leak-free | PASS | A9 folds and specimen-group folds stated; A9's history is in, not hidden |
-| 4 | Uncertainty | PASS, one item open | Intervals on every number in the abstract. The small-cluster check is listed as blocking (9.6) |
+| 4 | Uncertainty | PASS | Intervals on every number in the abstract; the small-cluster check (PR #18) agrees with them, and its one-group sensitivity is carried into the abstract note and 6.1 |
 | 5 | Physics-grounded | PASS | Fidelity gate and its failures (D1 to D4) are in section 4 of paper A |
 | 6 | Scoped | PASS | Abstract ends on what's untested; limitations collected in 6.3; "first" framing dropped (section 5) |
 | 7 | Reproducible | PASS after fix | Added `requirements-5090.lock.txt` (the conda lock was the wrong environment) and `CITATION.cff`; Zenodo still to do |
