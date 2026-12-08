@@ -37,7 +37,7 @@ polarity flip I expected to matter isn't the cause.
 
 ![Full photo, then cutout, then outline for 8 Triarthrus specimens from two museums](results/figures/showcase/museum_views.gif)
 
-On about 8K CC0 fossil photos from six museums, frozen DINOv2 and SigLIP 2 probes lose about
+On about 8.6K openly licensed fossil photos from six museums, frozen DINOv2 and SigLIP 2 probes lose about
 0.3 balanced accuracy on a museum they never saw. Cutting the fossil out keeps 83 to 86% of
 the museum signal, and the outline alone still carries most of it, largely as elongation.
 
@@ -47,7 +47,7 @@ the museum signal, and the outline alone still carries most of it, largely as el
 
 | | Radar study | Museum photo study |
 |---|---|---|
-| Data | 800 gprMax B-scans, void-like to bone-like | ~8K CC0 photos from 6 museums (GBIF) |
+| Data | 800 gprMax B-scans, void-like to bone-like | ~8.6K CC0 and CC BY 4.0 photos from 6 museums (GBIF) |
 | Models | 225 detectors: YOLOv8n and RT-DETR-l, 5 seeds | Frozen DINOv2-large and SigLIP 2, linear probes |
 | Headline | Finds bone, boxes the base echo (echo geometry, not polarity) | Names the museum, even from the outline |
 | Paper | *Journal of Applied Geophysics*, under review | *Palaeontologia Electronica*, under review |
@@ -185,8 +185,8 @@ transfer result.
 ### Second thread: museum specimen photos
 
 Same question on real data: does a model learn the fossil, or the setting it was captured
-in? Here the setting is the museum that photographed the specimen. About 8K CC0 fossil
-photos from GBIF, six museums, frozen DINOv2-large and SigLIP 2 embeddings, a linear probe,
+in? Here the setting is the museum that photographed the specimen. About 8.6K fossil photos
+from GBIF (CC0 or CC BY 4.0, per photo), six museums, frozen DINOv2-large and SigLIP 2 embeddings, a linear probe,
 and 95% bootstrap CIs over specimen groups. Each experiment was pre-registered in
 `docs/experiments/` before it ran.
 
