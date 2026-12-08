@@ -1,7 +1,61 @@
 # paleo-gpr-ml
 
+[![CI](https://github.com/BattleTaco/paleo-gpr-ml/actions/workflows/ci.yml/badge.svg)](https://github.com/BattleTaco/paleo-gpr-ml/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24914375.svg)](https://doi.org/10.5281/zenodo.24914375)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
+![Papers: 2 under review](https://img.shields.io/badge/papers-2%20under%20review-orange.svg)
+![Pre-registered](https://img.shields.io/badge/experiments-pre--registered-success.svg)
+
 Testing whether subsurface anomaly detectors transfer from voids and utilities to
 fossil-like targets, and if not, characterizing exactly why.
+
+## At a glance
+
+Two studies of the same question: when a detector moves to new data, what does it actually
+key on? Every experiment was pre-registered in git before it ran, and every number below
+regenerates from this repo.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Simulated radar: the detector boxes the wrong echo**
+
+![A radar pulse meets a void and a dense, bone-like cylinder](results/figures/showcase/wavefield_lens.gif)
+
+A dense, bone-like target acts as a lens and focuses the pulse onto its base, so its
+strongest echo comes from the bottom, not the top. A detector trained on voids still finds
+it but boxes that base echo: AP at IoU 0.5 drops from 0.93 to 0.19 to 0.28, while column-hit
+AP stays at 0.81 to 0.93, so it still points at the right spot. A sign control shows the
+polarity flip I expected to matter isn't the cause.
+
+</td>
+<td width="50%" valign="top">
+
+**Museum photos: the model learns the museum**
+
+![Full photo, then cutout, then outline for 8 Triarthrus specimens from two museums](results/figures/showcase/museum_views.gif)
+
+On about 8K CC0 fossil photos from six museums, frozen DINOv2 and SigLIP 2 probes lose about
+0.3 balanced accuracy on a museum they never saw. Cutting the fossil out keeps 83 to 86% of
+the museum signal, and the outline alone still carries most of it, largely as elongation.
+
+</td>
+</tr>
+</table>
+
+| | Radar study | Museum photo study |
+|---|---|---|
+| Data | 800 gprMax B-scans, void-like to bone-like | ~8K CC0 photos from 6 museums (GBIF) |
+| Models | 225 detectors: YOLOv8n and RT-DETR-l, 5 seeds | Frozen DINOv2-large and SigLIP 2, linear probes |
+| Headline | Finds bone, boxes the base echo (echo geometry, not polarity) | Names the museum, even from the outline |
+| Paper | *Journal of Applied Geophysics*, under review | *Palaeontologia Electronica*, under review |
+| Details | [Results](#results-so-far), [note 15](docs/notes/15_gprmax_on_5090.md) | [Museum thread](#second-thread-museum-specimen-photos) |
+
+Regenerate the animations with `python -m src.visualization.showcase`,
+`python -m src.visualization.wavefield_movie --no-run` and
+`python -m src.visualization.museum_views_gif --data-dir <photo dir>`.
 
 **Author:** Michael Ramirez (sole author)
 **Status:** active. Radar side: the controlled transfer study (experiment 03) has its
