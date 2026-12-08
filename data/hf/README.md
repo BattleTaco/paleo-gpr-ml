@@ -56,7 +56,7 @@ museum split, and `duplicate_group` to keep near-identical photos on one side.
 ```python
 from datasets import load_dataset
 
-ds = load_dataset("BattleTaco/museum-fossil-photos", "genus_matched", split="train")
+ds = load_dataset("battletaco/museum-fossil-photos", "genus_matched", split="train")
 photos = ds.filter(lambda r: r["is_specimen_photo"] and r["used_in_probes"])
 held_out = photos.filter(lambda r: r["institution"] == "FMNH")
 ```
