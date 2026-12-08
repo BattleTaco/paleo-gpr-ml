@@ -28,7 +28,7 @@ SUBSETS = {"pilot": PHOTOS / "gbif_pilot", "genus_matched": PHOTOS / "gbif_genus
 CARD = PROJECT_ROOT / "data" / "hf" / "README.md"
 CC0 = "CC0-1.0"
 CCBY = "CC-BY-4.0"
-DEFAULT_REPO = "BattleTaco/museum-fossil-photos"
+DEFAULT_REPO = "battletaco/museum-fossil-photos"
 
 
 def short_licence(url: str) -> str:
