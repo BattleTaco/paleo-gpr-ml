@@ -5,10 +5,25 @@ Evolution* (MEE, British Ecological Society). These files are the working drafts
 `docs/paper/` rearranged into each journal's required structure. The numbers and claims are the
 drafts' own; if a draft changes, change the submission file too.
 
+Changed the same evening: paper A goes to the *Journal of Applied Geophysics* (Elsevier) instead,
+on the subscription route, which has no publication fee, with a preprint on arXiv
+(physics.geo-ph). *Remote Sensing* is open access only, with a 2,700 CHF APC, and I can't pay
+that. The MDPI draft was filled in but never submitted. The JAG build takes the body, figures,
+appendices and references from `paper_a_remote_sensing.md` and the JAG-only parts (title page,
+highlights, 250-word abstract, 7 keywords, Elsevier's declarations) from `paper_a_jag_front.md`:
+
+    python scripts/build_jag_docx.py
+
+That writes `html/jag_upload/`: the manuscript (double spaced, line numbers), the highlights
+file, the cover letter and `paper_a_arxiv.pdf`, the single-spaced preprint. Elsevier allows the
+preprint and it does not count as prior publication.
+
 | File | For | What it is |
 |---|---|---|
 | `paper_a_remote_sensing.md` | Remote Sensing | Full manuscript: highlights, abstract, keywords, IMRaD, back matter, numbered references |
 | `paper_a_cover_letter.md` | Remote Sensing | Cover letter with the two statements MDPI requires word for word |
+| `paper_a_jag_front.md` | J. Applied Geophysics | Title page, highlights, abstract, keywords and Elsevier declarations |
+| `paper_a_jag_cover_letter.md` | J. Applied Geophysics | Cover letter |
 | `paper_b_mee_main_anonymised.md` | MEE | Main document, anonymised for double-anonymous review |
 | `paper_b_mee_title_page.md` | MEE | Separate title page file: author, address, running headline, statements |
 | `paper_b_cover_letter.md` | MEE | Cover letter |

@@ -36,7 +36,7 @@ AI tools is described in Section 2.6.
 
 The manuscript is not published or under consideration elsewhere. A separate manuscript on
 ground-penetrating radar detection of fossil bone, which shares no data, methods or results with
-this one, is under consideration at *Remote Sensing*.
+this one, is under consideration at the *Journal of Applied Geophysics*.
 
 Sincerely,
 

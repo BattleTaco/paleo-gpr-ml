@@ -13,7 +13,10 @@ $w.Options.CheckSpellingAsYouType = $false
 $w.Options.CheckGrammarAsYouType = $false
 try {
     foreach ($job in $Jobs.Split(";")) {
-        $html, $out, $lines = $job.Split("|")
+        # optional fourth field (paper A's JAG build): "single" for single spacing, "pdf" to also
+        # save a PDF next to the .docx, or both as "single+pdf"
+        $html, $out, $lines, $style = $job.Split("|")
+        if (-not $style) { $style = "" }
         $src = $w.Documents.Open($html, $false, $true)
         $d = $w.Documents.Add()
         $d.Content.FormattedText = $src.Content.FormattedText
@@ -40,11 +43,12 @@ try {
                 $f.SpaceBefore = 0; $f.SpaceAfter = 0
                 $p.Range.Font.Size = 9
             } else {
-                if ($out -like "*cover_letter*") { $f.LineSpacingRule = 0 }  # a letter, single
+                if ($out -like "*cover_letter*" -or $style -like "*single*") { $f.LineSpacingRule = 0 }
                 else { $f.LineSpacingRule = 2 }  # double
                 $f.SpaceBefore = 0; $f.SpaceAfter = 6
                 $lvl = $p.OutlineLevel
                 if ($lvl -lt 10) { $p.Range.Font.Color = -16777216 }  # headings black, not Word's blue
+                if ($lvl -lt 10 -and $out -like "*paper_a_*") { $p.Range.Font.Bold = $true }
                 if ($lvl -eq 1) { $p.Range.Font.Size = 14 }
                 elseif ($lvl -eq 2) { $p.Range.Font.Size = 13 }
                 else { $p.Range.Font.Size = 12 }
@@ -86,6 +90,7 @@ try {
             $d.RemoveDocumentInformation(99)  # wdRDIAll
         }
         $d.SaveAs2($out, 16)
+        if ($style -like "*pdf*") { $d.SaveAs2([IO.Path]::ChangeExtension($out, ".pdf"), 17) }
         $d.Close(0)
     }
 } finally { $w.Quit() }
