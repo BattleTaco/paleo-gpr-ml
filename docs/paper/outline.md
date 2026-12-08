@@ -309,7 +309,8 @@ Repository: github.com/BattleTaco/paleo-gpr-ml, MIT licence. Before submission:
   manifest on Zenodo, because regenerating takes hours and the exact files back every number. The
   trained weights (225 detectors on A9 folds, more on the superseded A2 folds) are large; deposit the prediction files the tables are computed
   from, and the weights for one seed per arm.
-- **GBIF photos**: CC0, so there's no legal obligation, but GBIF asks every user to cite the data
+- **GBIF photos**: records are CC0, and the photos are CC0 (FMNH, USNM, YPM) or CC BY 4.0 (LACM,
+  MNHNL, NHMUK; credit the rights holder in any figure that shows them). GBIF also asks every user to cite the data
   with a DOI, and journals in this area expect it. The photos came through the occurrence API, not
   a GBIF download, so there's no download DOI. The fix is a GBIF **derived dataset**: upload the
   list of source datasets with record counts and get a DOI for it. It needs the `datasetKey` of
@@ -331,7 +332,7 @@ Repository: github.com/BattleTaco/paleo-gpr-ml, MIT licence. Before submission:
 
 - Sole author, independent. CRediT: all roles mine. ORCID 0009-0009-6923-1062.
 - Competing interests: none that I know of. Funding: none (say so explicitly).
-- Ethics: no human or animal subjects; museum photos are public CC0 records; no locality finer
+- Ethics: no human or animal subjects; museum photos are public CC0 records, the photos CC0 or CC BY 4.0; no locality finer
   than state or county is published.
 
 ### 7.5 AI use (required, and has to be accurate)

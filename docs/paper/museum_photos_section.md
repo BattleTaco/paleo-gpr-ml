@@ -14,14 +14,15 @@ supporting.
 
 The radar study asks whether a detector learns the target or the setting it was trained in.
 Real fossil GPR is too scarce to ask that at scale, so I asked the same question of a data set
-that is large and real: CC0 fossil photos that museums publish to GBIF. The "setting" there is
+that is large and real: openly licensed fossil photos that museums publish to GBIF. The "setting" there is
 the museum that photographed the specimen. If frozen vision models learn the museum as readily
 as the fossil, that's a warning for any fossil model trained on one institution's data, and it
 gives the radar result a real-data companion.
 
 ## Data and method
 
-- **Photos.** CC0 fossil specimen photos from GBIF, filtered to photos of specimens (register
+- **Photos.** Fossil specimen photos from GBIF (records CC0; photos CC0 from FMNH, USNM and
+  YPM, CC BY 4.0 from LACM, MNHNL and NHMUK), filtered to photos of specimens (register
   scans and label cards dropped by a SigLIP 2 filter checked by AI consensus). Experiment 04:
   3407 photos, 15 classes, 6 museums (FMNH, LACM, MNHNL, NHMUK, USNM, YPM). Experiments 07 to
   12 use a genus-level download: 4926 photos, 47 genera with two or more museums (note 20).
