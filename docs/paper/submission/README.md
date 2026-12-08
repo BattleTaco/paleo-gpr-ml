@@ -18,6 +18,20 @@ That writes `html/jag_upload/`: the manuscript (double spaced, line numbers), th
 file, the cover letter and `paper_a_arxiv.pdf`, the single-spaced preprint. Elsevier allows the
 preprint and it does not count as prior publication.
 
+Paper B changed too: it goes to *Palaeontologia Electronica* (PE), which charges no submission or
+publication fees. MEE has been fully open access since 2023 with an APC of about 3,500 USD. PE
+reviews double-blind and takes one anonymised PDF at first submission, with figures, tables and
+Appendix 1 (Table S1) at the end, an abstract of at most 250 words, a plain language summary, up
+to 6 keywords and its own reference style. The build takes the body from
+`paper_b_mee_main_anonymised.md` and the PE-only parts from `paper_b_pe_front.md`:
+
+    python scripts/build_pe_docx.py
+
+That writes `html/pe_upload/`: the manuscript PDF (and its .docx), the cover letter PDF and the
+review archive. The manuscript is searched for the author's name, address and links and the build
+fails on a hit. Some long author lists in the references are still "et al."; PE wants them in
+full at the final submission.
+
 | File | For | What it is |
 |---|---|---|
 | `paper_a_remote_sensing.md` | Remote Sensing | Full manuscript: highlights, abstract, keywords, IMRaD, back matter, numbered references |
@@ -27,6 +41,8 @@ preprint and it does not count as prior publication.
 | `paper_b_mee_main_anonymised.md` | MEE | Main document, anonymised for double-anonymous review |
 | `paper_b_mee_title_page.md` | MEE | Separate title page file: author, address, running headline, statements |
 | `paper_b_cover_letter.md` | MEE | Cover letter |
+| `paper_b_pe_front.md` | Palaeontologia Electronica | Title, keywords, abstract, plain language summary, review-archive note, PE-style references |
+| `paper_b_pe_cover_letter.md` | Palaeontologia Electronica | Cover letter |
 
 Build Word-ready HTML (no pandoc needed, the output goes to `html/`, which git ignores):
 

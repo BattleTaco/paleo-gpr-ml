@@ -151,8 +151,8 @@ model releases named above. The full environment is frozen in the review archive
 
 ### 2.6 | Use of AI tools
 
-Vision-language models were used as annotators, each behind a registered agreement gate: Qwen3-VL-
-8B-Instruct, a Meta Perception Encoder and SigLIP v1 prompt ensemble, and Claude Sonnet 5.5
+Vision-language models were used as annotators, each behind a registered agreement gate:
+Qwen3-VL-8B-Instruct, a Meta Perception Encoder and SigLIP v1 prompt ensemble, and Claude Sonnet 5.5
 (Anthropic, `claude-sonnet-5-5`) for the photo-type audit and specimen-group thresholds (experiments 04, 08 and 09),
 and Pixtral-12B for mask judging in experiment 04 and as the replacement annotator in 08b (Notes
 14, 16, 21 to 24). I also used an AI coding assistant, Claude Code (Anthropic)

@@ -17,6 +17,9 @@ try {
         # save a PDF next to the .docx, or both as "single+pdf"
         $html, $out, $lines, $style = $job.Split("|")
         if (-not $style) { $style = "" }
+        # "pe" (paper B for Palaeontologia Electronica): bold headings, first-order ones centred,
+        # first lines of body paragraphs indented
+        $pe = ($style -split "\+") -contains "pe"
         $src = $w.Documents.Open($html, $false, $true)
         $d = $w.Documents.Add()
         $d.Content.FormattedText = $src.Content.FormattedText
@@ -48,7 +51,11 @@ try {
                 $f.SpaceBefore = 0; $f.SpaceAfter = 6
                 $lvl = $p.OutlineLevel
                 if ($lvl -lt 10) { $p.Range.Font.Color = -16777216 }  # headings black, not Word's blue
-                if ($lvl -lt 10 -and $out -like "*paper_a_*") { $p.Range.Font.Bold = $true }
+                if ($lvl -lt 10 -and ($out -like "*paper_a_*" -or $pe)) { $p.Range.Font.Bold = $true }
+                if ($pe -and $lvl -le 2) { $f.Alignment = 1 }  # title and first-order centred
+                if ($pe -and $p.Range.Text -like "Table *") { $f.KeepWithNext = $true }
+                if ($pe -and $lvl -eq 10 -and $p.Range.ListFormat.ListType -eq 0 -and `
+                        $p.Range.InlineShapes.Count -eq 0) { $f.FirstLineIndent = 1.27 * $cm }
                 if ($lvl -eq 1) { $p.Range.Font.Size = 14 }
                 elseif ($lvl -eq 2) { $p.Range.Font.Size = 13 }
                 else { $p.Range.Font.Size = 12 }
