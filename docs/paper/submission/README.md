@@ -18,6 +18,8 @@ That writes `html/jag_upload/`: the manuscript (double spaced, line numbers), th
 file, the cover letter and `paper_a_arxiv.pdf`, the single-spaced preprint. Elsevier allows the
 preprint and it does not count as prior publication.
 
+2026-12-08: the top-level README and Michael's LinkedIn no longer name the journal next to paper B, because PE reviews double-blind and a reviewer searching the title would land on them. Put the venue back after a decision. The submission files in this folder still name PE; that is expected.
+
 Paper B changed too: it goes to *Palaeontologia Electronica* (PE), which charges no submission or
 publication fees. MEE has been fully open access since 2023 with an APC of about 3,500 USD. PE
 reviews double-blind and takes one anonymised PDF at first submission, with figures, tables and
