@@ -50,7 +50,7 @@ the museum signal, and the outline alone still carries most of it, largely as el
 | Data | 800 gprMax B-scans, void-like to bone-like | ~8.6K CC0 and CC BY 4.0 photos from 6 museums (GBIF) |
 | Models | 225 detectors: YOLOv8n and RT-DETR-l, 5 seeds | Frozen DINOv2-large and SigLIP 2, linear probes |
 | Headline | Finds bone, boxes the base echo (echo geometry, not polarity) | Names the museum, even from the outline |
-| Paper | *Journal of Applied Geophysics*, under review | *Palaeontologia Electronica*, under review |
+| Paper | *Journal of Applied Geophysics*, under review | Manuscript under review (double-blind) |
 | Details | [Results](#results-so-far), [note 15](docs/notes/15_gprmax_on_5090.md) | [Museum thread](#second-thread-museum-specimen-photos) |
 
 Regenerate the animations with `python -m src.visualization.showcase`,
