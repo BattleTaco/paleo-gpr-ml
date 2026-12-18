@@ -10,7 +10,7 @@ Article type: Research Article
    largest open source of real fossil images, and they are a natural training set for fossil
    recognition. Each photograph is also taken by one museum, with its own setup, preparation habits
    and holdings. I asked whether frozen vision models learn the fossil or the museum.
-2. I embedded CC0 fossil photographs from six museums with frozen DINOv2-large and SigLIP 2 and
+2. I embedded openly licensed fossil photographs (CC0 or CC BY 4.0) from six museums with frozen DINOv2-large and SigLIP 2 and
    read them with linear probes over specimen-grouped folds. Across fourteen pre-registered
    experiments I controlled for collection content at genus and species level and took the
    photograph apart: border, background, the fossil cut out on white, its outline, and a single
@@ -30,8 +30,8 @@ Article type: Research Article
 
 **Code and data for peer review.** The analysis code, the pre-registrations, the embeddings'
 hashes and every result file are provided to reviewers as an anonymised archive uploaded with the
-submission as `paperB_review_archive.zip` (file for review only). The photographs are public CC0
-occurrence media on GBIF; the eight source datasets are cited in the Data sources section.
+submission as `paperB_review_archive.zip` (file for review only). The photographs are public
+occurrence media on GBIF, CC0 or CC BY 4.0 depending on the museum; the eight source datasets are cited in the Data sources section.
 
 **Key-words:** dataset bias, DINOv2, domain shift, fossils, GBIF, museum collections, shortcut
 learning, SigLIP 2
@@ -175,7 +175,7 @@ groups. The last column gives the project note with the full result.
 | 04 | Class, test museum unseen (A_out) | 0.47 [0.46, 0.50] | 0.44 [0.43, 0.47] | 16 |
 | 04 | Gap G | 0.29 [0.26, 0.30] | 0.32 [0.29, 0.33] | 16 |
 | 04 | Museum inside a class (excess over chance) | 0.57 [0.56, 0.58] | 0.67 [0.66, 0.67] | 16 |
-| 05 | Museum from the middle 70% only (excess over chance) | 0.57 [0.55, 0.58] | 0.62 [0.61, 0.63] | 18 |
+| 05 | Museum from the middle 70% only (excess over chance) | 0.56 [0.55, 0.58] | 0.62 [0.61, 0.63] | 18 |
 | 06 | A_out change after erasing museum directions (LEACE) | -0.019 [-0.032, -0.005] | -0.008 [-0.025, 0.007] | 19 |
 | 07 | Museum inside one genus (excess over chance, 47 genera) | 0.44 [0.43, 0.44] | 0.49 [0.49, 0.50] | 20 |
 | 07 | Same, as balanced accuracy (exploratory, no CI) | 0.93 | 0.98 | 20 |
@@ -255,7 +255,7 @@ check that none of them is one kind of model's quirk, I registered a third famil
 network trained with class labels, and fixed in advance that a single verdict going the opposite
 way on it would count against the paper's claims. None did. ConvNeXt gives the same verdict as
 DINOv2 and SigLIP 2 on all eight registered results (04 P1 and P2, 07 M1 and M3, 10 M1 and M2, 10b
-O2, 11 S1), and on the three reported ones (07 M2, 10b O1 and O3) (Note 31).
+O2, 11 S1), and on three more that were reported but not used for this check (Note 31). Experiment 07 M2, whether matching the genus removes much of the museum signal, was inconclusive on all three models. Experiment 10b O1, whether smoothing the outline removes it, was refuted on all three. Experiment 10b O3, whether a second segmenter's outline (GrabCut) carries the museum too, was supported on all three, though that is a weak check because GrabCut started from SAM's box.
 
 **Table 3.** Experiment 13 next to the two original backbones, 95% CI.
 
@@ -322,7 +322,7 @@ same way is open.
 
 ### 4.2 | Ethics
 
-No human or animal subjects. Museum photographs are public CC0 records; no locality finer than
+No human or animal subjects. Museum photographs are public GBIF media, CC0 or CC BY 4.0; no locality finer than
 state or county is reported.
 
 ---
@@ -385,7 +385,10 @@ Zheng, P., et al. (2024). Bilateral reference for high-resolution dichotomous im
 
 ## DATA SOURCES
 
-Photographs come from the following GBIF datasets, with the number of records used. All are CC0.
+Photographs come from the following GBIF datasets, with the number of records used. All records are CC0. Photographs from FMNH, USNM and YPM are
+CC0; photographs from LACM, MNHNL and NHMUK are CC BY 4.0 and are credited here to their rights
+holders: the Natural History Museum of Los Angeles County, the National Museum of Natural History
+Luxembourg, and the Trustees of the Natural History Museum, London.
 
 Field Museum of Natural History (Geology) Fossil Invertebrates Collection (1,551 records).
 https://doi.org/10.15468/cjabhe
@@ -413,3 +416,12 @@ https://doi.org/10.15468/ym5axs
 **Table S1.** Sensitivity of the experiment 10 and 10b ratios to dropping rock close-ups and photographs
 where BiRefNet and SAM disagree (`results/experiment_10c/explore_screen_sensitivity.json` in the
 review archive).
+
+| Model | Photographs used | n (cells) | Cutout / full | Background / full | Smoothed / outline | Hull / outline |
+|---|---|---|---|---|---|---|
+| DINOv2 | All photographs | 1115 (19) | 0.86 [0.79, 0.93] | 1.09 [1.02, 1.16] | 0.93 [0.81, 1.07] | 0.86 [0.75, 1.00] |
+| DINOv2 | Without rock close-ups | 1059 (16) | 0.88 [0.81, 0.96] | 1.10 [1.00, 1.19] | 0.85 [0.68, 1.02] | 0.85 [0.72, 1.01] |
+| DINOv2 | Without close-ups or segmenter disagreement | 964 (13) | 0.89 [0.82, 0.96] | 1.10 [0.98, 1.21] | 0.93 [0.75, 1.10] | 0.88 [0.76, 1.03] |
+| SigLIP 2 | All photographs | 1115 (19) | 0.83 [0.78, 0.88] | 1.00 [0.98, 1.03] | 0.96 [0.89, 1.02] | 0.84 [0.78, 0.91] |
+| SigLIP 2 | Without rock close-ups | 1059 (16) | 0.86 [0.80, 0.91] | 1.00 [0.98, 1.03] | 0.92 [0.84, 1.00] | 0.80 [0.72, 0.87] |
+| SigLIP 2 | Without close-ups or segmenter disagreement | 964 (13) | 0.89 [0.84, 0.94] | 1.01 [0.99, 1.03] | 0.95 [0.86, 1.03] | 0.88 [0.79, 0.95] |

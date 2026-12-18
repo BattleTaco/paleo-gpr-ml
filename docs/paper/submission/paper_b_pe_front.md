@@ -23,7 +23,7 @@ museum collections; shortcut learning; dataset bias; fossils; GBIF; computer vis
 Museum photographs published through the Global Biodiversity Information Facility (GBIF) are the
 largest open source of fossil images and a natural training set for fossil recognition, but each
 photograph is taken by one museum, with its own setup, preparation habits and holdings. I asked
-whether frozen vision models learn the fossil or the museum. I embedded CC0 fossil photographs
+whether frozen vision models learn the fossil or the museum. I embedded openly licensed fossil photographs (CC0 or CC BY 4.0)
 from six museums with frozen DINOv2 and SigLIP 2 and read them with linear probes over
 specimen-grouped folds, across fourteen pre-registered experiments. A class probe loses 0.29
 [0.26, 0.30] and 0.32 [0.29, 0.33] balanced accuracy on a museum it has never seen. The museum
@@ -53,7 +53,7 @@ recognition tools from museum photographs should test them on museums the tool h
 The analysis code, the pre-registrations, the embeddings' hashes and every result file are
 provided to reviewers as an anonymised archive, `paperB_review_archive.zip`, uploaded with the
 submission. The public repository and its archived release are cited after review. The
-photographs are public CC0 occurrence media on GBIF; the eight source datasets are listed under
+photographs are public occurrence media on GBIF, CC0 or CC BY 4.0 depending on the museum; the eight source datasets are listed under
 Data Sources.
 
 ## References

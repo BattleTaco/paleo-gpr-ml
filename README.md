@@ -4,7 +4,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24914375.svg)](https://doi.org/10.5281/zenodo.24914375)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
-![Papers: 2 under review](https://img.shields.io/badge/papers-2%20under%20review-orange.svg)
+![Papers: 1 under review, 2 arXiv preprints submitted](https://img.shields.io/badge/papers-1%20under%20review%20%C2%B7%202%20on%20arXiv-orange.svg)
 ![Pre-registered](https://img.shields.io/badge/experiments-pre--registered-success.svg)
 
 Testing whether subsurface anomaly detectors transfer from voids and utilities to
@@ -50,7 +50,7 @@ the museum signal, and the outline alone still carries most of it, largely as el
 | Data | 800 gprMax B-scans, void-like to bone-like | ~8.6K CC0 and CC BY 4.0 photos from 6 museums (GBIF) |
 | Models | 225 detectors: YOLOv8n and RT-DETR-l, 5 seeds | Frozen DINOv2-large and SigLIP 2, linear probes |
 | Headline | Finds bone, boxes the base echo (echo geometry, not polarity) | Names the museum, even from the outline |
-| Paper | *Journal of Applied Geophysics*, under review | Manuscript under review (double-blind) |
+| Paper | *Journal of Applied Geophysics*, under review; arXiv preprint submitted | arXiv preprint submitted (cs.CV); journal submission in progress |
 | Details | [Results](#results-so-far), [note 15](docs/notes/15_gprmax_on_5090.md) | [Museum thread](#second-thread-museum-specimen-photos) |
 
 Regenerate the animations with `python -m src.visualization.showcase`,

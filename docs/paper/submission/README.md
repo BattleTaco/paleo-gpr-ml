@@ -20,6 +20,29 @@ preprint and it does not count as prior publication.
 
 2026-12-08: the top-level README and Michael's LinkedIn no longer name the journal next to paper B, because PE reviews double-blind and a reviewer searching the title would land on them. Put the venue back after a decision. The submission files in this folder still name PE; that is expected.
 
+## Status (2026-12-17)
+
+- **Paper A:** under review at the *Journal of Applied Geophysics* (APPGEO-D-26-02077). The arXiv
+  preprint (submit/8494147, physics.geo-ph with cs.CV) went on hold on 2026-12-12. I asked
+  arXiv moderation about it on 2026-12-17.
+- **Paper B:** PE declined it on 2026-12-14 as outside their publishing priorities, not on the
+  science. I submitted the preprint to arXiv on 2026-12-17 (submit/8511639, cs.CV with cs.LG),
+  endorsed for cs.CV by Sara Beery. Next journal: *Paleobiology* (single-anonymous review), with
+  TMLR as the backup.
+- **Fixed in the paper B sources on 2026-12-17:** Table 1 row 05 (DINOv2 is 0.5649, so 0.56 and not
+  0.57), Table S1 now has its rows, the three reported experiment 13 verdicts (07 M2, 10b O1 and
+  O3) are spelled out, and the photo licences are right: FMNH, USNM and YPM photos are CC0, while
+  LACM, MNHNL and NHMUK photos are CC BY 4.0 and credited to their rights holders. The arXiv v1
+  went out before the licence fix, so it still says all photos are CC0. Replace it with v2 once
+  arXiv's monthly limit resets.
+
+Build the arXiv version (needs pandoc and pdflatex):
+
+    python scripts/build_arxiv_paper_b.py
+
+That writes `html/arxiv/`: the de-anonymised Markdown, `main.tex`, a local `main.pdf`, and
+`paper_b_arxiv.tar.gz`, which is what gets uploaded.
+
 Paper B changed too: it goes to *Palaeontologia Electronica* (PE), which charges no submission or
 publication fees. MEE has been fully open access since 2023 with an APC of about 3,500 USD. PE
 reviews double-blind and takes one anonymised PDF at first submission, with figures, tables and

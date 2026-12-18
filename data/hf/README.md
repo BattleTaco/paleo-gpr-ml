@@ -39,7 +39,7 @@ pre-registered before it ran.
 
 - **Code, pre-registrations and results:** [github.com/BattleTaco/paleo-gpr-ml](https://github.com/BattleTaco/paleo-gpr-ml)
   (archived on Zenodo, [doi:10.5281/zenodo.24914375](https://doi.org/10.5281/zenodo.24914375))
-- **Paper:** under review. This card will link it once it is out.
+- **Paper:** preprint submitted to arXiv (cs.CV), December 2026. This card will link it once it is public.
 
 ## Subsets
 
